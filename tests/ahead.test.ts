@@ -4,6 +4,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { test } from 'node:test'
 import { Ahead, files, ORDER, VEG, type Early } from '../src/core/ahead.ts'
 const pub = new URL('../public/', import.meta.url), src = new URL('../src/', import.meta.url), wait = (ms: number) => new Promise(f => setTimeout(f, ms))
+/** Waits for the work, not for a time: on a busy computer 60 ms were too short. */
+const until = async (done: () => boolean) => { for (const t = Date.now(); !done() && Date.now() - t < 5000;) await wait(2) }
 const file = (p: string): Early => ({ bytes: new TextEncoder().encode(p).buffer as ArrayBuffer, type: 'x/' + p }), name = (e: Early | null) => e && new TextDecoder().decode(e.bytes)
 
 test('every file fetched ahead is there, and none twice', () => {
@@ -16,9 +18,9 @@ test('the plants\' worker reads exactly the files that are handed to it', () => 
   const w = readFileSync(new URL('veg/load.worker.ts', src), 'utf8'); for (const s of ["'models.bin.gz'", "'leaf'", "'imp'", "['col', 'cut', 'dat']", "'.s'"]) assert.ok(w.includes(s), s); assert.equal(VEG(true).length, 7)
 })
 test('in the order of need, never more than allowed at once; what is skipped is not fetched; nothing before start()', async () => {
-  let now = 0, most = 0; const got: string[] = [], a = new Ahead(true, ['traffic'], async p => { now++; most = Math.max(most, now); got.push(p); await wait(1); now--; return file(p) }, 3)
-  await wait(3); assert.equal(got.length, 0); a.start(); await wait(60)
-  assert.deepEqual(got, ORDER.flatMap(s => s === 'traffic' ? [] : files(true)[s] ?? [])); assert.equal(most, 3)
+  const want = ORDER.flatMap(s => s === 'traffic' ? [] : files(true)[s] ?? []); let now = 0, most = 0; const got: string[] = [], a = new Ahead(true, ['traffic'], async p => { now++; most = Math.max(most, now); got.push(p); await wait(1); now--; return file(p) }, 3)
+  await wait(3); assert.equal(got.length, 0); a.start(); await until(() => got.length >= want.length && !now)
+  assert.deepEqual(got, want); assert.equal(most, 3)
 })
 test('a file is handed over once, also while it is still on its way', async () => {
   const a = new Ahead(true, [], async p => { await wait(5); return file(p) }, 2); a.start(); const p = files(true).traffic[0]
@@ -26,7 +28,7 @@ test('a file is handed over once, also while it is still on its way', async () =
 })
 test('what has not begun is struck off, a lost file comes as null: nobody ever waits in this line', async () => {
   const got: string[] = [], [first] = files(true).traffic, last = files(true).ui[0], a = new Ahead(true, [], async p => { got.push(p); await wait(1); if (p === first) throw new Error('lost'); return file(p) }, 1); a.start()
-  assert.equal(a.take(last), null); assert.equal(await a.take(first), null); await wait(80); assert.ok(!got.includes(last) && got.length > 20); assert.equal(a.take('world/roads.json'), null)
+  assert.equal(a.take(last), null); assert.equal(await a.take(first), null); await until(() => got.length > 20); await wait(20); assert.ok(!got.includes(last) && got.length > 20); assert.equal(a.take('world/roads.json'), null)
 })
 test('at the end everything left over is let go and nothing more is fetched', async () => {
   const got: string[] = [], a = new Ahead(true, [], async p => { got.push(p); await wait(2); return file(p) }, 2); a.start(); await wait(1); const left = a.end(), n = got.length; await wait(20)

@@ -94,7 +94,7 @@ export function carrier(q = 1) {
   add(face(sheet(as.map(a => ys.map(y => P(a, y))), C.paint, { deg: 45 }), mid))
   const scr = pane(P, [-.72, .72, ...WY], [-.565, .565, .995, 1.415], mid, C.paint, { as, N: 40, rows: 2, side: 5, inner: IN }); add(scr.skin, scr.lining, scr.pane, scr.seal)
   for (const s of [-1, 1]) { const e = [.72, 1].map(a => a * s).sort((a, b) => a - b), h = SW.map(a => a * s).sort((a, b) => a - b), w = pane(P, [...e, ...WY], [...h, 1.005, 1.405], mid, C.paint, { as, N: 24, rows: 2, side: 4, inner: IN, k: 8 }); add(w.skin, w.lining, w.pane, w.seal) }
-  { const ring = [...lin(-1, 1, 24).map(a => P(a, 1.47)), ...lin(1, -1, 6).slice(1, -1).map(k => [k * CAB.W(1.47), 1.47, -.31])], c = [0, 1.47, -.6]; add(face(sheet([[1, 0], [.985, .03], [.94, .058], [.8, .078], [.45, .088], [.02, .09]].map(([k, h]) => ring.map(p => [c[0] + (p[0] - c[0]) * k, 1.47 + h, c[2] + (p[2] - c[2]) * k])), C.paint, { closeV: true, deg: 45 }), [0, 1.3, -.6])) // roof with a small gutter
+  { const ring = [...lin(-1, 1, 24).map(a => P(a, 1.47)), ...lin(1, -1, 6).slice(1, -1).map(k => [k * CAB.W(1.47), 1.47, -.31])], c = [0, 1.47, -.6]; add(face(sheet([[1, 0], [.985, .042], [.94, .082], [.8, .112], [.45, .127], [.02, .13]].map(([k, h]) => ring.map(p => [c[0] + (p[0] - c[0]) * k, 1.47 + h, c[2] + (p[2] - c[2]) * k])), C.paint, { closeV: true, deg: 45 }), [0, 1.3, -.6])) // roof with a small gutter
     add(tube(ring, .0085, C.paint, 5, { closed: true })) }
   add(face(sheet([.27, .5, .8, 1.1, 1.3, 1.47].map(y => lin(-1, 1, 4).map(k => [k * CAB.W(y), y, -.31])), C.paint, { deg: 30 }), mid), rbox([0, 1.24, -.306], [.42, .2, .012], C.window, 0), rbox([0, .275, -.62], [.9, .02, .62], IRON, 0))
   // door: shut lines, handle, hinges; black strip along the sill
@@ -108,8 +108,8 @@ export function carrier(q = 1) {
   add(rbox(on(0, .975, .018), [.05, .03, .03], C.black, 0), tube([[0, .98], [-.1, 1.13], [-.2, 1.3]].map(([x, y]) => on(x, y, .018)), .005, C.black, 4))
   // front wheel
   add(guard([.235, -1.343], .283, -1.05, 1.1, .15, .055, C.paint, { n: 12, m: 9 }), seg([.095, .235, -1.343], [.095, .28, -1.17], .02, C.dark, 7), seg([.095, .28, -1.17], [.02, .56, -1.15], .026, C.dark, 7), seg([-.06, .235, -1.343], [.11, .235, -1.343], .014, C.steel, 6))
-  // inside: seat, dash, handlebar
-  add(rbox([0, .5, -.5], [.9, .32, .34], C.black, .02), rbox([0, .69, -.52], [.92, .09, .38], C.seat, .03), rbox([0, .95, -.35], [.86, .4, .06], C.seat, .025), rbox([0, .93, -1.0], [.84, .1, .2], PLA, .03), rbox([0, 1.0, -.88], [.18, .09, .11], C.black, .02), [-1, 1].map(s => seg([s * .04, 1.0, -.88], [s * .3, 1.0, -.83], .014, C.rubber, 6)))
+  // inside: seat, dash, handlebar; the driver sits as high over floor and bar as in the rickshaw, with room for the head under the roof (1.60 m)
+  add(rbox([0, .455, -.5], [.9, .23, .34], C.black, .02), rbox([0, .615, -.52], [.92, .09, .38], C.seat, .03), rbox([0, .9, -.35], [.86, .4, .06], C.seat, .025), rbox([0, .93, -1.0], [.84, .1, .2], PLA, .03), rbox([0, .985, -.88], [.18, .09, .11], C.black, .02), [-1, 1].map(s => seg([s * .04, .985, -.88], [s * .3, .985, -.83], .014, C.rubber, 6)))
   // frame, engine, axle, exhaust, spare wheel
   add([-.3, .3].map(x => rbox([x, .5, .62], [.06, .1, 1.84], IRON, 0)), [-.2, .4, .95, 1.5].map(z => rbox([0, .5, z], [.62, .06, .06], IRON, 0)), rbox([0, .36, .62], [.4, .26, .46], IRON, .04), rbox([.02, .27, .82], [.2, .18, .26], C.dark, .04), seg([-.6, .235, .86], [.6, .235, .86], .026, C.dark, 7), [-1, 1].map(s => [seg([s * .5, .235, .86], [s * .4, .45, .42], .032, IRON, 6), seg([s * .5, .27, .9], [s * .42, .52, 1.0], .028, C.steel, 6), rbox([s * .655, .33, 1.17], [.17, .28, .01], C.rubber, 0)]), tube(curve([[-.12, .3, .9], [-.3, .28, 1.05], [-.34, .28, 1.5]], 4), .022, C.steel, 6), rbox([-.32, .29, 1.28], [.12, .12, .3], C.dark, .03))
   // bed: floor, three drop sides with pressed ribs, headboard, hooks

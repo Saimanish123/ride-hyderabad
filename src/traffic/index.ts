@@ -43,7 +43,7 @@ function body(o: number, u: number) {
 const at = { x: 0.5, y: 0.5, z: 0.5 }
 function place(v: Float32Array, c: { x: number; y: number; z: number }) { const cx = c.x, cy = c.y, cz = c.z, h = v[3], g = v[4] + v[6], lean = v[5] + v[7], cl = Math.cos(lean), sl = Math.sin(lean), cg = Math.cos(g), sg = Math.sin(g), ch = Math.cos(h), sh = Math.sin(h), a = cx * cl + cy * sl, b = cy * cl - cx * sl, e = b * cg - cz * sg, f = b * sg + cz * cg; at.x = v[0] + a * ch - f * sh; at.y = v[1] + e; at.z = v[2] + a * sh + f * ch }
 const cam = { px: 0.5, py: 0.5, pz: 0.5, m: new Float32Array(16), th: 0.5, tw: 0.5 }
-const RIDER: Record<string, string> = { scooter: 'p-scooter', bike_commuter: 'p-bike', bike_classic: 'p-classic', bicycle: 'p-cycle', auto: 'p-auto', auto_cargo: 'p-auto' }
+const RIDER: Record<string, string> = { scooter: 'p-scooter', bike_commuter: 'p-bike', bike_classic: 'p-classic', bicycle: 'p-cycle', auto: 'p-auto' } // not the goods three-wheeler: its cab is closed and its panes are dark, as on every lorry; a driver nobody can see only put his toes through the sheet metal
 
 /** Somebody on seat k of vehicle i. */
 function sit(ctx: Ctx, i: number, k: number, at: number, id: string, woman: boolean, job: number) {
