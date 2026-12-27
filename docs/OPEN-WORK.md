@@ -4,13 +4,13 @@ State: 27 December 2026. Pick something, and say so in an issue so that two peop
 
 ## Most wanted
 
-### 1. More of Hyderabad
+### 1. More of Hyderabad, until it is the whole city
 
-The map is one rectangle of 4.5 by 4.9 km (latitude 17.416 to 17.460, longitude 78.362 to 78.404). Next could come the neighbours, Gachibowli, the Financial District, Kondapur or Jubilee Hills, or a second map somewhere else, such as Charminar or Tank Bund.
+This is what the project is open source for. Today the map is one rectangle of 4.5 by 4.9 km (latitude 17.416 to 17.460, longitude 78.362 to 78.404). Next could come the neighbours, Gachibowli, the Financial District, Kondapur or Jubilee Hills, or a second map somewhere else, such as Charminar or Tank Bund.
 
 - **Say which area, and collect what belongs there:** the ten places nobody may leave out, your own photos, how the traffic behaves. This needs no code.
 - **Model a place** in code, one folder each: [how to make one](../src/landmarks/README.md). A place inside today's map can go in at once.
-- **Make the map able to grow.** The limits stand in `src/core/geo.ts` and `pipeline/geo.py`, and once more in `pipeline/buildings_fetch_overture.py`, `src/ui/build/mapdata.mjs` and `src/people/bake/places.mjs`. They should stand in one place, and the game should load only the part of the city that is near.
+- **Make the map able to grow.** The limits stand in `src/core/geo.ts` and `pipeline/geo.py`, and once more in `pipeline/buildings_fetch_overture.py`, `src/ui/build/mapdata.mjs` and `src/people/bake/places.mjs`. They should stand in one place, and the game should load only the part of the city that is near: today every building of the map is loaded at the start, which cannot work for a whole city. **This is the step that everything else waits for.**
 - **Write down the bake from nothing,** so that others can make a new area too (see "Tools" below).
 
 ### 2. A faster game

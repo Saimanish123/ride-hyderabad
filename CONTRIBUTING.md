@@ -1,10 +1,10 @@
 # Contributing
 
-Thank you for helping.
+Thank you for helping. The goal is the whole of Hyderabad, built by the people who know it, area by area.
 
 ## Most wanted
 
-1. **More of Hyderabad.** The game covers 4.5 by 4.9 km around HITEC City. We want it to grow: Gachibowli, the Financial District, Kondapur, Jubilee Hills, Charminar, Tank Bund, or the part of the city you know best.
+1. **More of Hyderabad.** The game covers 4.5 by 4.9 km around HITEC City so far. Next could come Gachibowli, the Financial District, Kondapur, Jubilee Hills, Charminar, Tank Bund, or the part of the city you know best.
 2. **A faster game.** Smoother frames, a shorter wait before the ride begins, less memory, above all on phones.
 3. **More side quests and fun things to do.** New jobs, races, challenges, surprises and silly things to try on a bike.
 
