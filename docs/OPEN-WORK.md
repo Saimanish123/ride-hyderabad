@@ -2,6 +2,37 @@
 
 State: 27 December 2026. Pick something, and say so in an issue so that two people do not do the same. What is guessed in the game is listed in [GUESSES.md](GUESSES.md).
 
+## Most wanted
+
+### 1. More of Hyderabad
+
+The map is one rectangle of 4.5 by 4.9 km (latitude 17.416 to 17.460, longitude 78.362 to 78.404). Next could come the neighbours, Gachibowli, the Financial District, Kondapur or Jubilee Hills, or a second map somewhere else, such as Charminar or Tank Bund.
+
+- **Say which area, and collect what belongs there:** the ten places nobody may leave out, your own photos, how the traffic behaves. This needs no code.
+- **Model a place** in code, one folder each: [how to make one](../src/landmarks/README.md). A place inside today's map can go in at once.
+- **Make the map able to grow.** The limits stand in `src/core/geo.ts` and `pipeline/geo.py`, and once more in `pipeline/buildings_fetch_overture.py`, `src/ui/build/mapdata.mjs` and `src/people/bake/places.mjs`. They should stand in one place, and the game should load only the part of the city that is near.
+- **Write down the bake from nothing,** so that others can make a new area too (see "Tools" below).
+
+### 2. A faster game
+
+- **Phones first.** On simulated mobile data (12 Mbit/s) the ride begins after 30 s or more. Every megabyte and every second less counts.
+- **Frames:** the slowest one percent takes 15 to 16 ms on an M4 Mac at the start and on the bridge. The goal is under 12.
+- **Loading on a computer:** the first visit takes 13 to 17 s until the ride begins. The goal is 8.
+- **Memory:** 614 to 1,041 MB of JavaScript heap were measured. The goal is under 500.
+
+Measure before and after: `npm run perf`. The time budget of each system is in [CONTRACTS.md](CONTRACTS.md).
+
+### 3. More side quests and fun things to do
+
+Today there are 28 jobs, 4 time trials, 12 hidden things and 27 awards. Each is a few lines of data, a good place for a first change:
+
+- **a new job:** `src/game/jobs.ts`, with its places in `src/game/places.ts` and what people say in `src/game/lines.ts`
+- **a new time trial:** `src/game/trials.ts`
+- **a new hidden thing:** `src/game/secrets.ts`
+- **a new kind of fun:** races against others, a chase, festivals, cricket in a side street, a chai crawl. Open an idea first, so that we can agree on how it plays.
+
+`node --test "tests/game-*.test.ts"` checks that every place can be reached.
+
 ## Good first tasks
 
 No deep knowledge of the code needed.
@@ -24,12 +55,6 @@ No deep knowledge of the code needed.
 - `tests/landmark-plan.test.ts`, "riding at 14 and 25 m/s": 484,000 triangles at 17.434825, 78.383517; the limit is 480,000.
 
 The automatic check leaves out these two by name (`.github/workflows/check.yml`). Whoever repairs one takes its name out there.
-
-## Speed
-
-- The slowest one percent of frames takes 15 to 16 ms on an M4 Mac at the start and on the bridge. The goal is under 12.
-- The first visit takes 13 to 17 s until the ride begins. The goal is 8.
-- Memory: 614 to 1,041 MB of JavaScript heap were measured. The goal is under 500.
 
 ## Places
 

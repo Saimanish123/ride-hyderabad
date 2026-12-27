@@ -63,7 +63,13 @@ Read [docs/CONTRACTS.md](docs/CONTRACTS.md) before changing code: coordinates, f
 
 ## Help
 
-You do not have to write code. If you know these streets, tell us what is wrong: a missing speed breaker, a wrong shop name, a line of Telugu that nobody would say. [CONTRIBUTING.md](CONTRIBUTING.md) explains how, and [docs/OPEN-WORK.md](docs/OPEN-WORK.md) lists what is waiting.
+Most wanted:
+
+- **More of Hyderabad:** new areas beyond HITEC City
+- **A faster game:** smoother frames, shorter loading, less memory, above all on phones
+- **More side quests and fun things to do**
+
+You do not have to write code: ideas, photos you took yourself and knowledge of the streets help too. [CONTRIBUTING.md](CONTRIBUTING.md) explains how, and [docs/OPEN-WORK.md](docs/OPEN-WORK.md) lists what is waiting.
 
 ## Licence
 

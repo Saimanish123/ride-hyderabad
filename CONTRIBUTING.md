@@ -1,12 +1,20 @@
 # Contributing
 
-Thank you for helping. There are two ways.
+Thank you for helping.
+
+## Most wanted
+
+1. **More of Hyderabad.** The game covers 4.5 by 4.9 km around HITEC City. We want it to grow: Gachibowli, the Financial District, Kondapur, Jubilee Hills, Charminar, Tank Bund, or the part of the city you know best.
+2. **A faster game.** Smoother frames, a shorter wait before the ride begins, less memory, above all on phones.
+3. **More side quests and fun things to do.** New jobs, races, challenges, surprises and silly things to try on a bike.
+
+[Open work](docs/OPEN-WORK.md) says where to start with each. There are two ways to help.
 
 ## You know the place
 
 Open a **"Something is wrong at a place"** issue. Say where it is and what is really there. A photo you took yourself is worth more than anything else.
 
-Most wanted: speed breakers and median gaps, shop names, what the south front of Inorbit looks like today, and Telugu, Hindi and Dakhni lines read by a native speaker.
+This counts for places the game does not have yet as well: tell us which part of the city should come next, and what nobody may leave out there.
 
 ## You write code or make models
 
