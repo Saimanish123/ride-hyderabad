@@ -45,7 +45,7 @@ async function boot() {
   const engine = new Engine(canvas), env = new Env(), assets = new Assets(), ground = new Ground(), roads = new RoadGraph()
   env.hour = num('hour', back?.hour ?? 16.4); engine.chipLost = why => { visit.lost(); rescue.lost(why) }; env.wet = num('wet', 0); env.rain = num('rain', 0); env.cloud = num('cloud', 0.35)
   const ctx = { scene: engine.scene, camera: engine.camera, quality, bus: new Bus(), input: new Input(canvas), assets, env, ground, solids: new Solids(), roads, movers: new Movers(), mats: new Mats(env), rng: (s: number) => new Rng(s), time: 0, frame: 0, alpha: 1, params, player: { x: 0, y: 0, z: 0, heading: 0, speed: 0, lean: 0, vehicle: 'bullet', mode: 'ride', vx: 0, vy: 0, vz: 0 } } as unknown as Ctx & { mats: Mats }
-  if (hand && !lean && !params.has('only') && num('ahead', 0) > 0) assets.ahead = new Ahead(quality.small, (params.get('skip') ?? '').split(','), p => assets.early(p), num('ahead', 0)) // a trial, off until it is measured: ?ahead=4 fetches four files at once ahead of need
+  if (hand && !lean && !params.has('only') && num('ahead', 4) > 0) assets.ahead = new Ahead(quality.small, (params.get('skip') ?? '').split(','), p => assets.early(p), num('ahead', 4)) // four files at once ahead of need; ?ahead=0 without, ?ahead=8 so many at once
   // Map data and graphics start together.
   const soft = async (k: string, f: () => Promise<void>) => { try { await f() } catch (e) { errors.push(`${k}: ${e}`); console.warn(`[data] ${k} missing`, e) } }
   await Promise.all([

@@ -1,7 +1,8 @@
 // Phones and tablets start their systems one after another, for the sake of memory (registry.ts). Over mobile data that alone costs seconds, because each asks for its files only when its turn comes
 // (12 Mbit/s: 30 s instead of 24, the line idle for 12 of them; 26 December). So the large files come ahead, a few at a time, in the order in which they are needed, while the systems work.
 // The bytes wait here, in the page, until somebody asks Assets for the file: who asks first gets them, and then they are gone from here. The browser's own store is no help: Safari's engine
-// keeps nothing there in a private tab, and elsewhere asks the server again for every file (a first try that relied on it took 40 s). A trial, off until this version is measured: ?ahead=4 (main.ts). No three.js, no DOM: tests/ahead.test.ts asks it.
+// keeps nothing there in a private tab, and elsewhere asks the server again for every file (a first try that relied on it took 40 s). Measured on 27 December with tools/phone-start.mjs, on a slowed-down Mac: 12 Mbit/s 38.7, 34.1, 35.3, 34.2 s without and 32.9, 32.9, 31.9, 31.3 s with it; 60 Mbit/s 16.9 and 16.0 s;
+// the page needs no more memory at its peak. No three.js, no DOM: tests/ahead.test.ts asks it.
 
 /** The order in which a phone starts: what works long and downloads little first, meanwhile the large files arrive. What a system needs (`after`) still goes before it. */
 export const ORDER = ['ground', 'sky', 'landmarks', 'build', 'towers', 'water', 'props', 'traffic', 'bike', 'people', 'veg', 'audio', 'blast', 'game', 'ui']
