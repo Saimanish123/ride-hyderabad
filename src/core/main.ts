@@ -11,6 +11,7 @@ import { Mats } from './mats'
 import { Movers } from './movers'
 import { Quality } from './quality'
 import { Rescue } from './rescue'
+import { Ahead } from './ahead'
 import { prefs } from '../ui/prefs'
 import { live, type Live } from './live'
 import { game } from '../game/store'
@@ -44,6 +45,7 @@ async function boot() {
   const engine = new Engine(canvas), env = new Env(), assets = new Assets(), ground = new Ground(), roads = new RoadGraph()
   env.hour = num('hour', back?.hour ?? 16.4); engine.chipLost = why => { visit.lost(); rescue.lost(why) }; env.wet = num('wet', 0); env.rain = num('rain', 0); env.cloud = num('cloud', 0.35)
   const ctx = { scene: engine.scene, camera: engine.camera, quality, bus: new Bus(), input: new Input(canvas), assets, env, ground, solids: new Solids(), roads, movers: new Movers(), mats: new Mats(env), rng: (s: number) => new Rng(s), time: 0, frame: 0, alpha: 1, params, player: { x: 0, y: 0, z: 0, heading: 0, speed: 0, lean: 0, vehicle: 'bullet', mode: 'ride', vx: 0, vy: 0, vz: 0 } } as unknown as Ctx & { mats: Mats }
+  if (hand && !lean && !params.has('only') && num('ahead', 0) > 0) assets.ahead = new Ahead(quality.small, (params.get('skip') ?? '').split(','), p => assets.early(p), num('ahead', 0)) // a trial, off until it is measured: ?ahead=4 fetches four files at once ahead of need
   // Map data and graphics start together.
   const soft = async (k: string, f: () => Promise<void>) => { try { await f() } catch (e) { errors.push(`${k}: ${e}`); console.warn(`[data] ${k} missing`, e) } }
   await Promise.all([
@@ -57,7 +59,7 @@ async function boot() {
   const put = (lat: number, lon: number, heading: number, yHint = 1e9) => { p.x = clamp(toX(lon), BOUNDS.x0 + 5, BOUNDS.x1 - 5); p.z = clamp(toZ(lat), BOUNDS.z0 + 5, BOUNDS.z1 - 5); p.heading = heading; p.y = ground.at(p.x, p.z, yHint).y; p.vx = p.vy = p.vz = p.speed = 0; p.mode = view === 'free' ? 'free' : 'ride' }
   let view = params.get('view') ?? 'ride'; if (ll.length >= 2 && ll.every(Number.isFinite)) put(ll[0], ll[1], ll[2] ?? 0, num('y', params.has('ll') ? 1e9 : back?.y ?? 1e9)); else put(START.lat, START.lon, START.heading)
   env.update(0, 0)
-  const loaded: Loaded[] = await loadSystems(ctx, (d, n, name) => part(0, 25, d / n, name)); mark('systems'); part(25, 31, 0, 'streets')
+  const loaded: Loaded[] = await loadSystems(ctx, (d, n, name) => part(0, 25, d / n, name), () => assets.ahead?.start()); mark('systems'); part(25, 31, 0, 'streets')
   const systems = loaded.filter(l => l.ok && l.sys).map(l => l.sys!) as System[], stream = new Stream(ctx); stream.systems = systems.filter(s => s.tile)
   const fix = systems.filter(s => s.fixed), upd = systems.filter(s => s.update), bad = new Map<string, number>()
   const guard = (s: System, f: () => void) => { try { f() } catch (e) { const n = (bad.get(s.name) ?? 0) + 1; bad.set(s.name, n); if (n < 4) console.error(`[${s.name}]`, e) } }
@@ -115,7 +117,7 @@ async function boot() {
     set: (o: { hour?: number; wet?: number; rain?: number; cloud?: number; quality?: number; rate?: number; view?: string; cap?: number; /** free camera, degrees and metres; fov 0 leaves it to the game */ pitch?: number; alt?: number; fov?: number }) => { if (o.pitch !== undefined) pitch = o.pitch; if (o.alt !== undefined) alt = o.alt; if (o.fov !== undefined && o.fov !== fov) { if (!o.fov) { ctx.camera.fov = 68; ctx.camera.updateProjectionMatrix() } fov = o.fov } if (o.hour !== undefined) env.hour = o.hour; if (o.wet !== undefined) env.wet = o.wet; if (o.rain !== undefined) env.rain = o.rain; if (o.cloud !== undefined) env.cloud = o.cloud; if (o.rate !== undefined) env.rate = o.rate; if (o.cap !== undefined) cap = o.cap; if (o.view) { view = o.view; p.mode = view === 'free' ? 'free' : 'ride'; ctx.bus.emit('view', { mode: view }) } if (o.quality !== undefined) { quality.level = o.quality as any; engine.resize(quality.p.pixelRatio * quality.scale); ctx.bus.emit('quality', { level: o.quality }) } },
   }
   ;(window as any).__hyd = api; dive = Dive.start(params); requestAnimationFrame(t => { last = t; loop(t) }); cover.classList.add('gone'); setTimeout(() => cover.remove(), 700); if (params.get('ui') === '0') document.getElementById('ui')!.style.visibility = 'hidden'
-  engine.open(); mark('ready'); rescue.began()
+  engine.open(); mark('ready'); rescue.began(); const left = assets.ahead?.end(); if (left?.length) console.debug('[ahead] nobody asked for', left.join(' '))
   visit.began(() => ({ frames: ctx.frame, speed: p.speed, walking: p.mode === 'walk', jobs: game.ready ? game.jobsDone : null })); ctx.bus.on('place', e => visit.place(e.id)); ctx.bus.on('blast', () => visit.boom())
   // Something must be in the picture after a second, and if not, after three; a chip that fails without a word is found that way.
   const seen = async (again: boolean) => { if (document.hidden || await rescue.look(canvas)) return; again ? setTimeout(() => { looks = () => seen(false) }, 2000) : (visit.lost(), rescue.lost('nothing was drawn')) }; setTimeout(() => { looks = () => seen(true) }, 1000)

@@ -3,7 +3,8 @@ import { decode, unfold, Packer, CHUNK, BARKED, type Fit } from './expand'
 export interface VegMeta { size: number; cols: number; layers: string[]; fits: Fit[]; bark0: number; imp: { w: number; h: number; cols: number; n: number; els: number[] }; plants: { key: string; v: number; box: [number, number, number]; H: number }[]; grass: string[] }
 export interface VegData { meta: VegMeta; verts: Uint32Array; texW: number; texH: number; /** per plant and level: first vertex, chunks */ table: Int32Array; col: Uint8Array; dat: Uint8Array; impCol: Uint8Array; impDat: Uint8Array; /** the pictures are this many times smaller than meta says (phones and tablets) */ half: number; bytes: number }
 let bytes = 0
-const get = async (u: string) => { for (let t = 0; ; t++) { try { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); const b = await r.arrayBuffer(); bytes += b.byteLength; return b } catch (e) { if (t > 2) throw e; await new Promise(f => setTimeout(f, 300 << t)) } } }
+/** files that came with the message (core/ahead.ts), by their path */ let held: Record<string, ArrayBuffer> = {}
+const get = async (u: string) => { const k = Object.keys(held).find(p => u.endsWith('/' + p)); if (k) { const b = held[k]; delete held[k]; bytes += b.byteLength; return b } for (let t = 0; ; t++) { try { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); const b = await r.arrayBuffer(); bytes += b.byteLength; return b } catch (e) { if (t > 2) throw e; await new Promise(f => setTimeout(f, 300 << t)) } } }
 const gunzip = async (b: ArrayBuffer) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b }
 /** Reads a picture made of w x h cells; f gets the pixels (RGBA) of each cell. */
 async function cells(buf: ArrayBuffer, w: number, h: number, cols: number, n: number, f: (i: number, px: Uint8ClampedArray) => void) {
@@ -19,9 +20,9 @@ async function sheet(base: string, half: number, w: number, h: number, cols: num
   const rim = (a: Uint8Array, W: number, H: number, i: number, r: number) => { const o = i * W * H * 4, cp = (x: number, y: number, u: number, v: number) => { const p = o + (y * W + x) * 4, q = o + (v * W + u) * 4; a[p] = a[q]; a[p + 1] = a[q + 1]; a[p + 2] = a[q + 2]; a[p + 3] = a[q + 3] }; for (let y = 0; y < H; y++) for (let k = 0; k < r; k++) { cp(k, y, r, y); cp(W - 1 - k, y, W - 1 - r, y) } for (let x = 0; x < W; x++) for (let k = 0; k < r; k++) { cp(x, k, x, r); cp(x, H - 1 - k, x, H - 1 - r) } }
   for (let i = bark; i < n; i++) { rim(col, w, h, i, 3); rim(dat, W, H, i, 3) } return { col, dat }
 }
-onmessage = async (e: MessageEvent<{ base: string; half: number }>) => {
+onmessage = async (e: MessageEvent<{ base: string; half: number; held?: Record<string, ArrayBuffer> }>) => {
   try {
-    const { base, half } = e.data, meta = JSON.parse(new TextDecoder().decode(await get(base + 'veg.json'))) as VegMeta; BARKED.from = meta.bark0
+    held = e.data.held ?? {}; const { base, half } = e.data, meta = JSON.parse(new TextDecoder().decode(await get(base + 'veg.json'))) as VegMeta; BARKED.from = meta.bark0
     const [models, leaf, imp] = await Promise.all([get(base + 'models.bin.gz').then(gunzip), sheet(base + 'leaf', half, meta.size, meta.size, meta.cols, meta.layers.length, meta.bark0), sheet(base + 'imp', half, meta.imp.w, meta.imp.h, meta.imp.cols, meta.imp.n)])
     const plants = decode(models), texW = 1024, table = new Int32Array(plants.length * 6); let n = 0; for (const p of plants) for (const q of p.q) n += Math.ceil(q / CHUNK) * CHUNK * 4
     const texH = Math.ceil(n / texW), verts = new Uint32Array(texW * texH * 4), k = new Packer(verts); let at = 0

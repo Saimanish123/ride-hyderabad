@@ -1,5 +1,6 @@
 // Trees and plants. Every plant of the city is one line in a table. Close ones are drawn from quads kept in a texture (all kinds and
 // levels in one draw), distant ones as pictures (one draw), grass near the rider (one draw), and two draws for shadows.
+import { VEG } from '../core/ahead'
 import { early } from '../core/early'
 import { BufferAttribute, DynamicDrawUsage, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Mesh, Vector3 } from 'three/webgpu'
 import { LAYER, type Ctx, type System, type TileKey } from '../core/types'
@@ -39,7 +40,8 @@ class Veg implements System {
   private stat = { draws: 0, tris: 0, shadowTris: 0, plants: 0, near: 0, mid: 0, far: 0, grass: 0, over: 0, bytes: 0, rebuilds: 0, ms: 0, worst: 0 }
   async init(ctx: Ctx) {
     const q = ctx.quality.level, w = new Worker(new URL('./load.worker.ts', import.meta.url), { type: 'module' }), base = new URL(ctx.assets.url('assets/veg/'), location.href).href
-    const [d, raw] = await Promise.all([new Promise<VegData>((ok, no) => { w.onmessage = e => e.data.error ? no(new Error(e.data.error)) : ok(e.data); w.onerror = e => no(new Error('veg worker: ' + e.message)); w.postMessage({ base, half: ctx.quality.small ? 2 : 1 }) }), ctx.assets.bin((import.meta.env.DEV && ctx.params.get('vegfile')) /* a trial planting, for looking at before it is published */ || 'world/scatter/plants_all.bin')]); w.terminate()
+    const half = ctx.quality.small, held = await ctx.assets.handed(VEG(half)) // what came ahead goes along with the message
+    const [d, raw] = await Promise.all([new Promise<VegData>((ok, no) => { w.onmessage = e => e.data.error ? no(new Error(e.data.error)) : ok(e.data); w.onerror = e => no(new Error('veg worker: ' + e.message)); w.postMessage({ base, half: half ? 2 : 1, held }, Object.values(held)) }), ctx.assets.bin((import.meta.env.DEV && ctx.params.get('vegfile')) /* a trial planting, for looking at before it is published */ || 'world/scatter/plants_all.bin')]); w.terminate()
     // ?vegoff=grass,models,far,shadow leaves parts out, for measuring; ?vegoff=free keeps the sources of the textures in memory
     this.d = d; this.off = new Set((ctx.params.get('vegoff') ?? '').split(',')); const on = this.trial = new Set((ctx.params.get('veg') ?? '').split(',')); this.lv = limits(on); this.sorts = has(on, 'sort'); this.culls = has(on, 'cull'); this.pics = has(on, 'pic') && this.culls && ctx.quality.p.shadow[2] > 0; this.part = has(on, 'less') ? LESS : 1; this.read(raw, ctx.quality.p.trees); this.stat.bytes = d.bytes + raw.byteLength
     const W = 1024, V = d.meta.plants.length, head = HEAD.at = Math.ceil(this.n * 2 / W) * W, table = new Float32Array(W * (head / W + Math.ceil(V / W)) * 4)
