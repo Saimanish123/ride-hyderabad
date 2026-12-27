@@ -2,6 +2,29 @@
 
 Thank you for helping. The goal is the whole of Hyderabad, built by the people who know it, area by area.
 
+## The top priority: accurate buildings
+
+**The accuracy of the buildings comes before everything else in this project. Please take it very seriously.** Somebody who passes a building every day must recognise it at once and find nothing wrong with it. A beautiful building that is wrong does not go in, whoever made it.
+
+| What must be right | How exact |
+|---|---|
+| Place and outline | at least 90 % overlap with the mapped outline, no wall more than 1.5 m out |
+| Height | within 5 % of a sourced height, or within one floor if only the floors are known |
+| Floors and window bays | the same number as in reality, counted on every side that faces a road |
+| Colours and materials | as in photos taken by daylight |
+| Name, signs, gates, entrances | the right words, on the right side of the building |
+
+If you add or change a building:
+
+1. **Collect the facts first, then build.** Write each fact and its source into `docs/research/landmarks/<id>.json`, and say whether it was measured, counted, estimated or guessed. [docs/ACCURACY.md](docs/ACCURACY.md) explains the file.
+2. **Never fill a gap with something that merely looks good.** If you do not know the back of a building, keep it plain, mark it `guess:` and list it under `unknown`. An honest gap can be closed later. An invented front looks like a fact, and nobody checks it again.
+3. **Measure it:** `npm run accuracy -- <id>`. The first time, fetch the mapped outlines with `node tools/fetch-osm.mjs buildings` (about 8 MB). The tool checks outline and height. Floors, bays, colours and signs you have to compare with photos yourself.
+4. **Show it.** Put a photo and a picture from the game, taken from the same spot, side by side into the pull request. The photo must be your own or openly licensed ([what you may bring in](#what-you-may-bring-in)).
+
+If a building is too heavy for the time budget, leave out small detail. Never change its place, outline, height or number of floors for speed or looks.
+
+**Not everything is right yet.** The outlines come from maps, but the fronts of most ordinary buildings are still invented: [what is guessed](docs/GUESSES.md). Correcting a building that is there is worth as much as adding a new one.
+
 ## Most wanted
 
 1. **More of Hyderabad.** The game covers 4.5 by 4.9 km around HITEC City so far. Next could come Gachibowli, the Financial District, Kondapur, Jubilee Hills, Charminar, Tank Bund, or the part of the city you know best.
@@ -22,14 +45,14 @@ This counts for places the game does not have yet as well: tell us which part of
 2. **Fork** the repository and make a branch.
 3. **Make one change.** A pull request that does one thing is reviewed quickly.
 4. **Check it:** `npm run types` and `npm test`. Two tests are known to fail ([open work](docs/OPEN-WORK.md)); yours must not add a third.
-5. **Look at it.** For anything visible, put a picture from before and one from after into the pull request.
+5. **Look at it.** For anything visible, put a picture from before and one from after into the pull request. For a building, add the real photo from the same spot.
 6. **Open the pull request.** The checks run by themselves. For your first one the maintainer has to start them.
 
 The maintainer reviews, asks for changes or merges. A "no" is about the fit with the game, not about you.
 
 ## Rules that matter here
 
-- **True to the place.** Positions, sizes and names come from a source, and the source is written down in `docs/research/` or `data/`. If you must guess, mark it: `// guess:`.
+- **True to the place.** [Accurate buildings](#the-top-priority-accurate-buildings) first of all, and the same goes for roads, signs and names: they come from a source, and the source is written down in `docs/research/` or `data/`. If you must guess, mark it: `// guess:`.
 - **Fast.** Every system has a time budget in [docs/CONTRACTS.md](docs/CONTRACTS.md). If your change can cost time, run `npm run perf` before and after, and put both results in the pull request.
 - **Real physics.** SI units, fixed step, nobody rides through walls.
 - **`public/world` is baked.** Change `pipeline/` or `data/`, not the files in `public/world`. Say so in the pull request if a new bake is needed; the maintainer runs it.

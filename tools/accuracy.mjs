@@ -6,7 +6,8 @@ import { createServer } from 'vite'
 import sharp from 'sharp'
 const LAT0 = 17.438, LON0 = 78.383, MX = 106212, MZ = 110668, S = 0.5
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync('src/landmarks', { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('zz')).map(d => d.name)
-const osm = new Map(JSON.parse(readFileSync('data/raw/osm_buildings.json', 'utf8')).elements.map(e => [`${e.type}/${e.id}`, e]))
+const OUTLINES = 'data/raw/osm_buildings.json'; if (!existsSync(OUTLINES)) { console.error(`The mapped outlines are missing (${OUTLINES}). Fetch them once, about 8 MB from OpenStreetMap:\n  node tools/fetch-osm.mjs buildings`); process.exit(2) }
+const osm = new Map(JSON.parse(readFileSync(OUTLINES, 'utf8')).elements.map(e => [`${e.type}/${e.id}`, e]))
 const ring = g => g.map(p => [(p.lon - LON0) * MX, -(p.lat - LAT0) * MZ])
 const outer = e => e.geometry ? [ring(e.geometry)] : (e.members ?? []).filter(m => m.role !== 'inner' && m.geometry).map(m => ring(m.geometry)), inner = e => (e.members ?? []).filter(m => m.role === 'inner' && m.geometry).map(m => ring(m.geometry))
 let hm = null; if (existsSync('public/world/height.json')) { const m = JSON.parse(readFileSync('public/world/height.json', 'utf8')), b = readFileSync('public/world/' + (m.file ?? 'height.bin')); hm = { ...m, h: new Int16Array(b.buffer, b.byteOffset, b.byteLength >> 1) } }

@@ -2,6 +2,15 @@
 
 State: 27 December 2026. Pick something, and say so in an issue so that two people do not do the same. What is guessed in the game is listed in [GUESSES.md](GUESSES.md).
 
+## First of all: buildings that are not right yet
+
+Accurate buildings are the [top priority](../CONTRIBUTING.md#the-top-priority-accurate-buildings). On 27 December 2026, 40 of the 49 modelled places passed `npm run accuracy`, which measures outline and height. The others:
+
+- **Galaxy** does not match its outline (overlap 0.66, needed 0.90), and two bare frames of the building site are missing.
+- **Petrol stations and Sarath City, north side** have no facts file, so the tool cannot check them.
+- **Avance, Knowledge City surroundings, Sarath City east and south, Shilparamam, metro stations** pass on outline and height, but have more triangles than allowed.
+- **Ordinary buildings:** the outlines are mapped, but colours, windows and balconies of most of the 16,783 are invented. If you know a street, tell us what really stands there, with your own photos.
+
 ## Most wanted
 
 ### 1. More of Hyderabad, until it is the whole city

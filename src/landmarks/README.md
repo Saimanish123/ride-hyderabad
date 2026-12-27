@@ -2,6 +2,9 @@
 One folder per place: `src/landmarks/<id>/index.ts`, default export `Landmark` (see `index.ts` here). Read its dossier in
 `docs/research/landmarks/<id>.md` first. Split long models into more files in the same folder.
 
+**Accuracy comes first.** Place, outline, height, floors, bays, colours and signs must be those of the real building: facts with sources
+before the first line of code, `npm run accuracy -- <id>` after it ([docs/ACCURACY.md](../../docs/ACCURACY.md)). What you do not know stays plain and is marked `guess:`.
+
 - Build with `Mesher` (`src/core/mesh.ts`): `look()` picks colour, texture, roughness; `glass()` gives curtain wall with real rooms
   behind it (uv in bays and floors); then `box, wall, prism, cap, bar, lathe, sweep, quad`. Use `push/move/turn/pop`.
 - `turn(h)` turns so that the model's own north (-z) points to compass heading h.

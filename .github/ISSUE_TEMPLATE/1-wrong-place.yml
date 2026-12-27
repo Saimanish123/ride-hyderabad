@@ -2,6 +2,9 @@ name: Something is wrong at a place
 description: A building, road, name or sign is not as it is in Hyderabad. No code needed.
 labels: [place]
 body:
+  - type: markdown
+    attributes:
+      value: "Accurate buildings are the top priority of this project. Thank you for telling us what is wrong. Useful for a building: the number of floors, the colours, the name on it, and which side you mean."
   - type: input
     id: where
     attributes:

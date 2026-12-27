@@ -1,5 +1,7 @@
 # Accuracy: measured, not claimed
-The user wants the places as close to the real ones as can be. "Looks right" is not evidence. A landmark is accepted when it passes all of this.
+Accurate buildings are the top priority of this project, before looks, speed of work and new features. "Looks right" is not evidence. A landmark is accepted when it passes all of this.
+
+`npm run accuracy` needs the mapped outlines once: `node tools/fetch-osm.mjs buildings` (about 8 MB). It measures outline and height; everything marked "critic" is compared with photos by a person who did not build it.
 
 ## Gates
 | What | Gate | How |
