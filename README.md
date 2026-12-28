@@ -24,14 +24,18 @@ Ride a bicycle, a scooter or a motorbike through HITEC City, Mindspace, Knowledg
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 24 and about 1 GB of disk. macOS and Linux are the intended systems; on Windows use WSL. So far it has only been developed on a Mac.
+You need [Node.js](https://nodejs.org) 24, Git and about 1 GB of free disk space. On Windows, run the commands below in PowerShell. You can play and edit the game without WSL.
 
 ```sh
 git clone --depth 1 https://github.com/Saimanish123/ride-hyderabad.git
 cd ride-hyderabad
 npm ci
-npm run dev        # then open http://127.0.0.1:5199
+npm run dev
 ```
+
+Leave the terminal open and visit [http://127.0.0.1:5199](http://127.0.0.1:5199). Once the city loads, hold **W** to ride. Press **Ctrl+C** in the terminal to stop the server.
+
+The Windows setup was tested with Node.js 24.22.3 and npm 11.7.0. Some optional tools still require a Unix shell, including the `zsh` script used by `npm run bake`.
 
 The finished city (`public/world`) is in the repository, so you do not need Python or any map downloads to work on the game.
 
