@@ -108,7 +108,9 @@ async function boot() {
     // drawing, in which the systems do what they do once; and what is only in the lake's mirror is made here as well.
     if (performance.now() - began < 2500) { for (let i = 0; i < 8 || engine.jobs && i < 200; i++) { frame(i < 8 ? 1 / 20 : 0, false); if (engine.jobs) await new Promise(f => setTimeout(f, 0)) } engine.open(true); frame(1 / 60); await engine.compiled(tell) }
     else for (let calm = 0, from = performance.now(); calm < 10 && performance.now() < from + 8000;) { const t = performance.now(); part(84, 99, Math.max(calm / 10, (t - from) / 8000), 'first pictures'); frame(1 / 60); if (engine.making) { calm = 0; await engine.compiled(tell) } else { calm = engine.jobs || performance.now() - t > 20 ? 0 : calm + 1; await new Promise(f => setTimeout(f, 4)) } }
-  } else { frame(1 / 60); await every(all()) }
+  } else { // WebGL 2 makes its programs one after another and the page stands still meanwhile: 15 to 29 s at a first visit with Firefox, which does not tell when one is ready. So at least the words are right before it begins
+    part(31, 43, 0, 'light and materials'); await new Promise(f => setTimeout(f, 30)); frame(1 / 60); await every(all(), done => part(43, 84, done, 'light and materials'))
+  }
   frame(1 / 60); mark('first')
   const api = {
     ctx, engine, stream, systems: loaded, errors, marks, cost, times: () => { const n = Math.min(tn, 4096); return Array.from({ length: n }, (_, i) => times[(tn - n + i) & 4095]) }, clearTimes: () => { tn = 0 },
