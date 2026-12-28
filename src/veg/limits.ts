@@ -5,7 +5,7 @@ export interface Limits { near(H: number): number; mid(H: number): number; gone:
 const old: Limits = { near: H => lim(H * 2.1, 9, 26), mid: H => lim(H * 6.4, 20, 66), gone: 330, shade: (H, d) => H < 0.5 || (H < 1 && d > 30) || (H < 2.2 && d > 60) ? -1 : d < Math.max(14, H * 2.6) ? 1 : 2 }
 /** Trial of 25 December, by parts: `?veg=cut` takes all but the looks (paint in paint.ts, patch in grass.ts), `?veg=near,mid,shade` some.
  *  near: full models end at three quarters of the distance; mid: far pictures begin sooner; shade: crowns cast with their coarse level sooner; less: only the first three quarters of a caster's pieces (the last quarter holds half the area and 4 % of the cover);
- *  sort: near plants first, and casters near the sun first, so that the depth test throws out what lies behind; cull: the near shadow map gets only what it can see; pic: trees cast into the middle map as single pictures. */
+ *  sort: near plants first, and casters near the sun first, so that the depth test throws out what lies behind; cull: the near shadow map gets only what it can see (on by default since 28 December 2026, `?veg=whole` without); pic: trees cast into the middle map as single pictures. */
 export const PARTS = {
   near: (H: number) => lim(H * 1.6, 7, 19),
   mid: (H: number) => lim(H * 4.8, 16, 48),
