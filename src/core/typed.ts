@@ -1,5 +1,5 @@
 // Firefox translates shaders with naga, and that does not work out `smoothstep` or `mix` of bare numbers: `smoothstep( 0.5, 1.0, 1.0 )` ends in "Abstract types may only appear in constant expressions"
-// and the whole shader is refused (35 functions tried in Firefox 162 on 28 December 2026, only these two; the same fault with atan2 was gfx-rs/wgpu 8179). three.js writes such a call whenever a factor happens to be a constant: the matt
+// and the whole shader is refused (36 functions tried in Firefox 162 on 28 December 2026, only these two; the same fault with atan2 was gfx-rs/wgpu 8179). three.js writes such a call whenever a factor happens to be a constant: the matt
 // surfaces of core/around.ts have roughness 1, and so nothing that is lit was drawn there, only sky. With a type on the first number it is an ordinary call: same value, same picture in every browser.
 import { MathNode, WebGPUCoordinateSystem } from 'three/webgpu'
 /** three.js's names of the functions that need it */ const NEEDS = new Set(['smoothstep', 'mix'])
