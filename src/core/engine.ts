@@ -24,7 +24,7 @@ export class Engine {
     const r = this.renderer = new WebGPURenderer({ canvas: this.canvas, antialias: false, reversedDepthBuffer: true, powerPreference: 'high-performance', forceWebGL: gl, alpha: false } as any)
     const gone = r.onDeviceLost.bind(r), wrong = r.onError.bind(r); r.onDeviceLost = (i: any) => { gone(i); this.chipLost(`${i.api} device lost: ${i.message}`) }; r.onError = (i: any) => { wrong(i); if (/OutOfMemory/i.test(i.type)) this.chipLost(`${i.api} out of memory: ${i.message}`) }
     await r.init(); this.backend = (r.backend as any).isWebGPUBackend ? 'webgpu' : 'webgl2'
-    if (this.backend === 'webgpu' && ctx.params.get('beside') !== '0') this.compileBeside(); this.few = this.beside && ctx.params.get('few') === '1'
+    if (ctx.params.get('beside') !== '0') this.compileBeside(); this.few = this.beside && ctx.params.get('few') === '1'
     r.toneMapping = NoToneMapping; (r as any).dithering = true // the film curve is in sky/tone.ts, applied once to the finished picture
     r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.info.autoReset = false
     this.scene.add(this.sun, this.sun.target); this.sun.castShadow = true
@@ -55,7 +55,7 @@ export class Engine {
    * light, what glass mirrors) still wait for theirs; far shadows and reflections are drawn again afterwards.
    */
   private compileBeside() {
-    this.beside = true; const r = this.renderer as any, B = r.backend, P = r._pipelines, make = B.createRenderPipeline.bind(B), ready = P.isReady.bind(P)
+    this.beside = true; const r = this.renderer as any, B = r.backend, P = r._pipelines, make = B.isWebGPUBackend ? B.createRenderPipeline.bind(B) : this.linked(B), ready = P.isReady.bind(P)
     const inPicture = (o: any) => { const t = o.context?.textures; return o.scene === this.scene && (!t?.length || t[0] === (this.scenePass as any).renderTarget.texture) } // or in its shadows, whose map has no colour texture; not in the lake's mirror
     const melts = (o: any) => this.few && /-fade$/.test(o.material?.name ?? ''), soft = (o: any) => !inPicture(o) || SOFT.has(o.object?.name) || melts(o) // may come in during the first seconds of the ride; nothing solid may be missing, so that is waited for
     B.createRenderPipeline = (o: any, list: Promise<void>[] | null) => {
@@ -64,6 +64,23 @@ export class Engine {
       if (this.first && soft(o) && (this.spare || !list && !inPicture(o))) { if (melts(o)) this.melt.add(key); this.later.set(key, () => { try { go([]) } catch (e) { this.melt.delete(key); console.warn('[engine] no longer needed:', o.object?.name, e) } }) } else go(list ?? [])
     }
     P.isReady = (o: any) => { if (ready(o)) return true; const q = P.get(o).pipeline, job = this.later.get(q); if (job && !this.spare && inPicture(o)) { this.later.delete(q); job() } return false }
+  }
+  /**
+   * WebGL 2: three.js links a program and at once asks whether that worked, so the page stands still for each one, 80 times behind the loading screen (44 s frozen on a slowed-down computer, 28 December).
+   * Here all are begun first, and each is finished once the browser says that it is linked (KHR_parallel_shader_compile); a browser without that extension finishes one after another, with a breath
+   * between them. three.js can wait like that too, but asks from requestAnimationFrame, which stands still in a tab that is not in front.
+   */
+  private linked(B: any) {
+    const gl = B.gl as WebGL2RenderingContext, make = B.createRenderPipeline.bind(B), end = B._completeCompile.bind(B), line: { p: object; done: () => void }[] = [], K = B.parallel?.COMPLETION_STATUS_KHR as number | undefined; let on = false
+    const look = () => {
+      const t = performance.now(); for (let i = 0; i < line.length && performance.now() - t < 6;) { const j = line[i], g = B.get(j.p).programGPU; if (g && K && !gl.getProgramParameter(g, K)) { i++; continue } line.splice(i, 1); j.done(); if (!K) break }
+      if (line.length) setTimeout(look, K ? 8 : 0); else on = false
+    }
+    return (o: any, list: Promise<void>[] | null) => {
+      if (!list) return make(o, null)
+      B._completeCompile = (q: any, p: any) => { list.push(new Promise<void>((ok, no) => line.push({ p, done: () => { try { if (B.get(p).programGPU) end(q, p) /* else thrown away meanwhile */; ok() } catch (e) { no(e) } } }))) }
+      try { make(o, null) } finally { B._completeCompile = end } if (!on) { on = true; setTimeout(look, 8) }
+    }
   }
   /** while true, what is asked for is not in view now: the soft part of it is made after the loading screen has gone */ private spare = false
   /** Those put off are begun one by one, 150 ms apart and at most three at a time: four begun together kept the picture waiting for 80 ms. */
