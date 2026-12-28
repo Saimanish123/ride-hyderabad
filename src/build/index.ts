@@ -153,7 +153,7 @@ const sys: System = {
     // Uploads: at most 2 MB a frame while riding; after a jump, everything that is ready.
     let room = rush ? 64e6 : 2e6; while (S.queue.length && room > 0) { let i = 0; for (let k = 1; k < S.queue.length; k++) if (S.queue[k].q.d < S.queue[i].q.d) i = k; const [q] = S.queue.splice(i, 1); room -= arrive(ctx, q.q, q.m) }
     addSolids(ctx, rush ? 4000 : 160)
-    // A whole step begins and ends within this call, so the dithering materials never reach the screen: needed while their pipelines are missing (?few=1).
+    // A whole step begins and ends within this call, so the dithering materials never reach the screen: needed while their pipelines are missing.
     const step = rush || running.engine?.fades === false ? 1 : clamp(dt, 0, 0.05) / 0.35
     for (const c of S.active) {
       const n = target(c, false), k = target(c, true); let a = S.wNear[c], b = S.wClose[c]; a = a < n ? Math.min(n, a + step) : Math.max(n, a - step); b = b < k ? Math.min(k, b + step) : Math.max(k, b - step); S.wNear[c] = a; S.wClose[c] = b; write(c)

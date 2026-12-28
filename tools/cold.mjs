@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { loadavg } from 'node:os'
 if (!process.env.HYD_LOCKED) { const r = spawnSync('node', ['tools/heavy.mjs', 'perf', '--', 'node', ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, HYD_LOCKED: '1' } }); process.exit(r.status ?? 1) }
 const a = {}; for (let i = 2; i < process.argv.length; i += 2) a[process.argv[i].replace(/^--/, '')] = process.argv[i + 1]
-const LIMIT = { pipelines: 70, ready: 8000, longest: 50, soft: 5000 }, SOFT = /^(grass|props cables|rain|rain crowns|road spray|bike-dust)( \(|$)|\(mirror\)$/ /* the list of src/core/engine.ts */
+const LIMIT = { pipelines: 70, ready: 8000, longest: 50, soft: 5000 }, SOFT = /^(grass|props cables|rain|rain crowns|road spray|bike-dust|people-blood|blast-fire|blast-scorch|bike-shards|cable-bridge floor glow)( \(|$)|\(mirror\)$/ /* the list of src/core/engine.ts */
 const R = { start: '17.4357,78.382439,126', lake: '17.432425,78.386606,126', bridge: '17.43235,78.38655,118', hitec: '17.4478,78.3780,45', mindspace: '17.4412,78.3812,240', knowledge: '17.43301,78.37929,127' }
 const { open, go } = await import('./browser.mjs'), { inject, seen } = await import('./pace.mjs'), { b, p, log } = await open({ dpr: 1.5 }), secs = +(a.secs ?? 8), route = a.route ?? 'start'
 try {

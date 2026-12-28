@@ -36,7 +36,7 @@ function pour() {
   }
 }
 function clear(s: Slot) { if (s.g) { S.ctx.scene.remove(s.g); for (const m of s.g.children as Mesh[]) m.geometry.dispose(); s.g = null } s.state = 0; s.f = 0; s.bytes = 0; if (s.bi >= 0) S.blocks.v[s.bi] = 0; for (const f of s.wait) f(); s.wait.length = 0 }
-/** True while the engine still lacks the pipelines of cross-fades (?few=1): a mesh that fades would not be drawn, so levels change at once. */
+/** True while the engine still lacks the pipelines of cross-fades (?few=0: they are made before the ride): a mesh that fades would not be drawn, so levels change at once. */
 const sudden = () => running.engine?.fades === false
 /** Cross-fades towards the wanted state; meshes use the plain shared material once they are fully there. */
 function fade(s: Slot, dt: number) {
