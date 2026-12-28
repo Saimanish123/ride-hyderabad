@@ -271,3 +271,73 @@ Counted in the page (`.run/perf-final/who.mjs`, `up.mjs`, git-ignored; counts ho
 - A box test instead of three.js' sphere for casters: 240k to 227k in the near map at the start, 156k to 103k at hitec. Not built.
 - **Open: tests/landmark-plan.test.ts fails** (489k standing at 17.4349,78.3834, 505k riding, allowed 480k). Tried in a copy: shorter head start, none for what is out of the picture, giving way above 470k. All reach 466k standing and
   most 466k at 14 m/s, but at 25 m/s places then turn to detail in the picture at 125 to 149 m, against the 150 m rule. plan.ts is unchanged. The cause is there: Mindspace south has 69k and Knowledge City 56k against a share of 45k.
+
+## 28 December 2026, 18:50 to 19:50: players with weak computers (on battery, other programs of the owner and six other builders at work)
+**Read this first.** Other programs used 0.1 to 8 cores while this ran, written down beside every run. Thrown away as frame times: all 7 of the first baseline (1.5 to 6 cores), the 4 bridge pairs (6 to 8 cores), 7 rides of the
+slow-machine stand-in whose load was wrong (18 of 41 runs). Counts, bytes and the clocks of the chip hold. **No real integrated graphics, no Windows, no phone was measured.** "Slower chip" below is a stand-in on this M4: extra work on the chip, set to what
+a chip 5 or 10 times slower would need for as many triangles and pixels. It says how the choice behaves, not how many pictures a real laptop shows.
+
+What a picture costs (start and hitec, 1512x893 at 1.5; chip in ms by its own clock, at 0.9 / 1.5 / 2.5 pixels to a CSS pixel):
+
+| | chip | at 0.9 / 1.5 / 2.5 | main pass, thousand triangles | near map, every frame | middle map, mean | buffers sent |
+|---|---|---|---|---|---|---|
+| start, quality 2 | 9.8 | 6.2 / 9.9 / 16.3 | 1152 in 119 draws | 369 | 141 | 2475 kB, 354 calls |
+| start, 1 | 7.2 | 5.9 / 8.6 / 15.5 | 993 | 366 | 142 | 2149 kB |
+| start, 0 | 4.4 | 4.1 / 5.6 / 10.2 | 899 | 346 | 135 | 1913 kB |
+| hitec, 2 | 10.2 | 7.7 / 10.2 / 18.3 | 1001 | 418 | 186 | 2503 kB, 319 calls |
+| hitec, 1 | 8.0 | 6.2 / 7.6 / 10.4 | 786 | 335 | 121 | 2162 kB |
+| hitec, 0 | 4.8 | 3.7 / 5.6 / 11.0 | 629 | 231 | 85 | 1919 kB |
+
+- About half of the chip's time does not depend on the pixels. The old automatic choice could only take pixels (down to 0.6), which saves a quarter to a third; the level saves as much again.
+- The main thread needs 2.6 to 4.3 ms, 70 % of it in three.js' render; traffic 0.25 to 0.6, people 0.1 to 0.27. New garbage 270 to 680 kB a frame.
+
+**Kept, 1: buffers are sent only when something in them has changed** (`once()` in core/engine.ts; `?once=0` is the way before). three.js sent every changing buffer whole in every pass, and every array of numbers of a shader for every draw.
+**Kept, 2: the near shadow map gets only the plants it can see** (`?veg=whole` is the way before).
+
+| both, hitec, quality 2, main thread made 4 times slower, 3 pairs in turn, other programs 1.1 to 2 cores | before | after |
+|---|---|---|
+| frame, no waiting for the screen, median of three | 15.16 (15.10 to 16.00) | 12.40 (12.34 to 12.84) |
+| p95 / p99 / longest | 17.8 / 21.0 / 23.1 | 15.2 / 17.2 / 19.1 |
+| render on the main thread | 9.28 | 7.30 |
+| sent to the chip in a frame | 2299 kB in 307 calls | 51 kB in 233 calls |
+| triangles in the near map | 402k | 268k (bridge 372k to 285k) |
+
+- At full speed of the main thread it is 0.3 to 0.4 ms less in render (bridge, 2 pairs, noisy) and no gain in the frame that could be told from noise: this helps slow processors, not slow chips. The chip's time for the near map did not fall
+  measurably (1.6 to 1.9 ms both ways) with a third fewer triangles.
+- Why these are on now, after "both stay off" on 25 December: checked instead of guessed. For every draw of rides at start, hitec, bridge and knowledge (16:24, 17:30, 18:36, 21:00; 6500 to 8300 draws each) the buffer was compared with what was
+  last sent: no difference. Buffers read back from the chip: no difference. Near and middle shadow map read back with and without the cull: no texel of 4 million differs, standing. In the ride no caster is missing; the list is renewed after
+  5 m (before: 8 m), so small shrubs and the finer form of a tree arrive a little earlier than before. The same frozen moment old, new, old again, at start, hitec, bridge and Bhooja, 16:24, 17:30, 18:36 and 21:00: 0 pixels differ by more
+  than 4 of 255, the largest difference is 1, as between the two old ones. The lit spots of 25 December were most likely lamps that change with time (not proven): then the pages were not frozen.
+
+**Kept, 3: the automatic quality** (core/quality.ts, core/main.ts). Before, every computer with 8 threads began at High with 1.5 times its screen's pixels, and only pixels gave way, 8 % at a time, never the level. Frames over 250 ms were not counted.
+
+| stand-in, 1920x950 at 1 | before | after |
+|---|---|---|
+| chip 5 times slower | 60 ms at first, 32 to 34 after 10 s and for good | 17 after 3.3 s (level 0, the screen's own pixels) |
+| chip 10 times slower | 80 to 110 ms for all 12 s | 17 after 5 s (level 0, 0.74 pixels to one of the screen) |
+| 5 times slower, says "Iris Xe" | as above | starts at Medium with the screen's own pixels: 30 in the first second, 17 after 2 s |
+| 5 times slower, says "UHD 620" | as above | starts at Low: 16.7 from the first second |
+| main thread 6 times slower | 23 to 25 after 3 s, 36 at the end, level 2, pixels gone to 0.6 for nothing | 17 to 19 after 5 s (level 0, 0.87) |
+| this M4, 1512x893 at 2 | level 2, 1.5 | level 2, 1.5, unchanged |
+
+- How it goes down: the pixels beyond the screen's own first (a screen of 1 pixel to a CSS pixel was drawn 2.25 times over), then the level (reach, people, vehicles, middle and far shadow map half as often, no mirror in the lake, at level
+  0 no glow; nothing that needs a new shader), then more pixels. Both at once above 45 ms. A slow main thread: only the level. Up again after 20 calm seconds, each time that fails three times later. Settles, no swinging (tests/quality-chip.test.ts).
+- A browser that shows 30 a second by itself (energy saver) is told from a slow machine by the clocks of chip and processor and the even beat; without these clocks everything is tried once and given back.
+- A burst of long frames while streets arrive does not count (a test found that the first version put a fast machine to level 0 that way).
+- The start: the name of the chip (integrated: Medium; old or tiny: Low; unknown, strong, Apple: as before). **Which chip belongs where is a judgement by class, not measured.** What the ride found out is kept for 3 days in the browser.
+- A level picked in the menu stays, only the pixels give way; it now counts from the start, so Low also has no smoothing of edges and two small shadow maps, which it never had on a computer. The menu has Auto there too.
+- Without a graphics chip (SwiftShader, llvmpipe, Microsoft Basic Render) a line says that hardware acceleration has to be switched on.
+- The price: at Low the edges are not smoothed; far glass towers show dotted lines where there are thin bars (looked at at the start, 17:36). Stepping down in the ride keeps the smoothing. Looked at in the ride at 2, 1, 0 and back at 2 at the start (17:36), at 2 and 0 at hitec (18:36): no holes, no errors in the page.
+
+**Tried and dropped**
+- Shorter reach of plants at level 0 (`veg=cut`): 3.59 to 3.45 ms at the start, 3.18 to 3.09 at hitec on the chip: within the noise, and it shows.
+- Leaving out pieces of landmarks and towers that the near shadow map cannot see: possible are 294k to 48k triangles at the start, 177k to 29k at hitec (pieces of 512; as one run 121k and 54k). Not built: a third fewer triangles there did not
+  shorten the chip's time measurably, see above, and three.js needs several draws for it.
+- Render bundles, a depth pass first, another order of drawing: not tried. There are 120 main draws, the order is by hand already, and the main thread's time is now in small pieces (largest: writeTexture 0.6 of 11 ms at 4 times slower).
+
+**For the owner to decide**
+- Two or no samples a pixel (edges rougher) for integrated chips at Medium; a new shader for every material, so only from the start of a visit.
+- The middle shadow map every sixth frame for everybody: up to 90k fewer triangles a frame at hitec; shadows of moving things beyond 26 m then jump more.
+- "Very high" picked in the menu still has the small shadow map and no contact shading until the next start.
+- The name of the chip and the level in the counter's reports: only that would show what real players have.
+
