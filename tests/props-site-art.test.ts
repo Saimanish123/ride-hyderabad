@@ -10,11 +10,12 @@ import './props-loader.mjs'
 const { META } = await import('../src/props/meta.ts')
 await import('../src/props/kinds/index.ts')
 
-test('local artwork is limited to two existing masts and one shelter across both maps', () => {
+test('twenty fixed sign locations, no random rotation or close neighbours', () => {
   for (const miyapur of [false, true]) {
     const data = gunzipSync(readFileSync(miyapur ? 'public/miyapur/world/scatter/props.bin' : 'public/world/scatter/props.bin'))
     const pack = new Packed(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength))
-    const hits: string[] = []
+    const counts: Record<string, number> = {}
+    const centres: [number, number][] = []
     for (const key of pack.tiles.keys()) for (const [id, x, , z, , , seed, , index] of pack.rows(key)) {
       const kind = PROPS[id - PROP0], pics = META[kind]?.pics
       if (!pics) continue
@@ -24,12 +25,18 @@ test('local artwork is limited to two existing masts and one shelter across both
       assert.ok(!usual.startsWith('nerv'))
       const pic = sitePicture(miyapur, kind, x, z, usual)
       if (pic === usual) continue
-      hits.push(pic)
+      counts[pic] = (counts[pic] ?? 0) + 1
+      for (const [u, v] of centres) assert.ok(Math.hypot(x - u, z - v) >= 800, 'signs too close')
+      centres.push([x, z])
       const [, , w, h] = RECT[pic]
-      assert.equal(w / h, kind === 'hoarding_uni' ? 2 : 2 / 3)
+      // The previous shelter art was wide, but its physical panel is portrait.
+      const [, , ow, oh] = RECT[usual]
+      assert.equal(w / h, kind === 'bus_shelter' ? 2 / 3 : ow / oh)
       assert.equal(sitePicture(miyapur, kind, x, z, 'film2'), 'film2')
       assert.equal(sitePicture(!miyapur, kind, x, z, usual), usual)
     }
-    assert.deepEqual(hits, miyapur ? ['nervTall'] : ['nervWide', 'nervWide'])
+    assert.deepEqual(counts, miyapur ? { nervTall: 2 } : {
+      nervWide: 2, nervBox: 2, nervPole: 3, nervWall: 2, nervFlex: 9,
+    })
   }
 })

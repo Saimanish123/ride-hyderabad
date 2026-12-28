@@ -84,7 +84,7 @@ function adverts() {
   { const [x, y, w, h] = box('ad10'); fill('#0f2f57', x, y, w, h); g.fillStyle = '#f2b705'; g.beginPath(); g.arc(x + 120, y + 140, 74, Math.PI, 0); g.lineTo(x + 200, y + 150); g.lineTo(x + 196, y + 168); g.lineTo(x + 128, y + 168); g.lineTo(x + 118, y + 204); g.lineTo(x + 60, y + 204); g.quadraticCurveTo(x + 44, y + 180, x + 46, y + 140); g.closePath(); g.fill(); poly([x + 124, y + 110, x + 192, y + 118, x + 196, y + 150, x + 128, y + 154], '#29465f'); T('హెల్మెట్ ధరించండి', x + 356, y + 98, 42, '#fff', TE, { max: 290 }); T('ప్రాణం కాపాడుకోండి', x + 356, y + 144, 36, '#ffd54f', TE, { max: 290 }); T('WEAR HELMET. REACH HOME.', x + 356, y + 190, 23, '#fff', EN, { max: 290, w: 800 }) }
   { const [x, y, w, h] = box('ad11'); fill('#fff3d6', x, y, w, h); for (let i = 0; i < 60; i++) { g.save(); g.translate(x + R() * w, y + R() * h); g.rotate(R() * 6); g.fillStyle = 'rgba(120,160,40,.25)'; g.beginPath(); g.ellipse(0, 0, 16, 5, 0, 0, 7); g.fill(); g.restore() } fill('#b7410e', x + 70, y + 74, 110, 140); rr(x + 62, y + 52, 126, 30, 8); g.fillStyle = '#e9b949'; g.fill(); fill('#fff', x + 78, y + 112, 94, 66); T('ఆవకాయ', x + 125, y + 154, 30, '#b71c1c', RO, { max: 86 }); T('అమ్మమ్మ పచ్చళ్ళు', x + 354, y + 92, 42, '#8a2208', RO, { max: 290 }); T('AMMAMMA PICKLES', x + 354, y + 148, 28, '#8a2208', EN, { max: 290, w: 800 }); T('ఇంటి రుచి, ఇంటికే!', x + 354, y + 192, 28, '#3a5a12', TE, { max: 290 }) }
 }
-// Two dedicated formats. Plain lettering and drawn cans, with no external images or links.
+// Dedicated formats. Plain lettering and drawn cans, with no external images or links.
 function nerv() {
   const yellow = '#ffed08', ink = '#032a29', red = '#ff3832', orange = '#ff9f19'
   const can = (x: number, y: number, angle: number, flavour: string, accent: string) => {
@@ -122,6 +122,41 @@ function nerv() {
     can(34, 8, .16, 'ORANGE COFFEE', orange)
     g.restore()
     T('DRINKNERV.COM', tall ? 96 : 135, h - 13, tall ? 23 : 31, 'white', EN, { w: 900, max: tall ? 174 : 240 })
+    g.restore()
+  }
+  // Short signs are seen side-on. Keep the copy large and use a quieter
+  // painted treatment for walls instead of repeating the yellow billboard.
+  for (const name of ['nervFlex', 'nervWall']) {
+    const [x, y, w, h] = RECT[name], wall = name === 'nervWall'
+    g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip()
+    if (wall) {
+      // Keep the lettering below the railing on the compound walls.
+      fill('#eee5c8', 0, 0, w, h)
+      g.translate(0, 24); g.scale(1, (h - 24) / h)
+      fill(ink, 0, 0, 144, h)
+      T('NERV', 72, 65, 60, '#eee5c8', EN, { w: 900, max: 122 })
+      poly([145,0, 182,0, 160,38, 179,35, 144,92, 158,52, 144,54], '#e7b10b')
+      T('DRINKNERV.COM', 275, 58, 34, ink, EN, { w: 900, max: 192 })
+    } else {
+      fill(ink, 0, 0, w, h)
+      poly([0,0, 268,0, 245,61, 261,56, 233,h, 0,h], yellow)
+      T('NERV FOCUS', 126, 62, 59, ink, EN, { w: 900, max: 218 })
+      T('DRINKNERV.COM', 123, 99, 29, ink, EN, { w: 900, max: 212 })
+      g.translate(316, 61); g.scale(.58, .58)
+      can(-39, -6, -.17, 'MANGO CHILLI', red)
+      can(34, 8, .16, 'ORANGE COFFEE', orange)
+    }
+    g.restore()
+  }
+  for (const name of ['nervPole', 'nervBox']) {
+    const [x, y, w, h] = RECT[name], pole = name === 'nervPole'
+    g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip()
+    fill(ink, 0, 0, w, h)
+    poly([0,0, w,0, w,57, 0,75], pole ? orange : yellow)
+    T('NERV', w / 2, 47, 53, ink, EN, { w: 900, max: w - 16 })
+    T('DRINKNERV.COM', w / 2, h - 10, 19, 'white', EN, { w: 900, max: w - 12 })
+    g.translate(w / 2, 143); g.scale(.83, .83)
+    can(0, 0, pole ? .16 : -.16, pole ? 'ORANGE COFFEE' : 'MANGO CHILLI', pole ? orange : red)
     g.restore()
   }
 }
