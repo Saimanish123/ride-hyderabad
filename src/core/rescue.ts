@@ -13,7 +13,7 @@ export function next(was: Note | null, lean: Lean, alive: number, hidden: boolea
   const n = was && now - was.at < 6e5 ? was.n : 0, same = hidden && alive > 20; if (n >= 3 || n >= 1 && lean === 2 && !same) return null
   return { n: n + 1, lean: same ? lean : Math.min(2, lean + 1) as Lean, at: now }
 }
-const NOTE = 'hyd.again', LOADING = 'hyd.loading', KEEP = 'hyd.lean', DAYS = 864e5 /* one day: a single hiccup must not leave a good machine with the light picture */
+const NOTE = 'hyd.again', LOADING = 'hyd.loading', KEEP = 'hyd.lean', OLDER = 'hyd.older', DAYS = 864e5 /* one day: a single hiccup must not leave a good machine with the light picture */
 const get = <T>(s: () => Storage, k: string): T | null => { try { return JSON.parse(s().getItem(k) ?? 'null') } catch { return null } }, put = (s: () => Storage, k: string, v: unknown) => { try { v === null ? s().removeItem(k) : s().setItem(k, JSON.stringify(v)) } catch { /* private window */ } }
 const loc = () => localStorage
 /** Phones: iOS ends a page that takes too much memory without a word and loads it again, sooner or later in the ride as well, and may forget what a tab had stored. So there the notes lie where they outlast
@@ -24,7 +24,7 @@ export function chip(): string { try { const g = document.createElement('canvas'
 /** The player chose a quality: from now on that counts, until the chip gives up again. */
 export const forget = () => { put(loc, KEEP, null); put(ses, NOTE, null) }
 export class Rescue {
-  lean: Lean = 0; /** set when this start is one after a loss */ back: Note | null = null; /** it fell too often: do not load again */ stuck = false; readonly machine: Machine; private born = 0; private done = false; private off: boolean
+  lean: Lean = 0; /** this browser refused our shaders for WebGPU before: draw with WebGL 2 */ older = false; /** set when this start is one after a loss */ back: Note | null = null; /** it fell too often: do not load again */ stuck = false; readonly machine: Machine; private born = 0; private done = false; private off: boolean
   /** where the player is, for the note */ where: () => Pick<Note, 'll' | 'y' | 'hour'> = () => ({})
   constructor(params: URLSearchParams, memory: number, hand = false) {
     hands = hand; this.off = params.get('rescue') === '0'; const v = (navigator as any).userAgentData?.brands?.find((b: any) => b.brand === 'Chromium')?.version; this.machine = { memory, chrome: +(v ?? 0), chip: chip() }
@@ -33,7 +33,7 @@ export class Rescue {
     if (get(ses, LOADING) && !this.off) { // the page itself died while loading: it never said goodbye
       const w = next(note, note?.lean ?? (hand ? fresh : 0), 0, false, Date.now()); if (w) { put(ses, NOTE, note = { ...note, ...w }); this.keep(w.lean) } else if (hand) { this.stuck = true; put(ses, NOTE, null); put(ses, LOADING, null) }
     }
-    this.back = note
+    this.back = note; const o = get<{ agent: string; at: number }>(loc, OLDER); this.older = !this.off && !!o && o.agent === navigator.userAgent && Date.now() - o.at < 7 * DAYS
     this.lean = this.off ? 0 : asked !== null ? Math.max(0, Math.min(2, +asked || 0)) as Lean : note ? note.lean : params.has('q') ? 0 : fresh || first(this.machine, hand)
     if (this.stuck) return; put(ses, LOADING, 1); addEventListener('pagehide', () => put(ses, LOADING, null))
     if (hand) { addEventListener('pageshow', () => { if (!this.done) put(ses, LOADING, 1) }); document.addEventListener('visibilitychange', () => { if (!this.done) put(ses, LOADING, document.hidden ? null : 1) }) }
@@ -48,6 +48,13 @@ export class Rescue {
     if (!note) { put(ses, NOTE, null); this.tell('The picture will not start', 'This machine does not have enough free memory for the city. Close other tabs and programs, or give a virtual machine more memory, then try again.', why); return }
     put(ses, NOTE, { ...note, ...this.where() }); this.keep(note.lean); this.tell(note.lean > this.lean ? 'Starting again with a lighter picture' : 'Starting again', note.lean > this.lean ? 'This machine ran short of graphics memory.' : 'The browser took the graphics chip away.')
     const go = () => setTimeout(() => location.reload(), 1600); if (document.hidden) document.addEventListener('visibilitychange', go, { once: true }); else go()
+  }
+  /** WebGPU is there, but the browser does not take the shaders: without them the ride goes on in an empty city (Firefox until 28 December 2026, core/typed.ts). So it begins again with WebGL 2, and
+   * remembers that for this version of the browser, a week at most. `n` refused `of` so many; a few alone may be a thing nobody misses. guess: a quarter as the line between them. */
+  refused(n: number, of: number): boolean {
+    if (this.done || this.off || !n || n * 4 < of) return false; this.done = true; put(ses, LOADING, null); const at = Date.now(); put(loc, OLDER, { agent: navigator.userAgent, at }); console.warn('[rescue]', n, 'of', of, 'pipelines refused | chip', this.machine.chip, '| WebGL 2 from now on')
+    this.tell('Starting again', 'This browser cannot draw the city with WebGPU. It goes on with WebGL.')
+    setTimeout(() => { if (get<{ at: number }>(loc, OLDER)?.at === at) return location.reload(); const u = new URL(location.href); u.searchParams.set('gl', '1'); location.replace(u) }, 1600); return true // nothing can be stored in some private windows: then the address says it
   }
   private tell(title: string, text: string, why = '') {
     const make = (tag: string, css: string, t = '') => { const e = document.createElement(tag); e.style.cssText = css; e.textContent = t; return e }

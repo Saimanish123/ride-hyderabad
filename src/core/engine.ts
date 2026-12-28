@@ -4,6 +4,7 @@ import type { Ctx } from './types'
 import { CityShadow, shadowSpec } from './shadows.ts'
 import { Ao } from './ao.ts'
 import { around } from './around.ts'
+import { typedNumbers } from './typed.ts'
 import { develop, film } from '../sky/tone.ts'
 import { Glow } from '../sky/glow.ts'
 /** The buffers behind a geometry, each once. */
@@ -20,7 +21,7 @@ export class Engine {
   pipe!: RenderPipeline; scenePass!: PassNode; bloomAmt = uniform(0); backend = ''; /** median of the newest 31 measurements: loading spikes leave no trace */ gpuMs = 0; /** newest single measurement */ gpuLast = 0; private gpuRing = new Float32Array(31); private gpuN = 0; cpuMs = 0; private timer: any = null; private timing = false; canvas: HTMLCanvasElement; film = film; /** parts switched off with ?cut=a,b for measuring */ cut: string[] = []; private env!: Ctx['env']; private fresh: { g: any; at: number }[] = []; /** megabytes of geometry let go after upload */ freed = 0; /** drawn again after that, a fault of whoever drew it */ lost: string[] = []
   constructor(canvas: HTMLCanvasElement) { this.canvas = canvas; running.engine = this }
   async init(ctx: Omit<Ctx, 'renderer'> & { renderer?: WebGPURenderer }) {
-    const gl = ctx.params.has('gl'), q = ctx.quality.p
+    const gl = ctx.params.has('gl'), q = ctx.quality.p; if (ctx.params.get('typed') !== '0') typedNumbers() // for Firefox; ?typed=0 without
     const r = this.renderer = new WebGPURenderer({ canvas: this.canvas, antialias: false, reversedDepthBuffer: true, powerPreference: 'high-performance', forceWebGL: gl, alpha: false } as any)
     const gone = r.onDeviceLost.bind(r), wrong = r.onError.bind(r); r.onDeviceLost = (i: any) => { gone(i); this.chipLost(`${i.api} device lost: ${i.message}`) }; r.onError = (i: any) => { wrong(i); if (/OutOfMemory/i.test(i.type)) this.chipLost(`${i.api} out of memory: ${i.message}`) }
     await r.init(); this.backend = (r.backend as any).isWebGPUBackend ? 'webgpu' : 'webgl2'
@@ -42,7 +43,7 @@ export class Engine {
     const c: any = (p as any).getTextureNode('output'); const base = this.ao ? this.ao.over(p, c) : c.rgb, lit = glow ? base.add((new Glow(c) as any).rgb.mul(this.bloomAmt)) : base; this.pipe.outputNode = vec4(this.cut.includes('film') ? lit.mul(0.25) : develop(lit, this.env.u.exposure), 1) as any
   }
   /** things still being built or compiled beside the ride; pictures wait until it is 0 */ get pending() { return this.jobs + this.making + this.later.size } set pending(n: number) { this.jobs = n - this.making - this.later.size } /** the same without the shaders */ jobs = 0
-  /** pipelines (a shader with its state) being compiled beside the game, and those finished so far */ making = 0; made = 0; /** ?beside=0 is the old way, one after the other at first use */ beside = false
+  /** pipelines (a shader with its state) being compiled beside the game, and those finished so far */ making = 0; made = 0; /** of those, how many the browser refused: what they draw stays away (Rescue.refused) */ refused = 0; /** ?beside=0 is the old way, one after the other at first use */ beside = false
   /** ?few=1, a trial until it has been looked at: fewer pipelines, and those that are only for cross-fades come after the loading screen */ few = false; private melt = new Set<object>()
   /** false while the pipelines for cross-fades are still missing: until then change from one level to the next at once, a thing that fades would not be drawn */ get fades() { return !this.melt.size }
   /** Transparent and two-sided: three.js draws that twice, back faces first, with a pipeline for each. Lights, marks and wires are flat and need no order; to be looked at: the visor. */
@@ -60,7 +61,7 @@ export class Engine {
     const melts = (o: any) => this.few && /-fade$/.test(o.material?.name ?? ''), soft = (o: any) => !inPicture(o) || SOFT.has(o.object?.name) || melts(o) // may come in during the first seconds of the ride; nothing solid may be missing, so that is waited for
     B.createRenderPipeline = (o: any, list: Promise<void>[] | null) => {
       const glass = !this.first && o.scene?.name === 'city reflection'; if (!list && o.scene !== this.scene && !glass) return make(o, null) // behind the loading screen the glass takes its reflections once: without a shader it would mirror black
-      const key = o.pipeline, go = (l: Promise<void>[]) => { const n = l.length; make(o, l); for (let i = n; i < l.length; i++) { this.making++; const end = () => { this.made++; this.melt.delete(key); if (!--this.making) for (const c of this.shadow.cs) c.due = true; this.next() }; l[i].then(end, end) } }
+      const key = o.pipeline, go = (l: Promise<void>[]) => { const n = l.length; make(o, l); for (let i = n; i < l.length; i++) { this.making++; const end = () => { this.made++; if (B.get(key).error) this.refused++; this.melt.delete(key); if (!--this.making) for (const c of this.shadow.cs) c.due = true; this.next() }; l[i].then(end, end) } }
       if (this.first && soft(o) && (this.spare || !list && !inPicture(o))) { if (melts(o)) this.melt.add(key); this.later.set(key, () => { try { go([]) } catch (e) { this.melt.delete(key); console.warn('[engine] no longer needed:', o.object?.name, e) } }) } else go(list ?? [])
     }
     P.isReady = (o: any) => { if (ready(o)) return true; const q = P.get(o).pipeline, job = this.later.get(q); if (job && !this.spare && inPicture(o)) { this.later.delete(q); job() } return false }
