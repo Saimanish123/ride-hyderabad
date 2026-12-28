@@ -145,7 +145,7 @@ if (roof) c = mix(c, vec3(.80, .79, .765), .7); float sun = max(dot(n, normalize
   try { io.observe({ type: 'resource', buffered: true }) } catch {}
   const mo = new MutationObserver(() => {
     const root = document.documentElement.dataset
-    if (root.ready === 'failed') { cover.classList.add('failed'); text.setAttribute('role', 'alert'); return }
+    if (root.ready === 'failed') { mo.disconnect() /* first: setting a class wakes this observer even when nothing changes, and it went round for ever; the page stood still and nobody saw the message */; io.disconnect() /* files that still come must not write over it */; clearInterval(slow); cover.classList.add('failed'); text.setAttribute('role', 'alert'); return }
     if (cover.classList.contains('gone')) { set(1); mo.disconnect(); io.disconnect(); removeEventListener('resize', onSize); send({ stop: 1 }); performance.mark('cover-gone'); return }
     const t = text.textContent; if (t === own) return; const m = /(\d+)% \((.+)\)/.exec(t); if (m) { const n = m[1] / 100; set(n); if (m[2] === 'streets') room = n; say(late[m[2]] || nice[m[2]] || 'Loading ' + m[2]) }
   }); mo.observe(cover, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true, characterData: true }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-ready'] })

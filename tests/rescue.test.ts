@@ -50,3 +50,8 @@ test('computers: as before', () => {
   const b = browser(), seen: string[] = []; for (let i = 0; i < 4; i++) { const r = b.open(false); assert.equal(r.stuck, false); seen.push(String(r.lean)) } assert.deepEqual(seen, ['0', '1', '2', '2'])
   const c = browser(); c.open(false); assert.equal(c.local.getItem('hyd.loading'), null, 'the mark of a computer lies in the tab'); assert.equal(c.open(false, true).lean, 0, 'another tab knows nothing of it')
 })
+test('a browser that refused the shaders is drawn with WebGL 2 until it is a newer one, a week at most', () => {
+  const b = browser(), agent = navigator.userAgent, note = (o = {}) => b.local.setItem('hyd.older', JSON.stringify({ agent, at: Date.now(), ...o })); assert.equal(b.open(false).older, false)
+  note(); assert.equal(b.open(false).older, true); note({ agent: agent + ' newer' }); assert.equal(b.open(false).older, false); note({ at: Date.now() - 8 * 864e5 }); assert.equal(b.open(false).older, false)
+  const r = b.open(false); assert.equal(r.refused(0, 90), false, 'the usual case'); assert.equal(r.refused(0, 0), false); assert.equal(r.refused(5, 90), false, 'a few alone are no reason to begin again')
+})
