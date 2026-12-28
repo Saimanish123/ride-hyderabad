@@ -34,7 +34,7 @@ export class Engine {
     const how = ctx.params.get('ao'); if ((how === null ? q.ao : how !== '0') && !cut.includes('ao')) this.ao = new Ao(r, this.camera, ctx.env, ctx.quality, how ?? '')
     if (ctx.params.get('shade') !== '0') around(this.scene, ctx.env, ctx.params.get('shade'))
     this.scene.matrixWorldAutoUpdate = true; this.build(q.samples, q.bloom && !cut.includes('bloom'))
-    if (this.backend === 'webgpu' && !cut.includes('lean')) this.lean(); if (ctx.quality.device) this.shed()
+    if (!cut.includes('lean')) { this.lean(); this.shed() }
     if (ctx.params.get('once') === '1') this.once()
     try { this.timer = this.backend === 'webgpu' ? new (GPUTimer as any)(r) : null } catch { this.timer = null }
     this.resize(ctx.quality.p.pixelRatio * ctx.quality.scale)
@@ -124,7 +124,7 @@ export class Engine {
       g.setDrawRange(1, 0); this.lost.push(g.name || 'geometry ' + g.id); if (this.lost.length < 20) console.error(`[engine] ${this.lost.at(-1)} was disposed and is drawn again after its copy was let go: it stays invisible. Drop the mesh, or set geometry.userData.keep`)
     }
   }
-  /** Phones and tablets: a decoded picture is let go once it is on the chip; three.js would keep it for good. A drawing board or a table of numbers goes only where its maker says that nobody needs it again (texture.userData.once). */
+  /** A decoded picture is let go once it is on the chip; three.js would keep it for good. A drawing board or a table of numbers goes only where its maker says that nobody needs it again (texture.userData.once). */
   private shed() {
     const b = (this.renderer as any).backend, up = b.updateTexture.bind(b)
     b.updateTexture = (t: any, o: any) => {
