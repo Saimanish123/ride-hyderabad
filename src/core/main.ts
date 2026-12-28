@@ -102,11 +102,12 @@ async function boot() {
     const tell = (done: number, of: number) => part(81, 84, done / of, 'light and materials'), painted = () => new Promise(f => setTimeout(f, 0))
     const began = performance.now(); part(31, 43, 0, 'light and materials'); await painted(); engine.onePass(engine.scene); frame(1 / 60); mark('asked'); part(43, 81, 0, 'light and materials'); await painted(); await every(all(), done => part(43, 81, done, 'light and materials')); mark('all asked'); await engine.compiled(tell); mark('compiled')
     // Riders, far tiles and the picture boards of landmarks come into the picture in the next few frames, and some systems do something once (where people walk: 37 ms). So go on until
-    // ten frames in a row need nothing new and none takes long, for 8 s at most: nothing solid is missing at the start, and the first pictures of the ride do not stop.
+    // ten frames in a row need nothing new and none takes long, for 8 s at most: nothing solid is missing at the start, and the first pictures of the ride do not stop. "Long" is measured by the
+    // machine's own shortest frame: with a fixed 20 ms a slow computer never had ten good ones and always sat out the whole 8 s.
     // A browser that knew the shaders from an earlier visit has each of them within milliseconds: there one picture does, after 0.4 s of play without
     // drawing, in which the systems do what they do once; and what is only in the lake's mirror is made here as well.
     if (performance.now() - began < 2500) { for (let i = 0; i < 8 || engine.jobs && i < 200; i++) { frame(i < 8 ? 1 / 20 : 0, false); if (engine.jobs) await new Promise(f => setTimeout(f, 0)) } engine.open(true); frame(1 / 60); await engine.compiled(tell) }
-    else for (let calm = 0, from = performance.now(); calm < 10 && performance.now() < from + 8000;) { const t = performance.now(); part(84, 99, Math.max(calm / 10, (t - from) / 8000), 'first pictures'); frame(1 / 60); if (engine.making) { calm = 0; await engine.compiled(tell) } else { calm = engine.jobs || performance.now() - t > 20 ? 0 : calm + 1; await new Promise(f => setTimeout(f, 4)) } }
+    else for (let calm = 0, low = 1e9, from = performance.now(); calm < 10 && performance.now() < from + 8000;) { const t = performance.now(); part(84, 99, Math.max(calm / 10, (t - from) / 8000), 'first pictures'); frame(1 / 60); if (engine.making) { calm = 0; await engine.compiled(tell) } else { const took = performance.now() - t; low = Math.min(low, took); calm = engine.jobs || took > Math.max(20, low * 1.7) ? 0 : calm + 1; await new Promise(f => setTimeout(f, 4)) } }
   } else { frame(1 / 60); await every(all()) }
   frame(1 / 60); mark('first')
   const api = {
