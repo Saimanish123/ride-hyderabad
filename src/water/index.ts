@@ -93,7 +93,7 @@ function look(ctx: Ctx, i: number) {
 function reflectNow(ctx: Ctx) {
   if (!mirror) return; const c = ctx.camera, e = c.position; pm.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); fr.setFromProjectionMatrix(pm, c.coordinateSystem, (c as any).reversedDepth)
   let best = -1, near = 1e9; for (let i = 0; i < sheets.length; i++) { const s = sheets[i], dx = Math.max(s.box[0] - e.x, 0, e.x - s.box[2]), dz = Math.max(s.box[1] - e.z, 0, e.z - s.box[3]), d = Math.hypot(dx, dz); if (d > 700 || d >= near || e.y < s.y + 0.2 || !meshes[i].visible) continue; const P = s.parts; for (let k = 0; k < P.length; k += 2) { ball.center.set(P[k], s.y, P[k + 1]); if (fr.intersectsSphere(ball)) { best = i; near = d; break } } }
-  const hidden = best < 0 || ctx.frame - seen[best] > 12 // the last frames had not one visible pixel of this water
+  const hidden = best < 0 || ctx.quality.level < 2 /* lowered in the ride */ || ctx.frame - seen[best] > 12 // the last frames had not one visible pixel of this water
   if (hidden) { asked = busy = false; share = count = cell = 0; fresh = -1; return }
   look(ctx, best); if (!old) busy = share > (busy ? 0.013 : 0.022); asked = old || busy; if (!asked) { fresh = -1; mirror.draws = 0; return }
   // Every second frame is enough: the shader looks the picture up through the camera it was taken with, and waves smear it anyway.

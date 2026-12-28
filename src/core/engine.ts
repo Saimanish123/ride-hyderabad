@@ -35,13 +35,16 @@ export class Engine {
     if (ctx.params.get('shade') !== '0') around(this.scene, ctx.env, ctx.params.get('shade'))
     this.scene.matrixWorldAutoUpdate = true; this.build(q.samples, q.bloom && !cut.includes('bloom'))
     if (!cut.includes('lean')) { this.lean(); this.shed() }
-    if (ctx.params.get('once') === '1') this.once()
+    if (ctx.params.get('once') !== '0') this.once()
     try { this.timer = this.backend === 'webgpu' ? new (GPUTimer as any)(r) : null } catch { this.timer = null }
     this.resize(ctx.quality.p.pixelRatio * ctx.quality.scale)
   }
+  private glow: Glow | null = null
+  /** The game lowered its own quality in the ride (Quality.tune): what can go without a new shader. The middle shadow map, 26 to 110 m away, is drawn half as often; no glow at the lowest level. */
+  ease(level: number) { for (const c of this.shadow.cs.slice(1)) { const o = c as typeof c & { usual?: number }; o.usual ??= c.every; c.every = level < 2 ? o.usual * 2 : o.usual } if (this.glow) this.glow.off = level < 1 }
   build(samples: number, glow: boolean) {
     this.pipe = new RenderPipeline(this.renderer); const p = this.scenePass = pass(this.scene, this.camera, { samples } as any) as any
-    const c: any = (p as any).getTextureNode('output'); const base = this.ao ? this.ao.over(p, c) : c.rgb, lit = glow ? base.add((new Glow(c) as any).rgb.mul(this.bloomAmt)) : base; this.pipe.outputNode = vec4(this.cut.includes('film') ? lit.mul(0.25) : develop(lit, this.env.u.exposure), 1) as any
+    const c: any = (p as any).getTextureNode('output'); const base = this.ao ? this.ao.over(p, c) : c.rgb, lit = glow ? base.add(((this.glow = new Glow(c)) as any).rgb.mul(this.bloomAmt)) : base; this.pipe.outputNode = vec4(this.cut.includes('film') ? lit.mul(0.25) : develop(lit, this.env.u.exposure), 1) as any
   }
   /** things still being built or compiled beside the ride; pictures wait until it is 0 */ get pending() { return this.jobs + this.making + this.later.size } set pending(n: number) { this.jobs = n - this.making - this.later.size } /** the same without the shaders */ jobs = 0
   /** pipelines (a shader with its state) being compiled beside the game, and those finished so far */ making = 0; made = 0; /** ?beside=0 is the old way, one after the other at first use */ beside = false
@@ -102,12 +105,18 @@ export class Engine {
     try { await done } catch (e) { console.warn('[engine] made at first use instead:', root.name, e) } finally { this.pending-- }
   }
   /**
-   * three.js sends every buffer marked DynamicDrawUsage again whole in every pass, changed or not: props, grass, plants and their shadow lists made 2.4 MB in every frame (25 December), and the long
-   * pictures sat in `writeBuffer`. Here a buffer goes up only when its version has risen, so whoever writes into one sets `needsUpdate`, as everybody does already. A trial, `?once=1`; pictures and times in docs/research/perf-log.md.
+   * three.js sends every buffer marked DynamicDrawUsage again whole in every pass, changed or not: props, grass, plants and their shadow lists made 2.4 MB in every frame. Here a buffer goes up only when
+   * its version has risen, so whoever writes into one sets `needsUpdate`, as everybody does already. It also sends every array of numbers for a shader again for every draw that reads it, some 250 small
+   * writes a frame: here only when a number in it is another. What the chip holds is the same either way (compared number by number, docs/research/perf-log.md). `?once=0` is the old way.
    */
   private once() {
-    const A = (this.renderer as any)._attributes; if (!A?.update || !A.has) return; const up = A.update.bind(A)
-    A.update = (b: any, type: number) => { if (b.usage === DynamicDrawUsage && A.has(b) && A.get(b).version === b.version) return; up(b, type) }
+    const r = this.renderer as any, A = r._attributes, B = r.backend; if (A?.update && A.has) { const up = A.update.bind(A); A.update = (b: any, type: number) => { if (b.usage === DynamicDrawUsage && A.has(b) && A.get(b).version === b.version) return; up(b, type) } }
+    if (!B?.updateBinding) return; const send = B.updateBinding.bind(B), had = new WeakMap<object, { on: unknown; a: Float32Array }>()
+    B.updateBinding = (b: any) => {
+      if (!b.isNodeUniformBuffer || b.updateRanges.length || !(b.buffer instanceof Float32Array)) { send(b); return }
+      const a: Float32Array = b.buffer, d = B.get(b), on = d.buffer ?? d.bufferGPU, h = had.get(b), n = a.length
+      if (h && h.on === on && h.a.length === n) { const o = h.a; let i = 0; while (i < n && a[i] === o[i]) i++; if (i === n) return; o.set(a) } else had.set(b, { on, a: a.slice() }); send(b)
+    }
   }
   /**
    * Geometry stays on the GPU once uploaded, so its copy in memory is let go a few seconds later: about 100 MB. Buffers that change, that
@@ -144,7 +153,7 @@ export class Engine {
   resize(ratio: number) { const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(Math.min(ratio, 3)); this.renderer.setSize(w, h, false); this.canvas.style.width = '100%'; this.canvas.style.height = '100%'; this.camera.aspect = w / h; this.camera.updateProjectionMatrix() }
   render(ctx: Ctx) {
     const e = ctx.env; this.sun.position.copy(ctx.camera.position).addScaledVector(e.lightDir, 500); this.sun.target.position.copy(ctx.camera.position); this.sun.color.copy(e.sunColor); this.sun.intensity = e.sunPower
-    this.shadow.eye.copy(ctx.camera.position); const d = ctx.camera.matrixWorld.elements; this.shadow.heading = Math.atan2(-d[8], d[10]); this.bloomAmt.value = 0.25 + 0.75 * e.night; film.contrast.value = 1.24 - 0.14 * e.night; film.colour.value = 1.32 - 0.2 * e.night
+    this.shadow.eye.copy(ctx.camera.position); const d = ctx.camera.matrixWorld.elements; this.shadow.heading = Math.atan2(-d[8], d[10]); this.bloomAmt.value = this.glow?.off ? 0 : 0.25 + 0.75 * e.night; film.contrast.value = 1.24 - 0.14 * e.night; film.colour.value = 1.32 - 0.2 * e.night
     this.renderer.info.reset(); const t = this.timer && !this.timing && ctx.frame % 4 === 0; if (t) try { this.timer.begin() } catch { this.timer = null }
     for (let i = 0; i < e.before.length; i++) e.before[i]()
     this.pipe.render(); this.release()

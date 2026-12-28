@@ -9,8 +9,8 @@ import { Ground } from './ground'
 import { Input } from './input'
 import { Mats } from './mats'
 import { Movers } from './movers'
-import { Quality } from './quality'
-import { Rescue } from './rescue'
+import { Quality, strength, type Kept } from './quality'
+import { Rescue, SOFT } from './rescue'
 import { Ahead } from './ahead'
 import { prefs } from '../ui/prefs'
 import { live, type Live } from './live'
@@ -33,6 +33,8 @@ let bar = 0; const part = (from: number, to: number, done: number, what: string)
 const canvas = document.getElementById('view') as HTMLCanvasElement
 const errors: string[] = []; addEventListener('error', e => errors.push(String(e.message))); addEventListener('unhandledrejection', e => errors.push('promise: ' + String(e.reason)))
 
+/** The level this machine kept up with at the last visit (Quality.guess), for three days; a chip known to be strong is not remembered: there it was another program. */
+const PACE = 'hyd.pace', pace = (): Kept | null => { try { return JSON.parse(localStorage.getItem(PACE) ?? 'null') } catch { return null } }, learn = (chip: string, level: number) => { if (strength(chip) < 3 || !chip || !/RTX|GTX|Apple|Radeon|Arc/i.test(chip)) try { localStorage.setItem(PACE, JSON.stringify({ level, at: Date.now() })) } catch { /* private window */ } }
 let counted: Live | null = null // the visit, for the counter at /live
 async function boot() {
   const t0 = performance.now(), marks: Record<string, number> = {}, mark = (k: string) => { marks[k] = Math.round(performance.now() - t0) }
@@ -41,7 +43,7 @@ async function boot() {
   const visit = counted = live(hand ?? 'computer', lean)
   const quiet = !!hand && lean === 2; if (quiet) { params.set('skip', [params.get('skip'), 'traffic,people'].filter(Boolean).join(',')); params.set('gl', '1') } // the last try of a phone: a city without crowds, drawn the older way. Both together need a fifth less (docs/STATUS.md)
   if ((hand || lean) && !params.has('veg')) params.set('veg', 'cut,cull') // the shorter reach of plants in src/veg/limits.ts
-  const quality = new Quality(); quality.strong = params.has('rich') ? params.get('rich') !== '0' : strong(known); quality.on(hand, known.memory, lean, quality.strong && prefs.quality < 0); quality.small = params.has('small') ? params.get('small') !== '0' : Quality.small(hand, known.memory, lean, prefs.quality, quality.rich); quality.level = lean ? 0 : clamp(num('q', Quality.guess(!!hand, navigator.hardwareConcurrency || 4)), 0, 3) as 0 | 1 | 2 | 3; quality.auto = params.get('auto') !== '0' && (!!lean || !params.has('q'))
+  const quality = new Quality(); quality.strong = params.has('rich') ? params.get('rich') !== '0' : strong(known); quality.on(hand, known.memory, lean, quality.strong && prefs.quality < 0); quality.small = params.has('small') ? params.get('small') !== '0' : Quality.small(hand, known.memory, lean, prefs.quality, quality.rich); const chip = rescue.machine.chip, mine = !hand && !lean && prefs.quality >= 0 ? prefs.quality : 9; quality.pinned = mine < 9; quality.best = Quality.guess(!!hand, navigator.hardwareConcurrency || 4, chip, hand ? null : pace(), Date.now()); quality.level = lean ? 0 : clamp(num('q', Math.min(mine /* what its owner picked lower counts from the start: edges, shadow maps and mirror are only made here */, quality.best)), 0, 3) as 0 | 1 | 2 | 3; quality.auto = params.get('auto') !== '0' && (!!lean || !params.has('q')); if (quality.auto && prefs.adapt) quality.begin(chip, innerWidth * innerHeight, devicePixelRatio)
   const engine = new Engine(canvas), env = new Env(), assets = new Assets(), ground = new Ground(), roads = new RoadGraph()
   env.hour = num('hour', back?.hour ?? 16.4); engine.chipLost = why => { visit.lost(); rescue.lost(why) }; env.wet = num('wet', 0); env.rain = num('rain', 0); env.cloud = num('cloud', 0.35)
   const ctx = { scene: engine.scene, camera: engine.camera, quality, bus: new Bus(), input: new Input(canvas), assets, env, ground, solids: new Solids(), roads, movers: new Movers(), mats: new Mats(env), rng: (s: number) => new Rng(s), time: 0, frame: 0, alpha: 1, params, player: { x: 0, y: 0, z: 0, heading: 0, speed: 0, lean: 0, vehicle: 'bullet', mode: 'ride', vx: 0, vy: 0, vz: 0 } } as unknown as Ctx & { mats: Mats }
@@ -67,7 +69,7 @@ async function boot() {
   if (hand) await new Promise(f => setTimeout(f, 400)) // a breath for Safari to clear away what the start left behind, before the first picture needs room
 
   // Free camera: for pictures and tests, and the fallback when no bike system is loaded.
-  let pitch = num('pitch', -4), alt = num('alt', 1.6), fov = num('fov', 0), frozen = params.get('freeze') === '1', acc = 0, last = performance.now(), smoothMs = 8, stepping = false
+  let pitch = num('pitch', -4), alt = num('alt', 1.6), fov = num('fov', 0), frozen = params.get('freeze') === '1', acc = 0, last = performance.now(), smoothMs = 8, stops = 0, stepping = false; const seen = { raw: 0, gpu: 0, cpu: 0 }
   const free = (dt: number) => {
     const i = ctx.input, v = (i.throttle - i.brake) * (i.held('ShiftLeft') ? 60 : 16); p.heading += i.steer * 70 * dt - 0; const d = headingDir(p.heading); p.x = clamp(p.x + d.x * v * dt, BOUNDS.x0, BOUNDS.x1); p.z = clamp(p.z + d.z * v * dt, BOUNDS.z0, BOUNDS.z1); p.vx = d.x * v; p.vz = d.z * v; p.speed = v
     if (i.held('KeyE')) alt += 12 * dt; if (i.held('KeyQ')) alt -= 12 * dt; p.heading += i.lookX * 57; pitch = clamp(pitch - i.lookY * 57, -89, 89); i.lookX = i.lookY = 0
@@ -90,7 +92,8 @@ async function boot() {
   let looks: (() => Promise<void>) | null = null // called right after a picture was drawn: a moment later the canvas is empty for whoever reads it
   const loop = (now: number) => {
     requestAnimationFrame(loop); if (stepping) { last = now; return } if (cap && now - last < 1000 / (stream.busy ? Math.max(cap, 60) : cap) - 0.5) return; const ms = now - last; last = now; const c0 = performance.now(); frame(Math.min(ms, 100) / 1000); if (looks) { const f = looks; looks = null; void f() } engine.cpuMs = engine.cpuMs * 0.95 + (performance.now() - c0) * 0.05
-    if (ms < 250) { smoothMs = smoothMs * 0.92 + ms * 0.08; if (quality.tune(smoothMs)) { engine.resize(quality.p.pixelRatio * quality.scale); if (quality.eased) { quality.eased = false; ctx.bus.emit('quality', { level: quality.level }) } } } times[tn++ & 4095] = ms
+    if (ms < 250) stops = 0; else stops++ // one long stop is a hitch or a tab that comes back; three in a row are a machine that draws less than four pictures a second
+    if (ms < 250 || stops > 2 && ms < 2000) { smoothMs = smoothMs * 0.92 + ms * 0.08; seen.raw = ms; seen.gpu = engine.gpuLast; seen.cpu = engine.cpuMs; if (quality.tune(smoothMs, undefined, seen)) { engine.resize(quality.p.pixelRatio * quality.scale); if (quality.eased) { quality.eased = false; if (!quality.device) engine.ease(quality.level); ctx.bus.emit('quality', { level: quality.level, auto: !quality.device }); if (!quality.device && !lean) learn(chip, quality.level) } } } times[tn++ & 4095] = ms
   }
   addEventListener('resize', () => engine.resize(quality.p.pixelRatio * quality.scale))
   // Everything that may come into view later is made now: first side by side for the multisampled target of the scene pass (the plain renderer.compileAsync
@@ -121,8 +124,9 @@ async function boot() {
   engine.open(); mark('ready'); rescue.began(); const left = assets.ahead?.end(); if (left?.length) console.debug('[ahead] nobody asked for', left.join(' '))
   visit.began(() => ({ frames: ctx.frame, speed: p.speed, walking: p.mode === 'walk', jobs: game.ready ? game.jobsDone : null })); ctx.bus.on('place', e => visit.place(e.id)); ctx.bus.on('blast', () => visit.boom())
   // Something must be in the picture after a second, and if not, after three; a chip that fails without a word is found that way.
-  const seen = async (again: boolean) => { if (document.hidden || await rescue.look(canvas)) return; again ? setTimeout(() => { looks = () => seen(false) }, 2000) : (visit.lost(), rescue.lost('nothing was drawn')) }; setTimeout(() => { looks = () => seen(true) }, 1000)
+  const look = async (again: boolean) => { if (document.hidden || await rescue.look(canvas)) return; again ? setTimeout(() => { looks = () => look(false) }, 2000) : (visit.lost(), rescue.lost('nothing was drawn')) }; setTimeout(() => { looks = () => look(true) }, 1000)
   if (quiet) setTimeout(() => ctx.bus.emit('toast', { text: 'A quiet city today', sub: 'This phone has too little memory for people and traffic.' }), 4000)
+  else if (SOFT.test(chip)) setTimeout(() => ctx.bus.emit('toast', { text: 'Drawn without the graphics chip', sub: 'Switch on hardware acceleration in the settings of the browser, then the ride is smooth.' }), 4000)
   else if (back && lean) setTimeout(() => ctx.bus.emit('toast', { text: 'Lighter picture', sub: 'This machine ran short of memory. The menu has the quality.' }), 4000)
   document.documentElement.dataset.ready = '1'; console.log('[ready]', JSON.stringify(marks), engine.backend)
 }

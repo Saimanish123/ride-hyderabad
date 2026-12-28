@@ -400,7 +400,7 @@ export class Mats {
   // ---- upkeep ------------------------------------------------------------------------------------------------------------
   /** Give the materials the game context: textures, ground heights, quality. Safe to call more than once. */
   attach(ctx: Ctx) {
-    if (this.ctx) return; this.ctx = ctx; this.setLevel(ctx.quality.level); this.load(ctx); ctx.bus.on('quality' as N, (e: N) => this.setLevel(e.level))
+    if (this.ctx) return; this.ctx = ctx; this.setLevel(ctx.quality.level); this.load(ctx); ctx.bus.on('quality' as N, (e: N) => { if (!e.auto) this.setLevel(e.level) }) /* the game's own step down keeps its shaders: making them anew takes a slow machine many seconds, with the houses gone meanwhile */
     const g = ctx.ground; if (g?.nx) { const t0 = performance.now(), F16 = (globalThis as N).Float16Array, n = g.h.length, out = F16 ? new F16(n) : new Uint16Array(n); if (F16) for (let i = 0; i < n; i++) out[i] = g.h[i] * 0.01; else for (let i = 0; i < n; i++) out[i] = DataUtils.toHalfFloat(g.h[i] * 0.01); const t = new DataTexture(new Uint16Array(out.buffer), g.nx, g.nz, RedFormat, HalfFloatType); t.magFilter = t.minFilter = LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; this.ground.value = t; (this.groundBox.value as Vector4).set(g.x0 - g.step / 2, g.z0 - g.step / 2, 1 / (g.nx * g.step), 1 / (g.nz * g.step)); this.times.heights = performance.now() - t0 }
   }
   private tex: TexArrays | null = null
