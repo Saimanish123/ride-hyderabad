@@ -1,10 +1,11 @@
 // Fetches and unpacks everything the plants need, away from the main thread.
+import { dated } from '../core/dated.ts'
 import { decode, unfold, Packer, CHUNK, BARKED, type Fit } from './expand'
 export interface VegMeta { size: number; cols: number; layers: string[]; fits: Fit[]; bark0: number; imp: { w: number; h: number; cols: number; n: number; els: number[] }; plants: { key: string; v: number; box: [number, number, number]; H: number }[]; grass: string[] }
 export interface VegData { meta: VegMeta; verts: Uint32Array; texW: number; texH: number; /** per plant and level: first vertex, chunks */ table: Int32Array; col: Uint8Array; dat: Uint8Array; impCol: Uint8Array; impDat: Uint8Array; /** the pictures are this many times smaller than meta says (phones and tablets) */ half: number; bytes: number }
 let bytes = 0
 /** files that came with the message (core/ahead.ts), by their path */ let held: Record<string, ArrayBuffer> = {}
-const get = async (u: string) => { const k = Object.keys(held).find(p => u.endsWith('/' + p)); if (k) { const b = held[k]; delete held[k]; bytes += b.byteLength; return b } for (let t = 0; ; t++) { try { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); const b = await r.arrayBuffer(); bytes += b.byteLength; return b } catch (e) { if (t > 2) throw e; await new Promise(f => setTimeout(f, 300 << t)) } } }
+const get = async (u: string) => { const k = Object.keys(held).find(p => u.endsWith('/' + p)); if (k) { const b = held[k]; delete held[k]; bytes += b.byteLength; return b } for (let t = 0; ; t++) { try { const r = await fetch(u.replace(/assets\/veg\/.*/, dated)); if (!r.ok) throw new Error(u + ' ' + r.status); const b = await r.arrayBuffer(); bytes += b.byteLength; return b } catch (e) { if (t > 2) throw e; await new Promise(f => setTimeout(f, 300 << t)) } } }
 const gunzip = async (b: ArrayBuffer) => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b }
 /** Reads a picture made of w x h cells; f gets the pixels (RGBA) of each cell. */
 async function cells(buf: ArrayBuffer, w: number, h: number, cols: number, n: number, f: (i: number, px: Uint8ClampedArray) => void) {
