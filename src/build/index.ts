@@ -8,6 +8,7 @@ import { clamp } from '../core/geo.ts'
 import { Mesher } from '../core/mesh.ts'
 import type { Landmark } from '../landmarks/index.ts'
 import { askLandmarks } from './claims.ts'
+import { known } from '../towers/claims.ts'
 import { CellFade, makeMaterials, type BuildMats } from './facade.ts'
 import { CELL, CNX, CNZ, CX0, CZ0 } from './plan.ts'
 import type { SkinOut } from './skin.ts'
@@ -129,7 +130,7 @@ const sys: System = {
     const n = ctx.quality.lean || ctx.quality.device ? 1 /* each holds a copy of the city (core/rescue.ts) */ : clamp(Math.floor((navigator.hardwareConcurrency || 4) / 3), 2, 3), t0 = performance.now()
     const first = await Promise.all(Array.from({ length: n }, (_, index) => new Promise<Ready>((ok, no) => {
       const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }); S.workers.push(w); S.busy.push(0); w.onerror = e => no(new Error('building worker: ' + e.message))
-      w.onmessage = e => { const m = e.data; if (m.t === 'ready') ok(m); else if (m.t === 'carry') askLandmarks(m.lm, IDS(), MODELS(), p, far).catch(e => { console.error('[build] landmarks', e); return [] }).then(list => { for (const q of S.workers) q.postMessage({ t: 'claims', list } satisfies Claims) }); else if (m.t === 'letters') setLetters(m); else if (m.t === 'failed') no(new Error(m.error)); else { S.busy[index]--; const f = S.pend.get(m.id); S.pend.delete(m.id); f?.(m); pumpAsks() } }
+      w.onmessage = e => { const m = e.data; if (m.t === 'ready') ok(m); else if (m.t === 'carry') askLandmarks(m.lm, IDS(), MODELS(), p, far, undefined, known).catch(e => { console.error('[build] landmarks', e); return [] }).then(list => { for (const q of S.workers) q.postMessage({ t: 'claims', list } satisfies Claims) }); else if (m.t === 'letters') setLetters(m); else if (m.t === 'failed') no(new Error(m.error)); else { S.busy[index]--; const f = S.pend.get(m.id); S.pend.delete(m.id); f?.(m); pumpAsks() } }
       const m: Init = { t: 'init', base, dir, index, of: n, tiles, h, letters: ctx.quality.level > 1 ? 1 : 0.5 }; w.postMessage(m)
     })))
     S.cityMs = performance.now() - t0; S.count = first[0].n - first[0].left; S.left = first[0].left
