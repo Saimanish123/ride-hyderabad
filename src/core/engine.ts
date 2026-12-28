@@ -26,7 +26,7 @@ export class Engine {
     const r = this.renderer = new WebGPURenderer({ canvas: this.canvas, antialias: false, reversedDepthBuffer: true, powerPreference: 'high-performance', forceWebGL: gl, alpha: false } as any)
     const gone = r.onDeviceLost.bind(r), wrong = r.onError.bind(r); r.onDeviceLost = (i: any) => { gone(i); this.chipLost(`${i.api} device lost: ${i.message}`) }; r.onError = (i: any) => { wrong(i); if (/OutOfMemory/i.test(i.type)) this.chipLost(`${i.api} out of memory: ${i.message}`) }
     await r.init(); this.backend = (r.backend as any).isWebGPUBackend ? 'webgpu' : 'webgl2'
-    if (ctx.params.get('beside') !== '0') this.compileBeside(); this.few = this.beside && ctx.params.get('few') !== '0'; this.flat = this.beside && ctx.params.get('few') === '1'
+    if (ctx.params.get('beside') !== '0') this.compileBeside(); this.few = this.beside && this.backend === 'webgpu' && ctx.params.get('few') !== '0'; this.flat = this.beside && ctx.params.get('few') === '1'
     r.toneMapping = NoToneMapping; (r as any).dithering = true // the film curve is in sky/tone.ts, applied once to the finished picture
     r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.info.autoReset = false
     this.scene.add(this.sun, this.sun.target); this.sun.castShadow = true
@@ -45,7 +45,7 @@ export class Engine {
   }
   /** things still being built or compiled beside the ride; pictures wait until it is 0 */ get pending() { return this.jobs + this.making + this.later.size } set pending(n: number) { this.jobs = n - this.making - this.later.size } /** the same without the shaders */ jobs = 0
   /** pipelines (a shader with its state) being compiled beside the game, and those finished so far */ making = 0; made = 0; /** ?beside=0 is the old way, one after the other at first use */ beside = false
-  /** Those that are only for cross-fades come after the loading screen; ?few=0 without. The street furniture has fewer of them too (props/index.ts). */ few = false; /** ?few=1, a trial until it has been looked at: `onePass` */ private flat = false; private melt = new Set<object>()
+  /** Those that are only for cross-fades, and UNSEEN, come after the loading screen; ?few=0 without. Not on WebGL 2: linking holds up the pictures there, and put off it made the first three seconds jerk (28 December). The street furniture has fewer of them too (props/index.ts). */ few = false; /** ?few=1, a trial until it has been looked at: `onePass` */ private flat = false; private melt = new Set<object>()
   /** false while the pipelines for cross-fades are still missing: until then change from one level to the next at once, a thing that fades would not be drawn */ get fades() { return !this.melt.size }
   /** Transparent and two-sided: three.js draws that twice, back faces first, with a pipeline for each. Lights, marks and wires are flat and need no order; to be looked at: the visor. */
   onePass(root: any) { if (this.flat) root.traverse((o: any) => { for (const m of [o.material].flat()) if (m?.transparent && m.side === DoubleSide) m.forceSinglePass = true }) }
@@ -59,7 +59,7 @@ export class Engine {
   private compileBeside() {
     this.beside = true; const r = this.renderer as any, B = r.backend, P = r._pipelines, make = B.isWebGPUBackend ? B.createRenderPipeline.bind(B) : this.linked(B), ready = P.isReady.bind(P)
     const inPicture = (o: any) => { const t = o.context?.textures; return o.scene === this.scene && (!t?.length || t[0] === (this.scenePass as any).renderTarget.texture) } // or in its shadows, whose map has no colour texture; not in the lake's mirror
-    const melts = (o: any) => this.few && /-fade$/.test(o.material?.name ?? ''), soft = (o: any) => !inPicture(o) || SOFT.has(o.object?.name) || UNSEEN.has(o.object?.name) || melts(o) // may come in during the first seconds of the ride; nothing solid may be missing, so that is waited for
+    const melts = (o: any) => this.few && /-fade$/.test(o.material?.name ?? ''), soft = (o: any) => !inPicture(o) || SOFT.has(o.object?.name) || this.few && UNSEEN.has(o.object?.name) || melts(o) // may come in during the first seconds of the ride; nothing solid may be missing, so that is waited for
     B.createRenderPipeline = (o: any, list: Promise<void>[] | null) => {
       const glass = !this.first && o.scene?.name === 'city reflection'; if (!list && o.scene !== this.scene && !glass) return make(o, null) // behind the loading screen the glass takes its reflections once: without a shader it would mirror black
       const key = o.pipeline, go = (l: Promise<void>[]) => { const n = l.length; make(o, l); for (let i = n; i < l.length; i++) { this.making++; const end = () => { this.made++; this.melt.delete(key); if (!--this.making) for (const c of this.shadow.cs) c.due = true; this.next() }; l[i].then(end, end) } }
