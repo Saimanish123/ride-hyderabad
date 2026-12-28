@@ -42,7 +42,7 @@ The finished city (`public/world`) is in the repository, so you do not need Pyth
 | Command | What it does |
 |---|---|
 | `npm run dev` | the game, from source. Reload the page to see a change |
-| `npm run types` | type check |
+| `npm run types` | type check. On Windows, use `npx tsc --noEmit` if the script cannot find the Unix command `nice`. |
 | `npm test` | unit tests, about two minutes. Two are known to fail: [open work](docs/OPEN-WORK.md) |
 | `npm run build` | finished build in `dist/` |
 | `npm run shot -- --ll 17.4305,78.3900,90 --out x.png` | picture at latitude, longitude, heading (dev server must run) |
