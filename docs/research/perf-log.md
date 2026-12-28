@@ -271,3 +271,55 @@ Counted in the page (`.run/perf-final/who.mjs`, `up.mjs`, git-ignored; counts ho
 - A box test instead of three.js' sphere for casters: 240k to 227k in the near map at the start, 156k to 103k at hitec. Not built.
 - **Open: tests/landmark-plan.test.ts fails** (489k standing at 17.4349,78.3834, 505k riding, allowed 480k). Tried in a copy: shorter head start, none for what is out of the picture, giving way above 470k. All reach 466k standing and
   most 466k at 14 m/s, but at 25 m/s places then turn to detail in the picture at 125 to 149 m, against the 150 m rule. plan.ts is unchanged. The cause is there: Mindspace south has 69k and Knowledge City 56k against a share of 45k.
+
+## 28 December 2026: the start, downloads, shaders, second visits and memory (finished builds, on battery 75 to 25 %, other work on the machine)
+Players say it runs badly. This part is about everything but the steady frame time. Every visit is a new browser with an empty shader cache against a server that holds the line to a speed (HTTP/2, `_headers` and ETag obeyed).
+Profiles, all of them imitations on the M4 (**no real phone and no real weak computer was measured**; the GPU is the M4's in all of them): strong 50 Mbit/s, 30 ms; weak 1366x768, 4 cores, processor slowed 6 times, 20 Mbit/s, 60 ms;
+phone 412x915, processor slowed 4 times, 12 Mbit/s, 80 ms; "gl" is WebGL 2. Counts and sizes hold on a busy machine, times do not.
+
+| before (db04809), one visit each | requests / MB until ready | after 60 s | shaders until ready / in all | textures + buffers + renderbuffers, MB | heap + arrays after GC, MB |
+|---|---|---|---|---|---|
+| strong, WebGPU, quality 2 | 409 / 40.1 | 429 / 42.6 (after 8 s) | 90 / 110 | 872 + 107 + 0 | 109 + 292 |
+| weak, WebGPU, quality 1 | 361 / 38.2 | 439 / 41.4 | 85 / 90 | 634 + 107 + 0 | 110 + 240 |
+| weak, WebGL 2, quality 1 | 319 / 36.3 | 439 / 41.4 | 80 / 84 | 608 + 110 + 263 | 110 + 340 |
+| phone, WebGPU, quality 0 | 315 / 27.0 | 343 / 30.0 | 79 / 84 | 246 + 87 + 0 | 106 + 237 |
+| phone, WebGL 2, quality 0 | 313 / 27.0 | 334 / 30.2 | 75 / 78 | 244 + 87 + 28 | 108 + 311 |
+
+### Kept
+- **Large tables travel sorted by column** (`core/pack.ts`, `tools/pack-codec.mjs`, in `pack-dist`): neighbours in a column resemble each other, so the same gzip finds more. roads.json 983 to 330 kB, height 2105 to 704, buildings/all 810 to 410,
+  people-mesh 1881 to 1500, people-anim 1597 to 1062, ground tiles 19.1 to 13.2 MB for the whole city, paint 4.6 to 2.6. Each file is unpacked again by the tool and compared. Until ready: strong 39.9 to 34.9 MB, weak WebGL 36.2 to 33.8, phone 27.0 to 23.2.
+- **Second visit:** the live site sends `max-age=0, must-revalidate` for everything, so each of some 310 files is asked for again. Now `public/_headers` with a hash in the name or `?v=` in the address (`core/dated.ts`): phone, second visit, 314 requests to 12.
+  Whoever fetches from `world/` or the folders of `assets/` named there must use `dated()`; tests/dated.test.ts looks for those who do not. Not proven on the live server: `curl -I` after publishing.
+- **Bug found on the way:** citymap.worker.ts read the zipped plants file as if it were plain, so finished builds had no trees in that map (960,953 of 21.7 million numbers differ). It is read only with the trial `?glass=map`, off by default: **players saw no difference**, and the title of commit 57025f0 says too much.
+- **WebGL 2 links its shaders beside the game** (`KHR_parallel_shader_compile`, polled). Before, the page stood still in `getProgramParameter`: 12.3 s in one visit, 1.5 to 2.0 s in four with the change.
+- **The wait for ten calm pictures** before the ride compared each with 20 ms, which a slow computer never reaches: it ran into the limit of 8 s (8.0 to 8.1 s in both visits of the old build). Now it compares with the machine's own shortest picture: 2.3 to 3.7 s in three visits, WebGPU, processor slowed 6 times. Strong and phone: no change (about 1 s). The title of commit 1231653 (up to 7 s) says too much.
+- **Fewer shaders before the ride:** cross-fades, blood, fire, splinters and the bridge's lamps are made after it begins; street furniture has a buffer for each draw instead of offsets into one, which was a pipeline for each. 79 to 68 (phone), 90 to 79 (strong), 85 to 70 (weak). WebGPU only: on WebGL 2 the start was no shorter and the first three seconds had some 730 ms of long pictures instead of 350 (one and two visits), so there they are made before the ride.
+  `?few=0` is the old way. `onePass` (transparent and two-sided drawn once) stays a trial behind `?few=1`: it can change the picture. The goal of 70 is reached on phones only.
+- **`claims()` once** instead of once for the towers and once for the buildings, cells numbered instead of named: 190 to 80 ms in node, same result for all 35 + 44 landmarks.
+- **`Net.trim`**: a junction whose roads have not changed is not measured a second time, and `Math.hypot` only where it can matter: whole network 295 to 190 ms in node, all 46 fields the same.
+- **Copies let go on WebGL 2 and on computers too** (`lean`, `shed`): arrays after GC, weak WebGL 2 318 to 241 MB, strong 294 to 277.
+
+Pictures (start, hitec, bridge at 16:24 and 20:30, traffic and people off, 1512x893, base against new, WebGPU and WebGL 2 each): largest difference in any of the twelve 1 of 255, the same as between two runs of the base. Looked at in full size: start 16:24 and hitec
+20:30 (new), and the start with traffic on WebGL 2 after four changes of quality; the others by numbers only. The build pictured (d3) is older than the last commits: `claims`, `Net.trim` and the return on WebGL 2 were not pictured; the first two give equal numbers in node.
+**The last change on WebGL 2 (58cb674) has never run in a browser**, only types and build were checked; its parts ran in earlier builds, not together. After jumps and four changes of quality nothing was missing (`engine.lost` empty), both backends.
+
+### Tried and dropped
+- Brotli instead of gzip: Cloudflare does not compress .bin, .glb or .gz, and its own brotli on JSON is no smaller than gzip (roads 1025 kB against 984). Brotli 11 made beforehand: roads 656 kB, still twice the column form.
+- meshopt for the ground: 1.03 against 1.13 MB on a sample, not worth a decoder in each worker. props.bin, plants_all.bin, models.bin and small JSON files gain nothing by columns.
+- Not done: sky/noise.bin travels unpacked (524 kB, about 430 possible); blocks.bin.
+
+### Where the start still goes (trace, readable build, processor slowed)
+- Weak WebGPU: ready at 20.7 s, main thread busy 16.7 s. The largest piece is one task of 3.7 s, the first picture (three.js builds and analyses the node materials). Phone: 10.4 of 17.7 s, first picture 1.9 s. After that nothing is above 5 %.
+- **WebGL 2 still waits 5 to 8 s after its shaders are "ready".** One shader is asked for only by the first picture behind the loading screen, and the others wait 4.6 to 4.9 s for it. Which one was not found out (the run was cancelled for the battery). Asked for with the others it would link beside them: the best next step.
+
+### Times: what is and what is not proven
+Wanted were three alternating pairs; the battery and the queue did not allow it. 20 visits were made, 16 of them with more than one core busy with other programs; their times do not count.
+| ready, s | old | new | |
+|---|---|---|---|
+| weak, WebGL 2 | 37.1 | 31.7, 30.2 (stage d2, before the later commits) | quiet, but one old visit only, at load 16 against 5 and 7 |
+| weak, WebGPU | 35.9 | 39.5 | **no gain shown.** Old with 2.1 foreign cores, new on a quiet machine but at 18 % battery, where macOS was found in low power mode; since when is not known. To be repeated on mains |
+| phone, first visit | 43.1 | 33.8 | one pair, about two foreign cores |
+| phone, second visit | 22.0 | 19.1 | the same |
+| strong | 17.1 | 17.8 | one pair, two to three foreign cores: no gain shown |
+
+Not done: a longer ride to look for leaks, causes of the long tasks during the ride, whether the picture's targets are let go when the resolution changes, real phones and weak computers.
