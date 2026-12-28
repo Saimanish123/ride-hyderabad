@@ -2,7 +2,7 @@ import { Assets } from './assets'
 import { samples, shown } from './warm'
 import { Bus } from './bus'
 import { device, facts, strong } from './device'
-import { Engine } from './engine'
+import { Engine, running } from './engine'
 import { Env } from './env'
 import { BOUNDS, clamp, headingDir, toLat, toLon, toX, toZ } from './geo'
 import { Ground } from './ground'
@@ -42,6 +42,7 @@ async function boot() {
   const rescue = new Rescue(params, known.memory, !!hand), lean = rescue.lean, back = rescue.back; if (rescue.stuck) { rescue.halt(); return } if (lean) console.warn('[rescue] lighter picture', lean, JSON.stringify(rescue.machine))
   const visit = counted = live(hand ?? 'computer', lean)
   const quiet = !!hand && lean === 2; if (quiet) { params.set('skip', [params.get('skip'), 'traffic,people'].filter(Boolean).join(',')); params.set('gl', '1') } // the last try of a phone: a city without crowds, drawn the older way. Both together need a fifth less (docs/STATUS.md)
+  if (rescue.older) params.set('gl', '1')
   if ((hand || lean) && !params.has('veg')) params.set('veg', 'cut,cull') // the shorter reach of plants in src/veg/limits.ts
   const quality = new Quality(); quality.strong = params.has('rich') ? params.get('rich') !== '0' : strong(known); quality.on(hand, known.memory, lean, quality.strong && prefs.quality < 0); quality.small = params.has('small') ? params.get('small') !== '0' : Quality.small(hand, known.memory, lean, prefs.quality, quality.rich); const chip = rescue.machine.chip, mine = !hand && !lean && prefs.quality >= 0 ? prefs.quality : 9; quality.pinned = mine < 9; quality.best = Quality.guess(!!hand, navigator.hardwareConcurrency || 4, chip, hand ? null : pace(), Date.now()); quality.level = lean ? 0 : clamp(num('q', Math.min(mine /* what its owner picked lower counts from the start: edges, shadow maps and mirror are only made here */, quality.best)), 0, 3) as 0 | 1 | 2 | 3; quality.auto = params.get('auto') !== '0' && (!!lean || !params.has('q')); if (quality.auto && prefs.adapt) quality.begin(chip, innerWidth * innerHeight, devicePixelRatio)
   const engine = new Engine(canvas), env = new Env(), assets = new Assets(), ground = new Ground(), roads = new RoadGraph()
@@ -103,7 +104,7 @@ async function boot() {
   const every = async (kinds: ReturnType<typeof samples>, step?: (done: number) => void) => { const asked = r.isOccluded; try { await shown(kinds, () => engine.spares(async () => { r.isOccluded = () => false; try { if (step) r.compileAsync = (s: any, c: any, t: any) => { delete r.compileAsync; return r.compileAsync(s, c, t, (e: ProgressEvent) => step(e.loaded / e.total)) }; await (engine.scenePass as any).compileAsync(r) } finally { r.isOccluded = asked } engine.render(ctx); for (const q of systems) try { await q.warm?.(ctx) } catch (e) { console.warn(`[${q.name}] warm`, e) } })) } catch (e) { console.warn('[start] materials are made at first use', e) } }
   if (engine.beside) { // the first frame asks for what is in view, `every` for the rest, which is compiled once the loading screen has gone; then we wait for what is in view
     const tell = (done: number, of: number) => part(81, 84, done / of, 'light and materials'), painted = () => new Promise(f => setTimeout(f, 0))
-    const began = performance.now(); part(31, 43, 0, 'light and materials'); await painted(); engine.onePass(engine.scene); frame(1 / 60); mark('asked'); part(43, 81, 0, 'light and materials'); await painted(); await every(all(), done => part(43, 81, done, 'light and materials')); mark('all asked'); await engine.compiled(tell); mark('compiled')
+    const began = performance.now(); part(31, 43, 0, 'light and materials'); await painted(); engine.onePass(engine.scene); frame(1 / 60); mark('asked'); part(43, 81, 0, 'light and materials'); await painted(); await every(all(), done => part(43, 81, done, 'light and materials')); mark('all asked'); await engine.compiled(tell); mark('compiled'); if (rescue.refused(engine.refused, engine.made)) { visit.lost(); return }
     // Riders, far tiles and the picture boards of landmarks come into the picture in the next few frames, and some systems do something once (where people walk: 37 ms). So go on until
     // ten frames in a row need nothing new and none takes long, for 8 s at most: nothing solid is missing at the start, and the first pictures of the ride do not stop. "Long" is measured by the
     // machine's own shortest frame: with a fixed 20 ms a slow computer never had ten good ones and always sat out the whole 8 s.
@@ -111,7 +112,9 @@ async function boot() {
     // drawing, in which the systems do what they do once; and what is only in the lake's mirror is made here as well.
     if (performance.now() - began < 2500) { for (let i = 0; i < 8 || engine.jobs && i < 200; i++) { frame(i < 8 ? 1 / 20 : 0, false); if (engine.jobs) await new Promise(f => setTimeout(f, 0)) } engine.open(true); frame(1 / 60); await engine.compiled(tell) }
     else for (let calm = 0, low = 1e9, from = performance.now(); calm < 10 && performance.now() < from + 8000;) { const t = performance.now(); part(84, 99, Math.max(calm / 10, (t - from) / 8000), 'first pictures'); frame(1 / 60); if (engine.making) { calm = 0; await engine.compiled(tell) } else { const took = performance.now() - t; low = Math.min(low, took); calm = engine.jobs || took > Math.max(20, low * 1.7) ? 0 : calm + 1; await new Promise(f => setTimeout(f, 4)) } }
-  } else { frame(1 / 60); await every(all()) }
+  } else { // WebGL 2 makes its programs one after another and the page stands still meanwhile: 15 to 29 s at a first visit with Firefox, which does not tell when one is ready. So at least the words are right before it begins
+    part(31, 43, 0, 'light and materials'); await new Promise(f => setTimeout(f, 30)); frame(1 / 60); await every(all(), done => part(43, 84, done, 'light and materials'))
+  }
   frame(1 / 60); mark('first')
   const api = {
     ctx, engine, stream, systems: loaded, errors, marks, cost, times: () => { const n = Math.min(tn, 4096); return Array.from({ length: n }, (_, i) => times[(tn - n + i) & 4095]) }, clearTimes: () => { tn = 0 },
@@ -130,4 +133,4 @@ async function boot() {
   else if (back && lean) setTimeout(() => ctx.bus.emit('toast', { text: 'Lighter picture', sub: 'This machine ran short of memory. The menu has the quality.' }), 4000)
   document.documentElement.dataset.ready = '1'; console.log('[ready]', JSON.stringify(marks), engine.backend)
 }
-boot().catch(e => { counted?.lost(); errors.push(String(e?.stack ?? e)); console.error(e); say(navigator.userAgent.includes('Headless') ? String(e) : 'Your browser could not start the game. Try the newest Chrome, Edge or Safari.'); document.documentElement.dataset.ready = 'failed' })
+boot().catch(e => { counted?.lost(); errors.push(String(e?.stack ?? e)); console.error(e); say(navigator.userAgent.includes('Headless') ? String(e) : running.engine && !running.engine.backend ? 'The game needs 3D graphics, and this browser has neither WebGPU nor WebGL 2 for it. Switch on hardware acceleration in its settings and start it again, or try the newest Chrome, Edge, Firefox or Safari.' : 'Your browser could not start the game. Try the newest Chrome, Edge, Firefox or Safari.'); document.documentElement.dataset.ready = 'failed' })
