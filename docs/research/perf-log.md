@@ -273,8 +273,8 @@ Counted in the page (`.run/perf-final/who.mjs`, `up.mjs`, git-ignored; counts ho
   most 466k at 14 m/s, but at 25 m/s places then turn to detail in the picture at 125 to 149 m, against the 150 m rule. plan.ts is unchanged. The cause is there: Mindspace south has 69k and Knowledge City 56k against a share of 45k.
 
 ## 28 December 2026, 18:50 to 19:50: players with weak computers (on battery, other programs of the owner and six other builders at work)
-**Read this first.** Other programs used 0.1 to 8 cores while this ran, written down beside every run. Thrown away as frame times: all 7 of the first baseline (1.5 to 6 cores), the 4 bridge pairs (6 to 8 cores), 7 rides of the
-slow-machine stand-in whose load was wrong (18 of 41 runs). Counts, bytes and the clocks of the chip hold. **No real integrated graphics, no Windows, no phone was measured.** "Slower chip" below is a stand-in on this M4: extra work on the chip, set to what
+**Read this first.** Other programs used 0.1 to 8 cores while this ran, written down beside every run. Thrown away as frame times: all 7 of the first baseline (1.5 to 6 cores), the 4 bridge rides (6 to 8 cores), 7 rides of the
+slow-machine stand-in whose load was wrong, 5 rides under 20 % battery (below): 23 of 51 rides. The rides kept had 0.1 to 2 cores beside them, some 3 to 5 while the page loaded, so they are not from a quiet machine either. Counts, bytes and the clocks of the chip hold. **No real integrated graphics, no Windows, no phone was measured.** "Slower chip" below is a stand-in on this M4: extra work on the chip, set to what
 a chip 5 or 10 times slower would need for as many triangles and pixels. It says how the choice behaves, not how many pictures a real laptop shows.
 
 What a picture costs (start and hitec, 1512x893 at 1.5; chip in ms by its own clock, at 0.9 / 1.5 / 2.5 pixels to a CSS pixel):
@@ -287,6 +287,8 @@ What a picture costs (start and hitec, 1512x893 at 1.5; chip in ms by its own cl
 | hitec, 2 | 10.2 | 7.7 / 10.2 / 18.3 | 1001 | 418 | 186 | 2503 kB, 319 calls |
 | hitec, 1 | 8.0 | 6.2 / 7.6 / 10.4 | 786 | 335 | 121 | 2162 kB |
 | hitec, 0 | 4.8 | 3.7 / 5.6 / 11.0 | 629 | 231 | 85 | 1919 kB |
+| bridge, 2, with the changes below, quiet | 6.8 | - | 1074 in 137 draws | 280 | 151 | 43 kB, 249 calls |
+| knowledge, 2, with the changes below, quiet | 7.5 | - | 1040 in 113 draws | 277 | 119 | 33 kB, 256 calls |
 
 - About half of the chip's time does not depend on the pixels. The old automatic choice could only take pixels (down to 0.6), which saves a quarter to a third; the level saves as much again.
 - The main thread needs 2.6 to 4.3 ms, 70 % of it in three.js' render; traffic 0.25 to 0.6, people 0.1 to 0.27. New garbage 270 to 680 kB a frame.
@@ -320,6 +322,11 @@ What a picture costs (start and hitec, 1512x893 at 1.5; chip in ms by its own cl
 | main thread 6 times slower | 23 to 25 after 3 s, 36 at the end, level 2, pixels gone to 0.6 for nothing | 17 to 19 after 5 s (level 0, 0.87) |
 | this M4, 1512x893 at 2 | level 2, 1.5 | level 2, 1.5, unchanged |
 
+- These times are from the build before the last rule (bursts of long frames, below). The last build was run only with the battery under 20 %, when every page on this Mac went to an even 33.3 ms, most likely the browser's energy saver. Its
+  frame times say nothing, its choices do: this M4 stayed at level 2 and 1.5 for all 6 s at 33 ms; the chip 5 times slower was at level 0 after 3.2 s; the main thread 6 times slower was at level 0 after 3.1 s but stayed at 35 to 40 ms.
+- Not proven: that a second visit begins at the level the first one ended with (the entry is written, the start from it is only tested in node). And a slow machine whose load our clocks do not see (the browser's own drawing, another program on
+  the chip) can look like a browser held at 30 and would then be left alone. Better: try the lightest picture once and see whether the beat changes. Not built.
+- WebGL2 (`?gl=1`), start and bridge, 16:24 and 18:36: no pixel differs by more than 1 between new and old (the first picture of the run was still settling, against the second old one). Its frame times were not measured.
 - How it goes down: the pixels beyond the screen's own first (a screen of 1 pixel to a CSS pixel was drawn 2.25 times over), then the level (reach, people, vehicles, middle and far shadow map half as often, no mirror in the lake, at level
   0 no glow; nothing that needs a new shader), then more pixels. Both at once above 45 ms. A slow main thread: only the level. Up again after 20 calm seconds, each time that fails three times later. Settles, no swinging (tests/quality-chip.test.ts).
 - A browser that shows 30 a second by itself (energy saver) is told from a slow machine by the clocks of chip and processor and the even beat; without these clocks everything is tried once and given back.
