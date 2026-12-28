@@ -5,7 +5,7 @@ import { Fn, context, dot, float, max, min, passTexture, renderGroup, texture, u
 const LEVELS = 5, quad = new QuadMesh(undefined as any), size = new Vector2(); let state: any
 export class Glow extends (Node as any) {
   static get type() { return 'Glow' }
-  private input: any; private down: RenderTarget[] = []; private up: RenderTarget[] = []; private mats: { m: NodeMaterial; px: any; from: any; to: RenderTarget; src: RenderTarget | null }[] = []; private out: any; /** only light above this glows */ floor = uniform(1.0).setGroup(renderGroup)
+  private input: any; private down: RenderTarget[] = []; private up: RenderTarget[] = []; private mats: { m: NodeMaterial; px: any; from: any; to: RenderTarget; src: RenderTarget | null }[] = []; private out: any; /** a weak machine in the ride: no passes, and whoever adds the glow adds nothing */ off = false; /** only light above this glows */ floor = uniform(1.0).setGroup(renderGroup)
   constructor(input: TextureNode) {
     super('vec4' as any); this.input = input; (this as any).updateBeforeType = NodeUpdateType.FRAME
     const t = (n: string) => { const r = new RenderTarget(1, 1, { depthBuffer: false, type: HalfFloatType }); r.texture.name = 'glow ' + n; r.texture.generateMipmaps = false; return r }
@@ -27,7 +27,7 @@ export class Glow extends (Node as any) {
     return this.out
   }
   updateBefore(frame: any) {
-    const r = frame.renderer, U = RendererUtils as any; state = U.resetRendererState(r, state); r.getDrawingBufferSize(size); let w = Math.max(1, size.x >> 2), h = Math.max(1, size.y >> 2)
+    if (this.off) return; const r = frame.renderer, U = RendererUtils as any; state = U.resetRendererState(r, state); r.getDrawingBufferSize(size); let w = Math.max(1, size.x >> 2), h = Math.max(1, size.y >> 2)
     if (this.down[0].width !== w || this.down[0].height !== h) { let a = w, b = h; for (let i = 0; i < LEVELS; i++) { this.down[i].setSize(a, b); this.up[i]?.setSize(a, b); a = Math.max(1, a >> 1); b = Math.max(1, b >> 1) } }
     for (const p of this.mats) { const s = p.src ?? null; if (s) p.px.value.set(1 / s.width, 1 / s.height); else p.px.value.set(1 / size.x, 1 / size.y); r.setRenderTarget(p.to); quad.material = p.m; quad.name = p.m.name; quad.render(r) }
     U.restoreRendererState(r, state)

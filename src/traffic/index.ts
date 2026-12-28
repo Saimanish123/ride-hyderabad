@@ -238,7 +238,7 @@ const sys: System = {
     // Out of sight: outside the picture, or behind a wall. The ray is only asked about places where something wants to appear or vanish.
     S.seen = (x, y, z) => { if (!inView(x, y + 0.6, z, 4)) return false; const dx = x - cam.px, dz = z - cam.pz, l = Math.hypot(dx, dz) || 1; return l < 300 && ctx.solids.ray(cam.px, Math.min(cam.py, y + 1.5), cam.pz, dx / l, dz / l, l) > l - 5 }
     const s = S; ctx.bus.on('fall', e => { bodyOn = 1; s.body.x = e.x; s.body.y = e.y; s.body.z = e.z }); ctx.bus.on('up', e => { bodyOn = e.riding ? 0 : 2; if (bodyOn) { s.body.x = e.x; s.body.y = e.y; s.body.z = e.z } })
-    ctx.bus.on('horn', e => { if (e.by === 'player') s.hear(e.x, e.z, true) }); ctx.bus.on('bell', e => s.hear(e.x, e.z, true))
+    ctx.bus.on('quality', () => { s.most = Math.round(ctx.quality.p.cars * 1.37) }); ctx.bus.on('horn', e => { if (e.by === 'player') s.hear(e.x, e.z, true) }); ctx.bus.on('bell', e => s.hear(e.x, e.z, true))
     if (sound) setHum = (id, k) => sound!.mover(id, k)
   },
   update(dt, ctx) {

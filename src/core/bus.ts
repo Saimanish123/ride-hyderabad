@@ -15,7 +15,7 @@ export interface Events {
   vehicle: { id: string }
   /** __hyd.set({ view }): 'free' or one of the bike's views */ view: { mode: string }
   toast: { text: string; sub?: string }
-  quality: { level: number }
+  quality: { level: number; /** the game's own step, because frames ran long: nothing may be compiled for it */ auto?: boolean }
   sound: { id: string; x?: number; y?: number; z?: number; gain?: number }
 }
 type Fn<T> = (e: T) => void

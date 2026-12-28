@@ -37,9 +37,12 @@ export class Engine {
     try { this.timer = this.backend === 'webgpu' ? new (GPUTimer as any)(r) : null } catch { this.timer = null }
     this.resize(ctx.quality.p.pixelRatio * ctx.quality.scale)
   }
+  private glow: Glow | null = null
+  /** The game lowered its own quality in the ride (Quality.tune): what can go without a new shader. The middle shadow map, 26 to 110 m away, is drawn half as often; no glow at the lowest level. */
+  ease(level: number) { for (const c of this.shadow.cs.slice(1)) { const o = c as typeof c & { usual?: number }; o.usual ??= c.every; c.every = level < 2 ? o.usual * 2 : o.usual } if (this.glow) this.glow.off = level < 1 }
   build(samples: number, glow: boolean) {
     this.pipe = new RenderPipeline(this.renderer); const p = this.scenePass = pass(this.scene, this.camera, { samples } as any) as any
-    const c: any = (p as any).getTextureNode('output'); const base = this.ao ? this.ao.over(p, c) : c.rgb, lit = glow ? base.add((new Glow(c) as any).rgb.mul(this.bloomAmt)) : base; this.pipe.outputNode = vec4(this.cut.includes('film') ? lit.mul(0.25) : develop(lit, this.env.u.exposure), 1) as any
+    const c: any = (p as any).getTextureNode('output'); const base = this.ao ? this.ao.over(p, c) : c.rgb, lit = glow ? base.add(((this.glow = new Glow(c)) as any).rgb.mul(this.bloomAmt)) : base; this.pipe.outputNode = vec4(this.cut.includes('film') ? lit.mul(0.25) : develop(lit, this.env.u.exposure), 1) as any
   }
   /** things still being built or compiled beside the ride; pictures wait until it is 0 */ get pending() { return this.jobs + this.making + this.later.size } set pending(n: number) { this.jobs = n - this.making - this.later.size } /** the same without the shaders */ jobs = 0
   /** pipelines (a shader with its state) being compiled beside the game, and those finished so far */ making = 0; made = 0; /** ?beside=0 is the old way, one after the other at first use */ beside = false
@@ -131,7 +134,7 @@ export class Engine {
   resize(ratio: number) { const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(Math.min(ratio, 3)); this.renderer.setSize(w, h, false); this.canvas.style.width = '100%'; this.canvas.style.height = '100%'; this.camera.aspect = w / h; this.camera.updateProjectionMatrix() }
   render(ctx: Ctx) {
     const e = ctx.env; this.sun.position.copy(ctx.camera.position).addScaledVector(e.lightDir, 500); this.sun.target.position.copy(ctx.camera.position); this.sun.color.copy(e.sunColor); this.sun.intensity = e.sunPower
-    this.shadow.eye.copy(ctx.camera.position); const d = ctx.camera.matrixWorld.elements; this.shadow.heading = Math.atan2(-d[8], d[10]); this.bloomAmt.value = 0.25 + 0.75 * e.night; film.contrast.value = 1.24 - 0.14 * e.night; film.colour.value = 1.32 - 0.2 * e.night
+    this.shadow.eye.copy(ctx.camera.position); const d = ctx.camera.matrixWorld.elements; this.shadow.heading = Math.atan2(-d[8], d[10]); this.bloomAmt.value = this.glow?.off ? 0 : 0.25 + 0.75 * e.night; film.contrast.value = 1.24 - 0.14 * e.night; film.colour.value = 1.32 - 0.2 * e.night
     this.renderer.info.reset(); const t = this.timer && !this.timing && ctx.frame % 4 === 0; if (t) try { this.timer.begin() } catch { this.timer = null }
     for (let i = 0; i < e.before.length; i++) e.before[i]()
     this.pipe.render(); this.release()
