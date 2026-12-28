@@ -33,11 +33,14 @@ npm ci
 npm run dev        # then open http://127.0.0.1:5199
 ```
 
-The finished city (`public/world`) is in the repository, so you do not need Python or any map downloads to work on the game.
+Start in HITEC City or choose **Pause → Ride → Ride Miyapur** to explore Miyapur. Switching districts loads a new scene and preserves each district’s progress separately. The [Miyapur guide](docs/MIYAPUR.md) covers routes, postcards, cricket, map sources and mobile tests.
+
+Both districts (`public/world` and `public/miyapur`) are in the repository. No Python or map download is needed to play.
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | the game, from source. Reload the page to see a change |
+| `npm run miyapur` | start the local server and open Miyapur directly |
 | `npm run types` | type check |
 | `npm test` | unit tests, about two minutes. Two are known to fail: [open work](docs/OPEN-WORK.md) |
 | `npm run build` | finished build in `dist/` |
