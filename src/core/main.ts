@@ -90,11 +90,12 @@ async function boot() {
   }
   const times = new Float32Array(4096); let tn = 0
   let cap = +(params.get('cap') ?? 0) // frames a second at most, for pictures, so that they do not burn the machine; at least 60 while the city still loads
+  let sized = true // false: the quality has changed its pixels. The canvas gets its new size just before the next picture: a new size empties it, and done after a picture it showed one of nothing (seen on WebGL 2, 28 December)
   let looks: (() => Promise<void>) | null = null // called right after a picture was drawn: a moment later the canvas is empty for whoever reads it
   const loop = (now: number) => {
-    requestAnimationFrame(loop); if (stepping) { last = now; return } if (cap && now - last < 1000 / (stream.busy ? Math.max(cap, 60) : cap) - 0.5) return; const ms = now - last; last = now; const c0 = performance.now(); frame(Math.min(ms, 100) / 1000); if (looks) { const f = looks; looks = null; void f() } engine.cpuMs = engine.cpuMs * 0.95 + (performance.now() - c0) * 0.05
+    requestAnimationFrame(loop); if (stepping) { last = now; return } if (cap && now - last < 1000 / (stream.busy ? Math.max(cap, 60) : cap) - 0.5) return; const ms = now - last; last = now; const c0 = performance.now(); if (!sized) { sized = true; engine.resize(quality.p.pixelRatio * quality.scale) } frame(Math.min(ms, 100) / 1000); if (looks) { const f = looks; looks = null; void f() } engine.cpuMs = engine.cpuMs * 0.95 + (performance.now() - c0) * 0.05
     if (ms < 250) stops = 0; else stops++ // one long stop is a hitch or a tab that comes back; three in a row are a machine that draws less than four pictures a second
-    if (ms < 250 || stops > 2 && ms < 2000) { smoothMs = smoothMs * 0.92 + ms * 0.08; seen.raw = ms; seen.gpu = engine.gpuLast; seen.cpu = engine.cpuMs; if (quality.tune(smoothMs, undefined, seen)) { engine.resize(quality.p.pixelRatio * quality.scale); if (quality.eased) { quality.eased = false; if (!quality.device) engine.ease(quality.level); ctx.bus.emit('quality', { level: quality.level, auto: !quality.device }); if (!quality.device && !lean) learn(chip, quality.level) } } } times[tn++ & 4095] = ms
+    if (ms < 250 || stops > 2 && ms < 2000) { smoothMs = smoothMs * 0.92 + ms * 0.08; seen.raw = ms; seen.gpu = engine.gpuLast; seen.cpu = engine.cpuMs; if (quality.tune(smoothMs, undefined, seen)) { sized = false; if (quality.eased) { quality.eased = false; if (!quality.device) engine.ease(quality.level); ctx.bus.emit('quality', { level: quality.level, auto: !quality.device }); if (!quality.device && !lean) learn(chip, quality.level) } } } times[tn++ & 4095] = ms
   }
   addEventListener('resize', () => engine.resize(quality.p.pixelRatio * quality.scale))
   // Everything that may come into view later is made now: first side by side for the multisampled target of the scene pass (the plain renderer.compileAsync
