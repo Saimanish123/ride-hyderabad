@@ -53,7 +53,7 @@ export class Quality {
   /** Level the ride began with; the way back up ends there. */ private top = -1; /** its owner picked this level: only the pixels give way */ pinned = false; /** level the game chose at the start, for "Auto" in the menu */ best: 0 | 1 | 2 | 3 = 2; /** millions of CSS pixels in the window */ window = 1.35
   /** screen pixels to a CSS pixel */ private screen = 2
   /** ms of the ride in which frames were far too long, one after the other; the frame time when something was last taken away, and the scale before */ private over = 0; private was = 0; private before = 1; private calm = 0; private rest = 1200
-  /** how much the frame times scatter, ms */ private stir = 4; private last = 0; private steady = 0; /** the browser shows 30 a second whatever is drawn (energy saver); found out without a clock on the chip */ private capped = false; private first = 0
+  /** how much the frame times scatter, ms */ private stir = 4; private last = 0; /** share of the latest frames that were too long */ private lag = 0; private steady = 0; /** the browser shows 30 a second whatever is drawn (energy saver); found out without a clock on the chip */ private capped = false; private first = 0
   /** Pixels may go down to 0.6 of the preset, on a very large window further, but not under 0.9 million. */
   private get floor() { return Math.min(0.6, Math.max(0.35, Math.sqrt(0.9 / this.window) / this.p.pixelRatio)) }
   /** The scale at which a pixel of the picture is one of the screen: what is above it hardly shows and goes first. */
@@ -67,7 +67,7 @@ export class Quality {
    * screen's own, then the level, then pixels again; two of these together under 22 frames a second. When the processor is what is slow, or fewer pixels did not help, the level goes and the pixels stay.
    */
   private late(ms: number, now?: Seen) {
-    if (ms <= 19 || this.capped && ms < 36) { this.over = 0; return false } this.calm = 0; this.over += Math.min(ms, 400); if (this.over < (now && ms < 36 && now.gpu > 0 && Math.max(now.gpu, now.cpu) < ms * 0.6 ? 2000 /* neither chip nor processor says it is busy: see first whether the beat is even (idle) */ : 800)) return false; this.first ||= ms; this.over = -200 /* the mean needs a moment to follow */
+    if (ms <= 19 || this.capped && ms < 36) { this.over = 0; return false } this.calm = 0; if (now && this.lag < 0.3) return false /* a few long pictures among good ones (a street arriving) raise the mean too, but fewer pixels do not help against them */; this.over += Math.min(ms, 400); if (this.over < (now && ms < 36 && now.gpu > 0 && Math.max(now.gpu, now.cpu) < ms * 0.6 ? 2000 /* neither chip nor processor says it is busy: see first whether the beat is even (idle) */ : 800)) return false; this.first ||= ms; this.over = -200 /* the mean needs a moment to follow */
     const low = this.pinned || !this.level, helped = !this.was || ms < this.was * 0.93, slowCpu = !!now && now.gpu > 0 && now.gpu < ms * 0.6 && now.cpu > ms * 0.7; this.was = 0
     if (this.rose) { this.rose = false; this.wait = Math.min(this.wait * 2, 9600); this.scale = Math.max(this.floor, this.scale - 0.1); return true }
     if (slowCpu && !low) { this.go(this.level - 1); return true }
@@ -80,7 +80,7 @@ export class Quality {
     return false
   }
   /** Do the frames wait for the clock of the screen or the browser, and not for the machine? Known when chip and processor are both done long before the next picture is due, and the beat is even. */
-  private idle(ms: number, now?: Seen) { const busy = now ? Math.max(now.gpu, now.cpu) : 0; if (now) { this.stir = this.stir * 0.9 + Math.min(20, Math.abs(now.raw - (this.last || now.raw))) * 0.1; this.last = now.raw } if (!now || now.raw > 36 /* no browser holds back further than to 30: slower than that is slow, whatever the clocks say */ || !(now.gpu > 0) || busy > Math.min(14 /* 20 ms of work show as an even 33 on a screen of 60 */, now.raw * 0.7) || this.stir > 2.5) { this.steady = 0; return false } return ++this.steady > 12 }
+  private idle(ms: number, now?: Seen) { const busy = now ? Math.max(now.gpu, now.cpu) : 0; if (now) { this.lag = this.lag * 0.94 + (now.raw > 19 ? 0.06 : 0); this.stir = this.stir * 0.9 + Math.min(20, Math.abs(now.raw - (this.last || now.raw))) * 0.1; this.last = now.raw } if (!now || now.raw > 36 /* no browser holds back further than to 30: slower than that is slow, whatever the clocks say */ || !(now.gpu > 0) || busy > Math.min(14 /* 20 ms of work show as an even 33 on a screen of 60 */, now.raw * 0.7) || this.stir > 2.5) { this.steady = 0; return false } return ++this.steady > 12 }
   /** Back towards the level the ride began with, after 20 s of full pixels without a long picture; twice as long after every time that was too much. */
   private back(ms: number) { if (this.top <= this.level || this.pinned || this.scale < 1 || ms > 17.6) { this.calm = 0; return false } if (++this.calm < this.rest) return false; this.calm = 0; this.rest = Math.min(this.rest * 3, 40000); this.go(this.level + 1); return true }
   /** Called with the smoothed frame time; returns true when the scale changed. */
