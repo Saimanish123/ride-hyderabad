@@ -1,5 +1,6 @@
 // Draws the minimap and the full map. Knows nothing of the game: it gets messages and paints canvases, in a worker where the
 // browser allows it (see client.ts), so the main thread only posts a few numbers.
+import { open } from '../../core/pack.ts'
 import { tier, weight } from '../places'
 type Ctx2D = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
 type AnyCanvas = OffscreenCanvas | HTMLCanvasElement
@@ -45,7 +46,7 @@ export function mapServer(changed: () => void = () => {}) {
   const houses = async () => {
     if (asked || !prints) return; asked = true
     try {
-      let b = await (await fetch(prints)).arrayBuffer(); const h = new Uint8Array(b, 0, 2); if (h[0] === 0x1f && h[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      const b = await open(await (await fetch(prints)).arrayBuffer())
       const d = new DataView(b), n = d.getUint16(0, true); let o = 2; for (let i = 0; i < n; i++) { const k = d.getUint8(o++); let c: Cell | null = null; for (let j = 0; j < k; j++, o += 4) { const x = d.getInt16(o, true) / 8, z = d.getInt16(o + 2, true) / 8; c ??= cellAt(x, z); c.house ??= new Path2D(); if (j) c.house.lineTo(x, z); else c.house.moveTo(x, z); grow(c, x, z) } c?.house?.closePath() }
       ask()
     } catch { asked = false }

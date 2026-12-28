@@ -1,10 +1,12 @@
 import type { Ahead, Early } from './ahead'
+import { dated } from './dated.ts'
+import { open, openJson } from './pack.ts'
 const base = import.meta.env.BASE_URL
 /** Files by path under public/, each fetched once. */
 export class Assets {
   bytes = 0; pending = 0; failed: string[] = []; private c = new Map<string, Promise<any>>()
   /** Phones only: files that are fetched before anybody asks (ahead.ts). */ ahead: Ahead | null = null
-  url(p: string) { return base + p }
+  url(p: string) { return base + dated(p) }
   /** False only once a request for this file has failed for good; it never asks the server. */
   has(p: string) { return !this.failed.includes(p) }
   private async get(p: string, tries = 3): Promise<Response> {
@@ -16,8 +18,8 @@ export class Assets {
   /** For a worker that fetches by itself: those of these files that came ahead, by name, to be handed over with the message. */
   async handed(list: string[]): Promise<Record<string, ArrayBuffer>> { const out: Record<string, ArrayBuffer> = {}; await Promise.all(list.map(async p => { const e = await this.ahead?.take(p); if (e) out[p] = e.bytes })); return out }
   private once<T>(k: string, f: () => Promise<T>): Promise<T> { let v = this.c.get(k); if (!v) { v = f(); this.c.set(k, v); v.catch(() => this.c.delete(k)) } return v }
-  json<T = any>(p: string): Promise<T> { return this.once('j' + p, async () => { const t = await (await this.get(p)).text(); this.bytes += t.length; return JSON.parse(t) }) }
-  /** Raw bytes. Files ending in .gz are unpacked here. Not cached: the caller owns the buffer. */
-  async bin(p: string): Promise<ArrayBuffer> { const r = await this.get(p); let b = await r.arrayBuffer(); this.bytes += b.byteLength; const h = new Uint8Array(b, 0, Math.min(2, b.byteLength)); if (h[0] === 0x1f && h[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); return b }
+  json<T = any>(p: string): Promise<T> { return this.once('j' + p, async () => { const b = await (await this.get(p)).arrayBuffer(); this.bytes += b.byteLength; return openJson<T>(b) }) }
+  /** Raw bytes, unpacked if they came packed (pack.ts). Not cached: the caller owns the buffer. */
+  async bin(p: string): Promise<ArrayBuffer> { const r = await this.get(p); const b = await r.arrayBuffer(); this.bytes += b.byteLength; return open(b) }
   image(p: string, flipY = false): Promise<ImageBitmap> { return this.once('i' + p, async () => { const b = await (await this.get(p)).blob(); this.bytes += b.size; return createImageBitmap(b, { imageOrientation: flipY ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) }) }
 }
