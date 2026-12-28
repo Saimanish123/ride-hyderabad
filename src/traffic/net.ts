@@ -94,7 +94,7 @@ export class Net {
       if (c.inner || c.len - c.t0 - c.t1 > STUB || c.len > CLUSTER_LEN || c.from === c.to || deg[c.from] < 3 || deg[c.to] < 3) return; const a = find(c.from), b = find(c.to); if (a === b) return
       const p = box[a], q = box[b], u = [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[2], q[2]), Math.max(p[3], q[3])]; if (Math.hypot(u[2] - u[0], u[3] - u[1]) > 30) return; up[a] = b; box[b] = u; more = true
     })
-    if (more) { this.group(find); for (const j of this.junctions) this.trim(j) }
+    if (more) { this.group(find); for (const j of this.junctions) this.trim(j) } this.trimmed.clear()
   }
   private group(find: (a: number) => number) {
     const { nodes } = this.g, ch = this.chains; this.junctions.length = 0; for (const c of ch) { c.inner = false; c.t0 = c.t1 = 0 }
@@ -103,13 +103,15 @@ export class Net {
     for (const j of this.junctions) { for (const n of j.nodes) { j.x += nodes[n][0] / j.nodes.length; j.y += nodes[n][1] / j.nodes.length; j.z += nodes[n][2] / j.nodes.length } for (const n of j.nodes) j.r = Math.max(j.r, Math.hypot(nodes[n][0] - j.x, nodes[n][2] - j.z)); j.r += 8 }
     ch.forEach((c, i) => { const a = this.nodeJ[c.from], b = this.nodeJ[c.to]; if (a === b && c.len < CLUSTER_LEN * 1.3 && c.from !== c.to) { c.inner = true; this.junctions[a].inner.push(i); return } this.junctions[a].outs.push(i); this.junctions[b].ins.push(i) })
   }
+  private trimmed = new Map<string, number[]>()
   /** Finds how far back from the junction each road is clear of the others: there the stop line goes. */
   private trim(j: Junction) {
-    const ch = this.chains, all = [...j.ins.map(i => ({ i, end: 1 })), ...j.outs.map(i => ({ i, end: 0 }))], solo = j.ins.length <= 1 && j.outs.length <= 1
+    const same = `${j.ins}|${j.outs}|${j.inner}`, had = this.trimmed.get(same); if (had) { let k = 0; for (const i of j.ins) this.chains[i].t1 = had[k++]; for (const i of j.outs) this.chains[i].t0 = had[k++]; return } // the second time round only a few junctions have changed
+    const got: number[] = []; this.trimmed.set(same, got); const ch = this.chains, all = [...j.ins.map(i => ({ i, end: 1 })), ...j.outs.map(i => ({ i, end: 0 }))], solo = j.ins.length <= 1 && j.outs.length <= 1
     const near = { d: 0, tx: 0, tz: 0, w: 0 }
     const dist = (c: Chain, end: number, x: number, z: number, inner: boolean) => {
-      near.d = 1e9; const n = c.x.length; let run = 0
-      for (let k = 0; k + 1 < n; k++) { const a = end ? n - 2 - k : k, dx = c.x[a + 1] - c.x[a], dz = c.z[a + 1] - c.z[a], L2 = dx * dx + dz * dz || 1e-9; let t = ((x - c.x[a]) * dx + (z - c.z[a]) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; const d = Math.hypot(x - c.x[a] - dx * t, z - c.z[a] - dz * t); if (d < near.d) { const L = Math.sqrt(L2); near.d = d; near.tx = dx / L; near.tz = dz / L; near.w = c.w[a] } run += Math.sqrt(L2); if (run > 45 && !inner) break }
+      near.d = 1e9; const n = c.x.length; let run = 0, far = Infinity
+      for (let k = 0; k + 1 < n; k++) { const a = end ? n - 2 - k : k, dx = c.x[a + 1] - c.x[a], dz = c.z[a + 1] - c.z[a], L2 = dx * dx + dz * dz || 1e-9; let t = ((x - c.x[a]) * dx + (z - c.z[a]) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = x - c.x[a] - dx * t, ez = z - c.z[a] - dz * t, d = ex * ex + ez * ez > far ? 1e9 : Math.hypot(ex, ez); /* hypot is slow, and most pieces are plainly farther off */ if (d < near.d) { far = d * d * 1.000001; const L = Math.sqrt(L2); near.d = d; near.tx = dx / L; near.tz = dz / L; near.w = c.w[a] } run += Math.sqrt(L2); if (run > 45 && !inner) break }
     }
     for (const q of all) {
       const c = ch[q.i], max = Math.min(TRIM_MAX, c.len * 0.42); let t = solo ? 0 : 1.5; const prev = new Float32Array(all.length + j.inner.length).fill(-1)
@@ -125,7 +127,7 @@ export class Net {
         if (clear) break
       }
       t = Math.min(t, max); if (q.end) for (const m of c.marks) { const b = c.len - m.s; if (b > t && b < 55 && b < c.len * 0.7) t = b }
-      if (q.end) c.t1 = t; else c.t0 = t
+      if (q.end) c.t1 = t; else c.t0 = t; got.push(t)
     }
   }
   private grow(points: number, segs: number) {
