@@ -25,7 +25,7 @@ export const AWARDS: readonly AwardDef[] = [
   { id: 'placesAll', name: 'Mayor of HITEC City', text: `All ${PLACES.length} places. There is no such post, but if there were.`, test: s => s.places.length >= PLACES.length },
   { id: 'secret1', name: 'Eyes like a kite', text: 'You found something nobody was looking for.', test: s => s.secrets.length >= 1 },
   { id: 'secret6', name: 'Lost and found department', text: 'Six small things. The counter is open from ten to ten thirty.', test: s => s.secrets.length >= 6 },
-  { id: 'secretAll', name: 'Nothing gets past you', text: 'All twelve. Now please find my other chappal.', test: s => s.secrets.length >= SECRETS.length },
+  { id: 'secretAll', name: 'Nothing gets past you', text: 'You found them all. Now please find my other chappal.', test: s => s.secrets.length >= SECRETS.length },
   { id: 'near10', name: 'Mirror fold', text: 'Ten close passes. Autos do this all day. They also have three wheels.', test: s => s.near >= 10 },
   { id: 'smooth', name: 'Like malai', text: 'Two kilometres so smooth that the cream did not notice.', test: (_, r) => r.metres > 2000 && r.smooth >= 92 },
   { id: 'clean', name: 'Both knees intact', text: 'Five kilometres without a fall. Your mother can stop calling.', test: (_, r) => r.clean >= 5000 },
