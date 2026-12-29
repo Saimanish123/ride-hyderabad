@@ -12,9 +12,10 @@ def main():
               'tables': bake_ground.tables, 'mesh': ground_mesh.main, 'buildings': buildings.main,
               'streets': streets.main, 'plants': plants.main, 'maps': maps.maps, 'neighbourhood': maps.neighbourhood,
               'far': maps.far, 'pack': maps.pack}
+    single = {'walks': maps.walks, 'overview': maps.overview}  # parts of neighbourhood and far that need no downloads
     for name in sys.argv[1:] or stages:
         print('Miyapur /', name, flush=True)
-        stages[name]()
+        (stages.get(name) or single[name])()
 
 if __name__ == '__main__':
     main()

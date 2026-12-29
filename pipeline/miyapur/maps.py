@@ -20,17 +20,17 @@ HERE = WORLD.parent
 def maps():
     level = geo.load('level')
     places = json.loads(Path(geo.ROOT,'src/districts/miyapur/places.json').read_text())
-    # The park and arch have no errand of their own. Include them on
+    # The park and gateway have no errand of their own. Include them on
     # the map and in search without adding them to the job schedule.
     for p in places:
         del p['fact']
         if p['id'] in ('miyapur-stop','x-stop'):
             p['kind'] = 'bus'
     places += [
-        dict(id='matrusri-park', name='Matrusri Nagar Colony Park', te='కాలనీ పార్క్',
+        dict(id='matrusri-park', name='Matrusri Park', te='మాతృశ్రీ పార్క్',
              kind='park', x=596, z=111, r=33, src='w883215530', keywords='cricket batting gully cricket క్రికెట్'),
-        dict(id='matrusri-gate', name='Matrusri Nagar Arch', te='మాతృశ్రీ నగర్',
-             kind='arch', x=590, z=-136, r=19, src='n11221794477')
+        dict(id='matrusri-gate', name='Matrusri Nagar gateway', te='మాతృశ్రీ నగర్',
+             kind='arch', x=589, z=-152, r=19, src='n11221794477')
     ]
     parks,_ = grounds()
     def flat(line):
@@ -68,14 +68,25 @@ def neighbourhood():
     """Place density for pedestrians and the engine's local ambience grid."""
     for cmd in [['node', 'src/people/bake/places.mjs'], [sys.executable, 'tools/assets-audio/places.py']]:
         subprocess.run(cmd, cwd=geo.ROOT, check=True)
+    walks()
+
+
+def walks():
+    """Only the paths people stroll on. Needs no download, unlike the rest of the neighbourhood."""
     path = HERE/'crowd.json'
     data = json.loads(path.read_text())
-    data['paths'] = park.crowd_paths() + lakes.crowd_paths()
+    data['paths'] = park.crowd_paths() + lakes.crowd_paths(geo.load('level')['basins'])
     path.write_text(json.dumps(data,separators=(',',':'),ensure_ascii=False))
 
 
 def far():
     subprocess.run([sys.executable, 'src/ground/bake/far_bake.py'],cwd=geo.ROOT,check=True)
+    small()
+
+
+def overview():
+    """The ground seen from afar, from the tiles of this bake. The ring round the area needs downloads and stays as it is."""
+    subprocess.run([sys.executable, 'src/ground/bake/far_bake.py', 'overview'],cwd=geo.ROOT,check=True)
     small()
 
 

@@ -1,7 +1,7 @@
 // Everything past the detailed tiles. (1) One instanced patch per far tile of the play area, heights from the height grid, colour from a
 // picture of the whole area seen from above. (2) A ring of plain ground out to 8 km. (3) The skyline: real buildings as plain boxes.
 // All three are baked by bake/far_bake.py; sources are listed there.
-import { unpackBin } from '../core/unpack.ts'
+import { open } from '../core/pack.ts'
 import { MIYAPUR } from '../districts/active.ts'
 import { early } from '../core/early'
 import { BoxGeometry, BufferAttribute, BufferGeometry, DataTexture, DynamicDrawUsage, FloatType, Frustum, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshStandardNodeMaterial, NearestFilter, RedFormat, SRGBColorSpace, Sphere, Texture, Vector3 } from 'three/webgpu'
@@ -25,7 +25,7 @@ const picture = async (url: string) => { const b = await (await fetch(url)).blob
 const binary = async (url: string) => {
   const res = await fetch(url)
   if (!res.ok) throw Error(url + ' ' + res.status)
-  return unpackBin(await res.arrayBuffer())
+  return open(await res.arrayBuffer())
 }
 export class FarGround {
   private covered = new Uint8Array(NI * NJ); private lo = new Float32Array(NI * NJ); private hi = new Float32Array(NI * NJ); private off!: InstancedBufferAttribute; private mesh: Mesh | null = null; private fr = new Frustum(); private pm = new Matrix4(); private sp = new Sphere(new Vector3(), 1); visible = 0; blocks = 0

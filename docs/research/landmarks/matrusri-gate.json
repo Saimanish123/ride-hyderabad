@@ -1,11 +1,46 @@
 {
   "id": "matrusri-gate",
-  "osm": ["node/11221794477"],
+  "iouGate": false,
+  "osm": [
+    "node/11221794477"
+  ],
   "parts": [],
   "facts": [
-    {"what":"Gate site","value":"Permissive gate at the northern end of a residential road","evidence":"measured","source":"https://www.openstreetmap.org/node/11221794477"},
-    {"what":"Arch and its decoration","value":"Original civic design. Its centreline follows the local road. Piers leave both lanes clear.","evidence":"guess"},
-    {"what":"Directions","value":"On departure, the highway takes riders left towards Miyapur X Roads and right towards the western metro terminus.","evidence":"estimated","source":"https://www.openstreetmap.org/node/11221794477"}
+    {
+      "what": "Gate on this road",
+      "value": "barrier=gate, access=permissive, on the northern stretch of Road No 2 at 17.49623, 78.36755",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/11221794477"
+    },
+    {
+      "what": "Pale posts of the gateway, in two pairs",
+      "value": 4,
+      "evidence": "counted",
+      "source": "aerial pictures, December 2026"
+    },
+    {
+      "what": "Gateway over the mouth of Road No 2, 17 m north of the mapped gate: feet on one line at 17.49638, about 12 m from outer post to outer post, clear way of 7.4 m in the middle",
+      "value": "camera fitted to the corners of the school, 3 pixels off; good to about 1 m",
+      "evidence": "estimated",
+      "source": "aerial pictures, December 2026"
+    },
+    {
+      "what": "Top of its flat beam above the road",
+      "value": 4.7,
+      "unit": "m",
+      "evidence": "estimated",
+      "source": "aerial pictures, December 2026"
+    },
+    {
+      "what": "Depth of the beam from front to back, colour, surface",
+      "value": "1.5 m, pale grey, plain",
+      "evidence": "guess"
+    }
   ],
-  "unknown": ["gate type","span","massing","presence of a sign"]
+  "unknown": [
+    "a name or sign on the beam",
+    "depth of the beam",
+    "whether a barrier closes the road",
+    "lighting"
+  ]
 }

@@ -1,18 +1,22 @@
 import type { Landmark } from '../../../../landmarks/index.ts'
 import { ring } from '../../geometry.ts'
-import { AT, front, outline, world } from './site.ts'
-import { mass, facade, foyer, bulbs, bills } from './exterior.ts'
+import { AT, BUILDING, HOTEL, RAMP, before } from './site.ts'
+import { halls, block, front, terrace, ramp } from './cinema.ts'
+import { body, faces, arch, roofs } from './hotel.ts'
 
 const cinema:Landmark={
-  id:'cine-town',name:'Cine Town & Miraj Cinemas',at:AT,r:47,reach:332,closeReach:76,
-  far(m,ctx,y) { mass(m,true);front(g=>facade(g,true))(m,ctx,y) },
-  near:m=>mass(m),parts:[front(facade),front(foyer),...bills],
-  close:front(bulbs),
+  id:'cine-town',name:'Cine Town & Miraj Cinemas',at:AT,r:59,reach:340,closeReach:76,
+  far(m) { halls(m,true);block(m,true);terrace(m,true);body(m);arch(m,true) },
+  near:m=>{ halls(m);block(m) },
+  parts:[terrace,front,ramp,m=>{ body(m);roofs(m) },faces,arch],
   solids(s,_,y) {
-    ring(outline,(a,b)=>s.addWall(...a,...b,y-3.42,y+12.657))
-    s.addWall(...world([-21.817,.998]),...world([21.817,.998]),y-1,y+5.923)
-    s.addWall(...world([-11.122,4.624]),...world([11.122,4.624]),y-.15,y+2.163)
-    for(const d of [-1,1])s.addWall(...world([d*10.913,4.46]),...world([d*17.833,4.46]),y-1,y+2.737)
+    for(const o of [BUILDING,HOTEL])ring(o,(a,b)=>s.addWall(a[0]+AT[0],a[1]+AT[1],b[0]+AT[0],b[1]+AT[1],y-4,y+13))
+    // The arched front of the hotel, up to its glass wall, and the two posts of its porch.
+    ring([[-910.2,-.8],[-906.3,-.8],[-906.3,12.6],[-910.2,12.6]],(a,b)=>s.addWall(...a,...b,y-4,y+13))
+    for(const z of [-.2,11.9])s.addCircle(-900.5,z,.24,y-2,y+4)
+    // The ramp is closed at its foot, so nobody rides through its side.
+    const {foot,top,d0,d1}=RAMP
+    ring([before(foot,d0),before(foot,d1),before(top-3.4,d1),before(top-3.4,d0)],(a,b)=>s.addWall(...a,...b,y-3,y+3.6))
   }
 }
 export default cinema

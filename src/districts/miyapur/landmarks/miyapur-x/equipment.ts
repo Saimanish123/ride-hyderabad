@@ -1,8 +1,8 @@
-// Static yard machinery. Each pivot, cylinder and track is modelled in
+// Machines and reinforcement for the flyover works (../highway/works.ts). Each pivot, cylinder and track is modelled in
 // metres, so the silhouettes also read from the other side of the highway.
 import type { Mesher, Look, V3 } from '../../../../core/mesh.ts'
 import { TEX } from '../../../../core/texindex.ts'
-import { caps, rosette, ink, teal, deep, gold, chalk } from '../../ornaments.ts'
+import { ink, teal, deep, gold, chalk } from '../../ornaments.ts'
 
 const orange:Look={col:0xf0aa22,rough:.53,metal:.18,age:.42}
 const black:Look={col:0x28272a,rough:.77,age:.49}
@@ -79,8 +79,11 @@ export function dumper(m:Mesher,far=false) {
   m.look(glass).box(2.781,2.127,0,2.201,1.163,2.526)
   m.look(chalk).box(2.688,3.277,0,2.527,.181,2.733,'')
   m.look(red).box(-1.485,1.251,0,5.286,1.841,2.806)
-  m.look(orange).box(-1.469,2.976,0,5.419,.199,2.979)
-  m.look(soil).lathe(-1.501,3.092,0,[[1.327,0],[.841,.409],[0,.516]],9)
+  // The rim of the open hopper, filled with earth to just below it.
+  m.look(orange)
+  for(const e of [-1,1]){ m.box(-1.469,2.976,e*1.41,5.419,.199,.16); m.box(-1.469+e*2.63,2.976,0,.16,.199,2.66,'bns') }
+  m.look(soil).box(-1.469,3.02,0,5.1,.06,2.66,'bnsew')
+  for(const [x,h] of [[-2.55,.4],[-.45,.52]])m.lathe(x,3.05,0,[[1.29,0],[.95,h*.52],[.45,h*.9],[0,h]],far?8:14)
   for(const s of [-1,1]){
     for(const x of [-3.087,-1.553,2.8]){
       const axle=(r:number,z0:number,z1:number)=>m.bar([x,.608,z0*s],[x,.608,z1*s],r,r,far?6:12,true)
@@ -112,15 +115,7 @@ export function dumper(m:Mesher,far=false) {
     m.look(silver).box(3.965,1.245,s*.961,.079,.362,.412)
     m.look(ink).box(3.68,2.849,1.455*s,.086,.081,.491)
     m.look(black).box(3.65,2.446,1.665*s,.111,.459,.258)
-    m.push().move(2.777,1.715,s*1.325).turn(s<0?180:0)
-    rosette(m,0,.271,.061,.234,red,gold)
-    m.pop()
   }
-  m.push().move(-4.145,2.304,0).turn(90)
-  m.look(chalk)
-  caps(m,'KEEP DISTANCE',0,0,.016,2.481,.253,.183)
-  for(let i=-2;i<=2;i++)rosette(m,i*.471,.401,.035,.176,chalk,gold)
-  m.pop()
 }
 
 export function cage(m:Mesher,height:number) {

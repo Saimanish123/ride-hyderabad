@@ -2,43 +2,11 @@ import { Group } from 'three/webgpu'
 import { Mesher, type Look, type V3 } from '../../../../core/mesh.ts'
 import { TEX } from '../../../../core/texindex.ts'
 import type { Ctx } from '../../../../core/types.ts'
-import type { Site } from './site.ts'
+import { WATER, type Site } from './site.ts'
 
-const stalk:Look={col:0x73944a,rough:.69}
 const trunk:Look={tex:TEX.bark_neem,col:0x9f755a,rough:.91,bump:.758,age:.44}
-const petal:Look={col:0xffacbc,rough:.56,glow:.13}
-const inner:Look={col:0xffe7da,rough:.47,glow:.17}
-const pollen:Look={col:0xffb02d,rough:.52,glow:.12}
-const leaves=[0x758934,0x59923f,0x388056,0x8d9c53,0x669947]
-
-/** Small lotus clumps. Float at each tank's own waterline. */
-function lotus(m:Mesher,x:number,z:number,h:number){
-  m.look(stalk).bar([x,-.064,z],[x,h,z],.009,.007,5)
-  m.push().move(x,h,z)
-  for(let j=0;j<12;j++) {
-    m.push().turn(30*j).tilt(j%2?19:46)
-    m.look(j%2?inner:petal)
-    const a:V3=[0,0,0],b:V3=[.034,.059,-.023],c:V3=[0,.119,.011],d:V3=[-.034,.059,-.023]
-    m.quad(a,b,c,d).quad(a,d,c,b).pop()
-  }
-  m.look(pollen).lathe(0,.005,0,[[.01,0],[.03,.053],[0,.068]],7)
-  m.pop()
-}
-
-function pad(m:Mesher,x:number,z:number,r:number,i:number) {
-  m.look({col:leaves[i%leaves.length],rough:.52})
-  m.push().move(x,.032+.014*(i%3),z).turn(i*129)
-  const centre=m.v(0,0,0,0,1,0,0,0)
-  for(let j=0;j<10;j++){
-    const a=-j*.627
-    const k=m.v(r*Math.cos(a),.012+.009*Math.cos(3*a),r*Math.sin(a),0,1,0,0,0)
-    if(j>0)m.tri(centre,k-1,k)
-  }
-  m.pop()
-}
-
 function perch(m:Mesher,s:Site){
-  const a=s.scope+.76
+  const a=s.along
   m.look(trunk).bar([a-.61,-1.38,-11.965],[a-.277,.713,-11.671],.172,.1,7,true)
   m.bar([a-.286,.67,-11.679],[a+.052,1.146,-11.463],.107,.063,7,true)
   m.bar([a-.096,1.132,-11.5],[a+.474,1.238,-11.081],.064,.041,7,true)
@@ -48,21 +16,8 @@ function perch(m:Mesher,s:Site){
   m.bar([a-.462,.226,-11.797],[a+.69,.119,-11.838],.097,.037,6,true)
 }
 
-export function pool(m:Mesher,s:Site,y:number){
-  m.push().move(0,y,0)
-  perch(m,s)
-  for(let j=0;j<7;j++){
-    const u=(2*j/6-1)*(s.half-1.2)
-    const v=-11.62-1.47*(j*7%4)
-    for(let i=0;i<31;i++){
-      const a=2.399*i+j, r=.515*Math.sqrt(i)
-      const x=u+Math.cos(a)*r,z=v+Math.sin(a)*r*.645
-      pad(m,x,z,.161+.034*(i*9%5),i+j)
-      if((i+j)%7===1)lotus(m,x+.174,z+.12,.154+.031*((i+j*7)%6))
-    }
-  }
-  m.pop()
-}
+/** A dead branch at the edge of the open water. guess: nobody has a picture of this one; kingfishers do sit like this at every tank in the city. */
+export const branch=(m:Mesher,s:Site)=>{m.push().move(0,WATER,0);perch(m,s);m.pop()}
 
 const russet={col:0x8f4431,rough:.77}
 const blue={col:0x0787b5,rough:.55,glow:.08}
@@ -112,10 +67,10 @@ export function kingfisher(s:Site){
   let pose:Group|undefined
   function extra(ctx:Ctx,y:number) {
     const root=new Group(), body=new Group(), skull=pose=new Group()
-    const a=s.scope+.76
+    const a=s.along
     const [x,z]=s.world([a+.033,-11.462])
-    body.position.set(x-s.at[0],waterline(s)-y+1.203,z-s.at[1])
-    body.rotation.y=-(s.angle+(s.patel?161:21))*Math.PI/180
+    body.position.set(x-s.at[0],WATER-y+1.203,z-s.at[1])
+    body.rotation.y=-(s.angle+161)*Math.PI/180
     root.add(body)
     skull.position.set(.019,.106,0)
     body.add(skull)
@@ -136,5 +91,3 @@ export function kingfisher(s:Site){
   }
   return {extra,update}
 }
-
-export const waterline=(s:Site)=>s.patel?6.87:16.1

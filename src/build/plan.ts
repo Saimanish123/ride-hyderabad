@@ -7,7 +7,7 @@ import { STYLE_IDS, styleOf, type BuildingRec, type Pattern, type ShopSpan, type
 
 export type P2 = [number, number]
 /** A business without a front of its own: one line of a board beside the entrance on edge `side`, at share `at` along it. */
-export interface Tenant { side: number; at: number; trade: string; name: string; te?: string }
+export interface Tenant { side: number; at: number; trade: string; name: string; te?: string; up?: number; w?: number; bc?: number }
 export const tenants = (r: BuildingRec): Tenant[] => (r as { boards?: Tenant[] }).boards ?? []
 export const CELL = 64, CX0 = -2304, CZ0 = -2560, CNX = 72, CNZ = 80
 /** Number of the 64 m cell that holds a point. Cells switch detail together. */

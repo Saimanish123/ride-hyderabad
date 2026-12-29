@@ -2,15 +2,20 @@
 
 Only needed to edit the sign text. Requires optional packages listed in
 docs/MIYAPUR.md. The English, Telugu and Urdu fonts ship with the game.
+
+With keys behind it (`signs.py ranga_te`) only those are shaped again; the
+other words stay as they are in signs.json, and words that nobody uses any
+more are dropped. That needs no Devanagari font.
 """
 from io import BytesIO
 import json
+import sys
 from pathlib import Path
 from functools import lru_cache
 
 from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
-from shapely.geometry import Polygon
+from shapely.geometry import LinearRing, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 import uharfbuzz as hb
@@ -24,11 +29,9 @@ TEXT = {
     'station_hi': 'मियापुर', 'station_ur': 'میاپور',
     'colony_te': 'మాతృశ్రీ నగర్', 'colony_en': 'Matrusri Nagar',
     'hall_te': 'కమ్యూనిటీ హాల్', 'library_te': 'పుస్తకాల అర',
-    'cinema_te': 'సినీ టౌన్', 'ranga_te': 'సాయి రంగా',
+    'cinema_te': 'సినీ టౌన్', 'ranga_te': 'సాయిరంగ ఎ/సి',
     'tiffins_te': 'టిఫిన్స్', 'chai_te': 'ఇరానీ చాయ్', 'biriyani_te': 'బిర్యానీ',
     'school_te': 'మాతృశ్రీ డీఏవీ పబ్లిక్ స్కూల్',
-    'bollaram_te': 'బొల్లారం', 'allwyn_te': 'ఆల్విన్ చౌరస్తా',
-    'kukatpally_te': 'కూకట్‌పల్లి', 'slow_te': 'నెమ్మదిగా వెళ్ళండి',
     'kite_te': 'పతంగి', 'rail_te': 'మొదటి రైలు', 'over_te': 'చివరి బంతి',
     'roads_te': 'మియాపూర్ చౌరస్తా', 'metro_te': 'మియాపూర్ మెట్రో',
     'patel_te': 'పటేల్ చెరువు', 'lake_te': 'మియాపూర్ చెరువు',
@@ -80,13 +83,19 @@ def shape(text, lang):
             raise ValueError(f'Missing character in {text}')
         pen = Outline(glyphs)
         glyphs[names[info.codepoint]].draw(pen)
-        ink = Polygon()
+        # Strokes of one letter overlap in these variable fonts. Outer rings run
+        # clockwise, holes the other way: give each hole to the ring around it,
+        # then join the strokes, so that a crossing stays filled.
+        solid, holes = [], []
         for contour in pen.contours:
             if len(contour) < 3:
                 continue
-            loop = Polygon([((cursor+pos.x_offset+x)*size, (pos.y_offset+y)*size) for x, y in contour])
-            ink = ink.symmetric_difference(loop.buffer(0))
-        pieces.append(ink)
+            ring = LinearRing([((cursor+pos.x_offset+x)*size, (pos.y_offset+y)*size) for x, y in contour])
+            (holes if ring.is_ccw else solid).append(Polygon(ring).buffer(0))
+        for hole in holes:
+            i = max(range(len(solid)), key=lambda i: (solid[i].intersection(hole).area, -solid[i].area))
+            solid[i] = solid[i].difference(hole)
+        pieces.append(unary_union(solid))
         cursor += pos.x_advance
     ink = unary_union(pieces).simplify(6.5)
     left, base, right, top = ink.bounds
@@ -104,7 +113,12 @@ def shape(text, lang):
 
 def main():
     dest = ROOT / 'src/districts/miyapur/signs.json'
-    data = {k: shape(s, k.split('_')[-1]) for k, s in TEXT.items()}
+    some = set(sys.argv[1:])
+    if some - set(TEXT):
+        raise SystemExit(f'No such words: {sorted(some - set(TEXT))}')
+    old = json.loads(dest.read_text()) if some else {}
+    data = {k: old[k] if some and k not in some else shape(s, k.split('_')[-1])
+            for k, s in TEXT.items()}
     dest.write_text(json.dumps(data, separators=(',', ':')) + '\n')
     print(len(data), 'words,', dest.stat().st_size, 'bytes')
 

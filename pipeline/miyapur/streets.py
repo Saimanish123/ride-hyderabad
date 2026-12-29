@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 import gzip
 import json
 import math
+import subprocess
 from pathlib import Path
 import random
 import re
@@ -71,6 +72,8 @@ class Town:
         self.rail = MultiLineString([d['p'] for d in self.level['decks']])
         self.depot = next(Polygon(geo.way_xz(w)) for w in geo.load_osm('land') if w['id']==DEPO)
         self.taken = defaultdict(list)
+        # The pickup points of the jobs stay clear.
+        for x,z in json.loads(subprocess.check_output(['node', str(Path(__file__).with_name('halts.mjs'))])): self.reserve(x,z,1.3)
         self.items = defaultdict(list)
         self.count = Counter()
         self.stops = []
@@ -140,16 +143,6 @@ class Town:
             self.add('name_board',x,z,h,.76,extra=(0,0),hand=True)
         for x,z in [(600.2,123),(613.1,194),(585.8,214.9),(522.5,218.1)]:
             self.add('lamp_lane',x,z,357 if x<608 and z<207 else 177 if x>=608 else 267,.34,hand=True)
-        # The park and its opening remain pedestrian space.
-        for x,z,h in [(-37,-25.2,0),(-10,-23,0),(8,-19.3,0),(29,-24,0),
-                      (-43,13,-90),(-39,25.1,180),(-5,19,180),(9,19,180),
-                      (43,-12,90),(43,14,90),(26.9,24,180),(28,6,90),(28,-5,90)]:
-            self.add('bench',*park.world(x,z),h+park.SITE['angle'],1.14,hand=True)
-        for x,z in [(-43,-21),(-43,20),(-26,-21),(-5,-24),(16,-23),(39,-25),
-                    (44,-6),(44,9),(38,24),(16,22),(-3,22),(-23,24),(-43,-2)]:
-            self.add('lamp_garden',*park.world(x,z),0,.26,hand=True)
-        for x,z in [(-26.9,-26.5),(44,5)]:
-            self.add('bin_pair',*park.world(x,z),0,.53,hand=True)
         for kind,x,z,h,r in [('bin_pair',601.2,136,89,.59), ('cycle_stand',614.5,130.5,87,1.8),
                              ('flower_stall',615.3,148.4,357,1.57),('stool',613.5,148.9,357,.29),
                              ('lamp_lane',619.3,147.2,176,.38),('bench',612.2,135.98,178,1.14),
@@ -227,7 +220,7 @@ class Town:
     def lights(self):
         rng = self.rng
         # Masts at the large junctions. Stations have their own lamps.
-        for x,z in [(-57,-202),(-1160,85),(1060,-204),(-83,-160)]:
+        for x,z in [(-57,-202),(-1160,85),(1060,-204)]:
             self.add('lamp_mast',x,z,0,.92)
         for i,e in enumerate(self.edges):
             line,cls = self.lines[i],e['cls']
@@ -256,9 +249,9 @@ class Town:
                 x,z,h = sample(line,at,side*(hw+.75))
                 self.add('lamp_single' if major else 'lamp_lane',x,z,h+(0 if side==1 else 180),.38)
                 if major and e['oneway']:
-                    u,v,_ = sample(line,at,-(hw+1.45))
-                    gantry = (-176<u<-154 or 94<u<121) and -204<v<-133
-                    if self.surface(u,v) in (8,9,11) and not gantry:
+                    u,v,_ = sample(line,at,-(hw+.8))
+                    if self.surface(u,v) != 11: u,v,_ = sample(line,at,-(hw+1.45))
+                    if self.surface(u,v) in (8,9,11):
                         self.add('lamp_bow2',u,v,h,.57)
             # Concrete posts with drooping pairs of wires. Space them on the
             # less busy side, and end each run before a crossing.

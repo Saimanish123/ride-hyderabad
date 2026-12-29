@@ -15,7 +15,7 @@ const OUT = 0.6
 /** Curved skin of one half, smooth, seen from above and from below. */
 export const skin = (S: Spec, k: number) => (m: Mesher) => {
   const H = S.f.L / 2 + OUT, V = steps(GAP, EAVE, 9), n = Math.ceil(S.f.L / 20), at = steps(-H, H, n)
-  for (const up of [1, -1]) { m.look(up > 0 ? S.sheet ?? LOOK.sheet : LOOK.lining); const below = up > 0 ? 0 : 0.06; for (let i = 0; i < n; i++) { let pa = -1, pb = -1; V.forEach((v, j) => { const h = arc(v, below), nx = up * v / R, ny = up * (h - C) / R, w = R * Math.asin(v / R), A = m.v(k * v, h, -at[i], k * nx, ny, 0, at[i], w), B = m.v(k * v, h, -at[i + 1], k * nx, ny, 0, at[i + 1], w); if (j) { if (up * k > 0) m.tri(pa, A, B).tri(pa, B, pb); else m.tri(A, pa, pb).tri(A, pb, B) } pa = A; pb = B }) } }
+  for (const up of [1, -1]) { m.look(up > 0 ? S.sheet ?? LOOK.sheet : S.lining ?? LOOK.lining); const below = up > 0 ? 0 : 0.06; for (let i = 0; i < n; i++) { let pa = -1, pb = -1; V.forEach((v, j) => { const h = arc(v, below), nx = up * v / R, ny = up * (h - C) / R, w = R * Math.asin(v / R), A = m.v(k * v, h, -at[i], k * nx, ny, 0, at[i], w), B = m.v(k * v, h, -at[i + 1], k * nx, ny, 0, at[i + 1], w); if (j) { if (up * k > 0) m.tri(pa, A, B).tri(pa, B, pb); else m.tri(A, pa, pb).tri(A, pb, B) } pa = A; pb = B }) } }
   // edges: flashing along the open strip, trims at both ends, box gutter at the eave
   m.look(LOOK.trim); const g = arc(GAP); ex(m, k, [[GAP - 0.05, g + 0.1], [GAP - 0.05, g - 0.16], [GAP + 0.02, g - 0.16]], -H, H); ex(m, k, [[GAP + 0.16, g - 0.02], [GAP + 0.16, g + 0.1], [GAP - 0.05, g + 0.1]], -H, H)
   for (const d of [-1, 1] as const) for (let j = 0; j + 1 < V.length; j++) { const a = V[j], b = V[j + 1]; m.look(LOOK.trim); face(m, k, [[a, arc(a) - 0.2], [b, arc(b) - 0.2], [b, arc(b) + 0.05], [a, arc(a) + 0.05]], d * (H + 0.04), d); face(m, k, [[a, arc(a) - 0.2], [b, arc(b) - 0.2], [b, arc(b) + 0.05], [a, arc(a) + 0.05]], d * (H - 0.04), -d as 1 | -1); q4(m, k * d, p3(d * (H - 0.04), d * b, arc(b) + 0.05), p3(d * (H + 0.04), d * b, arc(b) + 0.05), p3(d * (H + 0.04), d * a, arc(a) + 0.05), p3(d * (H - 0.04), d * a, arc(a) + 0.05)) }
@@ -25,9 +25,9 @@ export const skin = (S: Spec, k: number) => (m: Mesher) => {
 /** Steel arches from i0 to i1, whole width, with their Y columns on both sides. */
 export const arches = (S: Spec, i0: number, i1: number) => (m: Mesher) => {
   const at = framesAt(S), T = 0.24, D = 0.34, V = steps(-11.2, 11.2, 12)
-  for (let i = i0; i < Math.min(i1, at.length); i++) { const s = at[i]; m.look(LOOK.steel)
+  for (let i = i0; i < Math.min(i1, at.length); i++) { const s = at[i]; m.look(S.steel ?? LOOK.steel)
     for (let j = 0; j + 1 < V.length; j++) { const a = V[j], b = V[j + 1], u: P2[] = [[a, arc(a, 0.26 + D)], [b, arc(b, 0.26 + D)], [b, arc(b, 0.26)], [a, arc(a, 0.26)]]; face(m, 1, u, s - T / 2, -1); face(m, 1, u, s + T / 2, 1); m.quad(p3(s - T / 2, u[0][0], u[0][1]), p3(s + T / 2, u[0][0], u[0][1]), p3(s + T / 2, u[1][0], u[1][1]), p3(s - T / 2, u[1][0], u[1][1])); if (Math.abs(a + b) < 2 * GAP + 1.6) m.quad(p3(s - T / 2, u[2][0], u[2][1]), p3(s + T / 2, u[2][0], u[2][1]), p3(s + T / 2, u[3][0], u[3][1]), p3(s - T / 2, u[3][0], u[3][1])) }
-    for (const k of [1, -1]) { bx(m, k, s - 0.19, s + 0.19, 9.4, 9.72, 0, 2.45, 'tb'); m.look(LOOK.steelDark); bx(m, k, s - 0.3, s + 0.3, 9.25, 9.87, 0, 0.12, 'b'); m.look(LOOK.steel); strut(m, k, s, [9.56, 2.3], [6.7, arc(6.7, 0.6) + 0.05], 0.26, 0.28); strut(m, k, s, [9.56, 2.35], [11.0, arc(11.0, 0.6) + 0.05], 0.24, 0.22); strut(m, k, s, [9.56, 1.7], [10.35, 2.62], 0.07, 0.07) } }
+    for (const k of [1, -1]) { bx(m, k, s - 0.19, s + 0.19, 9.4, 9.72, 0, 2.45, 'tb'); m.look(LOOK.steelDark); bx(m, k, s - 0.3, s + 0.3, 9.25, 9.87, 0, 0.12, 'b'); m.look(S.steel ?? LOOK.steel); strut(m, k, s, [9.56, 2.3], [6.7, arc(6.7, 0.6) + 0.05], 0.26, 0.28); strut(m, k, s, [9.56, 2.35], [11.0, arc(11.0, 0.6) + 0.05], 0.24, 0.22); strut(m, k, s, [9.56, 1.7], [10.35, 2.62], 0.07, 0.07) } }
 }
 /** Purlins under the sheets, wind bracing in every second bay, tube lights and the cable tray over each platform. */
 export const purlins = (S: Spec, k: number) => (m: Mesher) => {

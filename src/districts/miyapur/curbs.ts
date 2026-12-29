@@ -1,5 +1,4 @@
 import type { Halt } from '../../game/atlas.ts'
-import banks from './landmarks/lakes/sites.json' with {type:'json'}
 
 // Use the nearest usable kerb to these points for meeting a customer.
 // The two mapped junctions are themselves in the middle of moving traffic.
@@ -11,10 +10,6 @@ export const pickups:Record<string,readonly [number,number,number?]>={
   fci:[-931,-311],
   pochamma:[19,-344], // clear of the temple wall and the adjacent block
 }
-
-const walks=banks.map(b=>({
-  ...b,cos:Math.cos(b.angle*Math.PI/180),sin:Math.sin(b.angle*Math.PI/180)
-}))
 
 /** Keep the two station forecourts, gates and stopping points accessible.
  * This restricts randomly parked vehicles. Authored ranks at taxi stands
@@ -28,10 +23,7 @@ export function reserveCurbs(halts:Iterable<Halt>){
     if(x>571 && x<608 && z> -163 && z< -115) return true
     if(x>600 && x<644 && z>133 && z<152) return true
     if(x>473 && x<592 && z>198 && z<218) return true
-    for (const s of walks) {
-      const dx=x-s.at[0], dz=z-s.at[1]
-      if(Math.abs(dx*s.cos+dz*s.sin)<s.half+1.87 && Math.abs(-dx*s.sin+dz*s.cos+1.28)<3.046)return true
-    }
+    if(x>-460 && x< -412 && z> -556 && z< -510) return true // the paved way to the immersion tank
     for(const p of clear)if((p.x-x)**2+(p.z-z)**2 < 7*7)return true
     return false
   }

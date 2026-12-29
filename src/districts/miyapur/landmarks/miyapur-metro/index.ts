@@ -1,138 +1,80 @@
 // See docs/research/landmarks/miyapur-metro.json. The station frame rises
 // with the rail deck. +s points towards JNTU, its right (+v) towards MDAV.
-import type { Mesher } from '../../../../core/mesh.ts'
-import { boxSolid, even, tower, type Tower } from '../../../../landmarks/metro-stations/access.ts'
-import { across, lit, onSide, sign } from '../../../../landmarks/metro-stations/boards.ts'
-import { end } from '../../../../landmarks/metro-stations/ends.ts'
-import { farArm } from '../../../../landmarks/metro-stations/far.ts'
-import { bx, LOOK } from '../../../../landmarks/metro-stations/shape.ts'
-import type { Spec } from '../../../../landmarks/metro-stations/spec.ts'
-import { landmark, type Draw, type Station } from '../../../../landmarks/metro-stations/station.ts'
-import { arm, armSolid, door, entrance, type Arm } from '../../../../landmarks/metro-stations/street.ts'
-import { pierAt } from '../../../../landmarks/metro-stations/under.ts'
-import { typical } from '../../../../landmarks/metro-stations/walls.ts'
-import { prints } from './prints.ts'
-import { letters } from '../../../../build/letters.ts'
+// The body comes from the kit of the metro stations; houses, arms, end walls
+// and what stands on the roof are this station's own.
+import { arc, framesAt, GAP, solar } from '../../../../landmarks/metro-stations/roof.ts'
+import { boxSolid } from '../../../../landmarks/metro-stations/access.ts'
+import { face as flat, LOOK, p3, q4 } from '../../../../landmarks/metro-stations/shape.ts'
+import type { Pane } from '../../../../landmarks/metro-stations/spec.ts'
+import type { Landmark, Part } from '../../../../landmarks/index.ts'
+import { landmark, specOf, type Draw, type Station } from '../../../../landmarks/metro-stations/station.ts'
 import { PLATFORM } from '../../transit.ts'
-import { label } from '../../lettering.ts'
+import { ARMS, arm, armClose, armFar, armSolid } from './arms.ts'
+import { bar, barSolid, blank, face, footSolids, marigolds, middle, names, plates, railing, stalls } from './faces.ts'
+import { COLUMNS, HOUSES, house, houseFar, mast, plant, SHAFT } from './houses.ts'
+import { lining, sheet, steel, wall } from './looks.ts'
 
-const ivory = { ...LOOK.wall, col:0xd9d8d1, age:.44 }
-const canopy = { ...LOOK.sheet, col:0xbfc5c6, rough:.5, metal:.23, age:.34 }
-const navy = { col:0x173050, rough:.57, age:.14 }
-const led = { col:0xfffff2, glow:.73, rough:.6, age:.04 }
-const red = { col:0xc53037, glow:.08, rough:.55, age:.17 }
-const hall: [number,number] = [-31,38.25]
 const site = { id:'miyapur-metro', name:'Miyapur Metro',
   a:[PLATFORM[0],PLATFORM[1]] as [number,number], b:[PLATFORM[2],PLATFORM[3]] as [number,number],
   platform:55.46,
 }
-// Stair feet and concourse links from OSM ways 1410831810–12 and
-// 1411063611–13. Widths, landings, covers and lift positions are estimates.
-// Arms A and B are on the X Roads side, C and D on the JNTU side.
-const A: Arm = { board:'MIYAPUR   A',wide:4.4,F:{k:1,v0:20.42,v1:24.34,way:even(36.5,74.96,4,3.42),roof:'barrel',sheet:canopy,solidFoot:true} }
-const B: Arm = { board:'MIYAPUR   B',wide:4.5,F:{k:1,v0:20.22,v1:24.63,way:[[-25.8,0],[-45.4,.86],[-65.85,.86],[-69.1,1]],roof:'bent',sheet:canopy,esc:1.6,escTo:1,flat:true} }
-const C: Arm = { board:'MIYAPUR   C',wide:4.35,F:{k:-1,v0:14.26,v1:18.32,way:even(-28.6,-77.02,4,4.9),roof:'barrel',sheet:canopy,solidFoot:true} }
-const D: Arm = { board:'MIYAPUR   D',wide:4.65,F:{k:-1,v0:15.4,v1:19.84,way:[[36.6,0],[54.72,.84],[66.56,.84],[70.54,1]],roof:'bent',sheet:canopy,esc:1.62,escTo:1,flat:true} }
-const ARMS = [A,B,C,D]
-const LIFTS: Tower[] = [
-  {k:1,s0:28.96,s1:32.18,v0:20.61,v1:24.28,door:'a',top:-3.36,cap:.21},
-  {k:-1,s0:-24.32,s1:-21.08,v0:14.52,v1:18.26,door:'z',top:-3.36,cap:.21},
-]
+// The middle stands open between the houses; the walls beyond are plain.
+const OPEN=22.3, FAR_HALL=40.8
+const wallWith=(s0:number,s1:number,way:[number,number]):Pane=>({s0,s1,kind:'wall',holes:[[way[0],way[1],-6.5,-3.4,'open']]})
+const side=(H:number):Pane[]=>[wallWith(-H,-OPEN,[-37,-27]),{s0:-OPEN,s1:OPEN,kind:'open'},wallWith(OPEN,H,[27,37])]
 
-const face = (d:1|-1): Draw => S => end(S,{ dir:d,
-  left:[[1.68,4.14,-5.29,-4.09,'dark'],[4.71,9.39,-5.29,-4.09,'open']],
-  right:[[2.23,4.51,-6.75,-4.08,'open'],[4.96,6.82,-6.76,-4.08,'open'],[7.28,9.57,-6.76,-4.08,'open']],
-})
-const identity = (sides=false): Draw => S => m => {
-  for (const d of [-1,1] as const) across(m,d*S.f.L/2,d,d*7.31,0,()=>{
-    if (!sides) {
-      lit(m,S)
-      // Narrow red roundel with a white station initial, our own artwork.
-      m.look(navy).bar([0,-.948,.042],[0,-.948,.134],.423,.423,20,true)
-      m.look(led).bar([0,-.948,.132],[0,-.948,.145],.348,.348,20,true)
-      m.look(red).bar([0,-.948,.142],[0,-.948,.16],.272,.272,20,true)
-      m.look(led)
-      letters(m,'M',0,-1.084,.168,.254,0,.196)
-      m.look(navy).box(0,-2.814,.073,.065,1.278,.069)
-    }
-    m.look(navy)
-    label(m,'station_te',-1.258,-1.853,.055,2.143,.6,.088,sides)
-    label(m,'station_en',1.174,-1.853,.055,1.951,.55,.088,sides)
-    label(m,'station_hi',-1.258,-2.491,.055,1.85,.524,.088,sides)
-    label(m,'station_ur',1.174,-2.512,.055,1.791,.574,.088,sides)
-  })
-}
-
-// Perforated side panels, platform nameplates and a clean red stripe
-// distinguish the terminus when arriving from either side of the colony.
-function boards(S: Spec) {
-  return (m: Mesher) => {
-    for (const k of [-1,1]) {
-      onSide(m,k,2.5,10.17,-3.28,()=>{
-        m.look(navy).box(0,0,0,9.8,1.31,.145,'')
-        m.look(red).box(0,-.11,0,9.83,.165,.192,'')
-        m.look(led).box(0,.247,.126,.035,.83,.022)
-        label(m,'station_te',-2.263,.68,.089,3.95,.812)
-        label(m,'station_en',2.282,.68,.089,3.67,.812)
-      })
-      for (const s of [-19,22]) onSide(m,-k,s,-8.9,1.06,()=>{
-        m.look(navy).box(0,0,0,3.5,.597,.096,'')
-        m.look(led)
-        label(m,'station_en',0,.307,.067,2.28,.402)
-      })
-    }
+// Solar modules: metres from the west end, read off three pictures (+-1 m).
+// Two rows on each half, in two groups with the joint of the roof between.
+const SUN:[number,number,0|1][]=[[9.8,94.3,0],[9.8,94.3,1],[104.4,130.6,0],[104.4,130.6,1]]
+const JOINT=28.5
+/** Joint across both halves: the western sheet lies a little higher and ends in a cap; a second, narrow seam 4 m before it. */
+const joint=(k:1|-1):Draw=>()=>m=>{
+  const V=Array.from({length:9},(_,i)=>GAP+(11.35-GAP)*i/8)
+  for(const [s0,s1,h] of [[JOINT-.45,JOINT+.15,.24],[JOINT-4.15,JOINT-3.95,.06]] as const)for(let j=0;j<8;j++){
+    const a=V[j],b=V[j+1],A=arc(a),B=arc(b)
+    m.look(h>.1?LOOK.trim:LOOK.rim)
+    q4(m,k,p3(s0,b,B+h),p3(s1,b,B+h),p3(s1,a,A+h),p3(s0,a,A+h))
+    if(h>.1)for(const [s,d] of [[s0,-1],[s1,1]] as const)flat(m,k,[[a,A-.02],[b,B-.02],[b,B+h],[a,A+h]],s,d)
   }
 }
-const signals: Draw = S => m => {
-  for (const d of [-1,1] as const) {
-    const s=d*(S.f.L/2+2.05), y=S.f.low(s,0)+5.42
-    m.look(LOOK.steel).box(0,y,-s,28.19,.28,.36,'')
-    for (const k of [-1,1]) {
-      const x=k*13.89
-      m.box(x,S.f.low(s,x)-.42,-s,.17,6.13,.168)
-    }
-    across(m,s,d,0,y,()=>{
-      m.look(led).box(0,0,.154,27.7,.28,.082,'')
-      m.look(red)
-      for (let i=-16;i<=16;++i) m.box(i*.841,.016,.196,.229,.247,.025,'n')
-      sign(m,-7.46,.236,.189,3.914,1.537,[[d<0?'JNTU':'MIYAPUR',.294],[d<0?'KUKATPALLY':'X ROADS',.261]],0x1c624c,0xfffaee,.169)
-    })
-  }
+/** Crossed rods in the open strip at both ends, in the middle and at the joint. */
+const braces:Draw=S=>m=>{
+  const at=framesAt(S),h=arc(GAP)-.45
+  m.look(steel)
+  for(const i of [0,11,16,at.length-2])for(const d of [-1,1])m.bar(p3(at[i],-d*GAP,h),p3(at[i+1],d*GAP,h),.05,.05,5)
 }
-const stripes: Draw = S => m => {
-  for (const k of [-1,1]) {
-    m.look(red)
-    bx(m,k,-S.f.L/2+.195,S.f.L/2-.195,10,10.065,.024,.197,'i')
-  }
-  for (const s of pierAt(S)) for (const d of [-1,1] as const) across(m,s+1.703*d,d,0,0,()=>{
-    m.look(navy).box(0,-11.981,0,1.59,.629,.086,'')
-    m.look(red).box(0,-12.018,.033,1.61,.097,.09,'')
-    m.look(led).box(0,-11.688,.061,1.259,.043,.045)
-  })
+const sunFar:Draw=S=>m=>{
+  m.look({col:0x35435a,rough:.3,metal:.1,age:.45})
+  for(const k of [1,-1])for(const [a,b,r] of SUN){const [v0,v1]=r?[5.45,7.5]:[2.45,4.45],s0=a-S.f.L/2,s1=b-S.f.L/2;q4(m,k,p3(s0,v1,arc(v1)+.3),p3(s1,v1,arc(v1)+.3),p3(s1,v0,arc(v0)+.3),p3(s0,v0,arc(v0)+.3))}
 }
 
 export const miyapur: Station = {
   site, ways:ARMS.map(a=>a.F),
-  spec: f => ({f,bays:24,piers:10,wall:ivory,sheet:canopy,hall,
-    sides:[typical(f.L/2,hall,[door(C),door(D)]),typical(f.L/2,hall,[door(B),door(A)])]}),
-  drains:[[-58,-33.5,40.5,59],[-58.5,-37,43,59]],
-  near:[face(-1),face(1),identity(),...ARMS.flatMap(arm),...LIFTS.map(t => (S:Spec)=>tower(S,t)),stripes,signals,boards],
-  close:[identity(true),...ARMS.map(entrance),prints(1),prints(-1)],
-  far:[S=>m=>{
-    for (const a of ARMS) {
-      farArm(S,a.F)(m)
-      const [u,v]=door(a)
-      m.look(ivory)
-      bx(m,a.F.k,u,v,9.91,a.F.v1,-8.17,-5.86,'i')
-    }
-  }],
+  spec:f=>({f,bays:24,piers:10,wall,sheet,steel,lining,plain:true,hall:[-FAR_HALL,FAR_HALL],flights:[[-10.7,-23.5],[10.7,23.5]],sides:[side(f.L/2),side(f.L/2)]}),
+  drains:[[-58,-46,46,59],[-58,-46,46,59]],
+  near:[face(-1),face(1),names(false),blank,middle,plates,bar(),
+    ...HOUSES.flatMap(h=>[house(h),plant(h),mast(h)]),...ARMS.flatMap(arm),
+    S=>solar(S,SUN,1),S=>solar(S,SUN,-1),joint(1),joint(-1),braces],
+  close:[names(true),...ARMS.flatMap(armClose)],
+  far:[...HOUSES.flatMap(h=>[houseFar(h),mast(h,true)]),...ARMS.map(armFar),sunFar,bar(true)],
   solids(S,s) {
-    for (const a of ARMS) armSolid(S,s,a)
-    for (const t of LIFTS) boxSolid(S,s,t.k,t.s0,t.s1,t.v0,t.v1,S.f.y(t.s0,t.top!))
-    for (const d of [-1,1]) for (const k of [-1,1]) {
-      const t=d*(S.f.L/2+2.05), x=k*13.89, p=S.f.at(t,x), y=S.f.ground0(t,x)
-      s.addCircle(...p,.113,y-.42,y+5.76)
+    for(const a of ARMS)armSolid(S,s,a)
+    for(const {k,d,lift} of HOUSES){
+      for(const [x,v,h] of COLUMNS)boxSolid(S,s,k,d*x-h,d*x+h,v-h,v+h,S.f.y(d*x,-8.15))
+      if(lift)boxSolid(S,s,k,...order(d*SHAFT[0],d*SHAFT[1]),SHAFT[2],SHAFT[3],S.f.y(d*SHAFT[0],-8.15))
     }
+    barSolid(S,s)
   },
 }
-export default landmark(miyapur)
+const order=(a:number,b:number):[number,number]=>a<b?[a,b]:[b,a]
+const station=landmark(miyapur)
+// The footpaths west of the station load for themselves: railing, flower bed, the row of white cubicles.
+const west:[number,number]=[1068,-168]
+const beside=(d:Draw):Part=>(m,ctx,y)=>{const S=specOf(miyapur,ctx);S.f.draw(m,west,y,()=>d(S)(m))}
+const footpaths:Landmark={
+  id:'miyapur-metro-footpaths',name:'Footpaths west of Miyapur Metro',at:west,r:40,reach:240,closeReach:50,
+  far:beside(stalls(true)),near:beside(railing),parts:[beside(stalls())],close:beside(marigolds),
+  solids(s,ctx){footSolids(specOf(miyapur,ctx),s)},
+}
+export const each=[station,footpaths]
+export default station

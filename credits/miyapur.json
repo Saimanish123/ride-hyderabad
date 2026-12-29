@@ -37,7 +37,15 @@
   "source": "https://sites.research.google/gr/open-buildings/temporal/",
   "licence": "CC BY 4.0 (offered as CC BY 4.0 or ODbL; we use CC BY 4.0)",
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-  "changes": "Height estimates for buildings in Miyapur, with sampled corrections and two derived outlines."
+  "changes": "Percentiles inside each Miyapur outline, corrected on laser roofs; outlines of buildings that no map has traced from it."
+ },
+ {
+  "title": "ICESat-2 ATL03 v7 Global Geolocated Photon Data (35 passes, window 17.4845..17.5055 N, 78.3445..78.3795 E)",
+  "author": "NASA ICESat-2 Science Team, NSIDC DAAC; served by OpenAltimetry",
+  "source": "https://openaltimetry.earthdatacloud.nasa.gov/",
+  "licence": "Public domain (NASA open data)",
+  "licenceUrl": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-information-guidance",
+  "changes": "Roof heights above the ground beside them derived for the buildings a track crosses; photons themselves are not shipped."
  },
  {
   "title": "Copernicus DEM GLO-30, tile N17 E078",

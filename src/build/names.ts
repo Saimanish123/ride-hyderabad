@@ -14,7 +14,7 @@ const key = (name: string, te?: string) => name + '\u0001' + (te ?? '')
 export function lettering(recs: readonly BuildingRec[], drawn: (r: BuildingRec) => boolean = () => true): Lettering {
   const at = new Map<string, number>(), real: Name[] = [], add = (n?: string, te?: string) => { if (!n || at.has(key(n, te))) return; at.set(key(n, te), real.length); real.push({ en: n, te: te ?? '' }) }
   // Shops and buildings in large cells, then what stands only on tenant boards in small ones.
-  const own = recs.filter(drawn); for (const r of own) for (const s of r.shop ?? []) add(s.name, s.te); for (const r of own) add(r.name); const fronts = real.length; for (const r of own) for (const b of tenants(r)) add(b.name, b.te)
+  const own = recs.filter(drawn); for (const r of own) for (const s of r.shop ?? []) add(s.name, s.te); for (const r of own) add(r.name); for (const r of own) for (const b of tenants(r)) if (b.up) add(b.name, b.te); const fronts = real.length; for (const r of own) for (const b of tenants(r)) add(b.name, b.te)
   // On boards that are all wide a longer name stands on one line and fills the board.
   const least = new Map<string, number>(); for (const r of own) { for (const s of r.shop ?? []) if (s.name) { const k = key(s.name, s.te), a = r.p[s.side], b = r.p[(s.side + 1) % r.p.length]; least.set(k, Math.min(least.get(k) ?? 99, a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) * (s.to - s.from) : 0)) } if (r.name) least.set(key(r.name), 0) }
   for (const [k, i] of at) if (i < fronts && !real[i].te) real[i].strip = stripOf(real[i].en, least.get(k) ?? 0) || undefined

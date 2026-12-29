@@ -1,5 +1,5 @@
 // Looks of single buildings, seen on pictures and written down as numbers and words: which building has which is in data/dossier/buildings.json (`look`, `col`), what a look is stands here.
-// A look is one of the styles with other proportions and colours. It takes a row of the shader's table behind the styles and the board colours; the row number has 5 bits, so 12 looks at most.
+// A look is one of the styles with other proportions and colours. It takes a row of the shader's table behind the styles and the board colours; the row number has 5 bits, so 11 looks at most: the table is full.
 // Heights of storeys follow the measured height of the building, as everywhere (plan.ts). Colours by eye from the owner's aerial pictures; glass from src/core/glass.ts (PANE).
 import { STYLE_IDS, STYLES, type Style, type StyleId } from './styles.ts'
 type Colours = [wall: string, trim: string, glass: string, accent: string]
@@ -23,6 +23,12 @@ const LOOK: Record<string, Look> = {
   deck: { of: 'it_beige', pattern: 'ribbon', ground: 'stilt', roof: 'terrace', groundH: 3.3, floorH: 3.2, bay: 7.8, glass: 0.05, win: [7.7, 1.7, 1.15], parapet: 1.1, glassRough: 0.95, lit: 0.15, top: { tank: 0, stair: 1, solar: 0, mast: 0 }, pal: [['#a9acba', '#c4c7d2', '#17191b', '#d79a2b']] },
   /** tall bays of glass between broad stone piers: 0 grey granite and blue-green glass, 1 pink-beige stone and dark green glass */
   stone_bays: { of: 'it_glass_blue', pattern: 'big', groundH: 4.4, floorH: 3.9, bay: 7.8, glass: 0.6, win: [5.8, 3.5, 0.2], pal: [['#b4b0a8', '#cbc8c1', '#2c5a5e', '#5e6266'], ['#b39c91', '#c9b8ae', '#1c3733', '#7d6a60']] },
+  /** shop houses in the paints that the style itself does not have: 0 dark grey, 1 white, 2 grey, 3 ochre, 4 salmon, 5 maroon, 6 dusty blue, 7 orange-yellow */
+  shop_paint: { of: 'mixed_shop', pal: [['#585b5e', '#dcdedd', '#33434a', '#c43530'], ['#eaeae7', '#8d9092', '#33434a', '#4a6f9c'], ['#94979a', '#dfe0de', '#33434a', '#b8483a'], ['#bd8a5e', '#ead9c0', '#33434a', '#7a4a2e'],
+    ['#cc7564', '#efe6da', '#33434a', '#8a3a30'], ['#64383c', '#d9c4a8', '#2c3a40', '#b98a4a'], ['#8396b2', '#eceae4', '#33434a', '#3f5b86'], ['#dca75a', '#f1e8d6', '#33434a', '#a4502c']] },
+  /** clad office and shop buildings: 0 dark grey, 1 grey, 2 beige stone, 3 brown, 4 nearly black, 5 white, 6 terracotta, 7 silver */
+  clad: { of: 'office_small', pal: [['#585b5e', '#c9ccce', '#1b2c36', '#4a90a8'], ['#8b8e90', '#d9dbdb', '#1b3c50', '#c43530'], ['#b7a98f', '#dfd6c4', '#1b2c36', '#7a4a2e'], ['#745f54', '#c9b8a4', '#1b2c36', '#a4502c'],
+    ['#3b3634', '#a89a8c', '#1b2c36', '#b98a4a'], ['#eaeae7', '#8d9092', '#1b3c50', '#4a6f9c'], ['#a5563f', '#dcc3ad', '#1b2c36', '#6a3326'], ['#c5c8c9', '#8d9092', '#1b3c50', '#5b83a5']] },
 }
 export const LOOK_IDS = Object.keys(LOOK), /** first row of the looks: the styles come before, then one row of board colours */ LOOK_ROW = STYLE_IDS.length + 1
 if (LOOK_ROW + LOOK_IDS.length > 32) throw new Error('more looks than the 5 bits of the row number can hold')

@@ -296,8 +296,18 @@ test('Miyapur · stamp books ignore unknown stops, duplicates and damaged local 
   assert.equal(new Stamps().total,0)
 })
 
+test('Miyapur · its files carry the version of their own folder, not that of HITEC City', async () => {
+  (globalThis as any).__DATED__='world/roads.json=aaaa,miyapur/world=bbbb,miyapur/map.json=cccc,assets/people=dddd'
+  const { dated } = await import('../src/core/dated.ts?versions' as string)
+  delete (globalThis as any).__DATED__
+  assert.equal(dated('world/roads.json'),'miyapur/world/roads.json?v=bbbb')
+  assert.equal(dated('assets/ui/map.json'),'miyapur/map.json?v=cccc')
+  assert.equal(dated('assets/people/rider.glb'),'assets/people/rider.glb?v=dddd')
+  assert.equal(dated(''),'')
+})
+
 test('Binary assets · packed and raw readers agree, including files already decoded by HTTP', async () => {
-  const { unpackBin } = await import('../src/core/unpack.ts')
+  const { open: unpackBin } = await import('../src/core/pack.ts')
   const { gzipSync } = await import('node:zlib')
   const raw=Uint8Array.from([12,0,1,7,32,0,31,139,255])
   const gz=new Uint8Array(gzipSync(raw))
@@ -361,4 +371,88 @@ test('Miyapur · the west-lane find puts the paper kite in the sky and adds the 
     }
     assert.ok(start.distanceTo(kite.position)>.05)
   } finally { game.secrets=old }
+})
+
+// ---- Sai Ranga, X Roads and NH 65: what is there, and what was invented and is gone ----
+const PLACES=new URL('../src/districts/miyapur/landmarks/',import.meta.url)
+const models=async(name:string)=>{ const m=await import(new URL(name+'/index.ts',PLACES).href); return (m.each??[m.default]) as Landmark[] }
+/** Corners of the full model in world metres, three for each triangle. */
+function shape(l:Landmark,draws=[l.near,...l.parts??[]]) {
+  const m=new Mesher(),y=ground.base(...l.at),ctx={ground,params:new URLSearchParams()} as Ctx,out:number[][]=[]
+  for(const draw of draws)draw?.(m,ctx,y)
+  for(const b of m.b)for(let k=0;k<b.ni;k++){ const i=b.idx[k]*3; out.push([b.pos[i]+l.at[0],b.pos[i+1]+y,b.pos[i+2]+l.at[1]]) }
+  return out
+}
+/** The walls of a model alone: [ax,az,bx,bz,y0,y1]. */
+function walls(l:Landmark) {
+  const out:number[][]=[],s={addWall:(...a:number[])=>out.push(a),addCircle:(x:number,z:number,r:number,y0:number,y1:number)=>out.push([x-r,z,x+r,z,y0,y1])}
+  l.solids?.(s as never,{ground,params:new URLSearchParams()} as Ctx,ground.base(...l.at))
+  return out
+}
+const LANE=new Set([1,2,3,4])
+
+test('NH 65 · two footbridges and the flyover works; the arches, place letters and fenced yard are gone', async () => {
+  const ids=(await models('highway')).map(l=>l.id)
+  assert.deepEqual(ids.filter(i=>i.startsWith('footbridge')),['footbridge-miyapur-x','footbridge-allwyn'])
+  assert.equal(ids.filter(i=>i.startsWith('flyover-works')).length,6)
+  assert.ok(!ids.some(i=>i.startsWith('nh65')))
+  const files=readdirSync(new URL('miyapur-x/',PLACES))
+  assert.ok(!files.includes('yard.ts'))
+  const [x]=await models('miyapur-x')
+  assert.ok(x.r<10,'only the booth is left at the crossing')
+  const own=['highway','miyapur-x','sai-ranga'].flatMap(d=>readdirSync(new URL(d+'/',PLACES)).filter(f=>f.endsWith('.ts')).map(f=>readFileSync(new URL(d+'/'+f,PLACES),'utf8'))).join('')
+  for(const gone of ['MIYAPUR X ROADS','GO SLOW','KEEP DISTANCE','MATINEE','FIRST SHOW','70 MM'])assert.ok(!own.includes("'"+gone),gone)
+  for(const there of ['CAR PARKING','WAY TO','BALCONY & DRESS CIRCLE','SAI','RANGA'])assert.ok(own.includes("'"+there+"'"),there)
+})
+
+test('NH 65 · the footbridges leave 5.5 m over every lane and stand on the mapped line', async () => {
+  const {SPANS}=await import(new URL('highway/footbridge.ts',PLACES).href)
+  const x=SPANS[0]
+  for(const [p,q] of [[x.south,[-141.5,-149.8]],[x.north,[-149.3,-189]],[x.foot[0],[-159,-147]],[x.foot[1],[-164.9,-185.9]]])assert.ok(Math.hypot(p[0]-q[0],p[1]-q[1])<3.4,String(p)) // the four lanes measured in the pictures reach 2 m further than the mapped foot allows
+  for(const l of (await models('highway')).filter(l=>l.id.startsWith('footbridge'))) {
+    for(const draws of [undefined,[l.far]])for(const [px,py,pz] of shape(l,draws))
+      if(LANE.has(ground.surfaceAt(px,pz)))assert.ok(py>ground.base(px,pz)+5.5,l.id+' hangs at '+(py-ground.base(px,pz)).toFixed(2)+' over a lane at '+[px,pz].map(v=>v.toFixed(1)))
+  }
+})
+
+test('NH 65 · works, piers and stairs keep every lane free, and walls stand where something is drawn', async () => {
+  for(const name of ['highway','miyapur-x'])for(const l of await models(name)) {
+    const list=walls(l),all=shape(l),drawn:number[][]=[]
+    for(let i=0;i<all.length;i+=3){ const t=all.slice(i,i+3),up=t.map(([x,y,z])=>y-ground.base(x,z)); if(Math.min(...up)<2.2&&Math.max(...up)>.25)drawn.push(...t) }
+    assert.ok(list.length>3,l.id)
+    for(const [ax,az,bx,bz,y0] of list)for(let i=0;i<=8;i++) {
+      const x=ax+(bx-ax)*i/8,z=az+(bz-az)*i/8
+      if(y0<ground.base(x,z)+2.2)assert.ok(!LANE.has(ground.surfaceAt(x,z)),l.id+' blocks a lane at '+[x,z].map(v=>v.toFixed(1)))
+    }
+    // Earth may lie on the inner edge of the kerb, but nothing higher reaches out over it.
+    for(const [x,y,z] of drawn)assert.ok(ground.surfaceAt(x,z)!==1||y<ground.base(x,z)+.3,l.id+' stands on the carriageway at '+[x,y,z].map(v=>v.toFixed(1)))
+    // Someone who walks into a wall must see what stopped him.
+    for(const [ax,az,bx,bz] of list){ const x=(ax+bx)/2,z=(az+bz)/2; assert.ok(drawn.some(p=>Math.hypot(p[0]-x,p[2]-z)<2.2),l.id+' has an invisible wall at '+[x,z].map(v=>v.toFixed(1))) }
+  }
+})
+
+test('X Roads · the plot is overgrown ground again, without stalls, lamps, barriers or a house under the stairs', () => {
+  for(const [x,z] of [[-128,-135],[-95,-125],[-69,-162],[-75,-150],[-110,-145]])assert.equal(ground.surfaceAt(x,z),17,'surface at '+[x,z])
+  assert.ok(!json('buildings/all.json').some((b:{id:string})=>b.id==='v080473aaf0'))
+  const d=gunzipSync(readFileSync(file('scatter/props.bin'))),n=d.readUInt32LE(4),t=d.readUInt32LE(8)
+  assert.equal(d.toString('latin1',0,4),'PRP1')
+  let k=0
+  const at=12+8*t,left:number[][]=[]
+  for(let i=0;i<t;i++)for(let j=0;j<d.readUInt32LE(16+8*i);j++,k++) {
+    const x=(d.readInt16LE(12+8*i)+d.readUInt16LE(at+6*n+2*k)/65535)*256,z=(d.readInt16LE(14+8*i)+d.readUInt16LE(at+8*n+2*k)/65535)*256
+    if(x>-139&&x<-46&&z>-149&&z<-98)left.push([d.readUInt16LE(at+4*n+2*k),x,z])
+  }
+  assert.equal(k,n)
+  assert.ok(left.length<12,'things on the plot: '+left.length)
+})
+
+test('Sai Ranga · a low ridged roof, an open car park and the outline on the map', async () => {
+  const [l]=await models('sai-ranga'),{world:W2,A:half,B:deep,DRIVE}=await import(new URL('sai-ranga/site.ts',PLACES).href)
+  const y=ground.base(...l.at),v=shape(l),high=(u:number,w:number,r:number)=>{ const [x,z]=W2([u,w]); return Math.max(...v.filter(p=>Math.hypot(p[0]-x,p[2]-z)<r).map(p=>p[1]-y)) }
+  assert.ok(high(0,-1.1,4)>high(0,-11,2)+2,'the ridge runs along the middle')
+  assert.ok(Math.max(...v.map(p=>p[1]-y))<18)
+  const b=json('buildings/all.json').find((q:{lm?:string})=>q.lm==='sai-ranga')
+  for(const [u,w] of [[-half,-deep],[half,-deep],[half,deep],[-half,deep]]){ const [x,z]=W2([u,w]); assert.ok(b.p.some((p:number[])=>Math.hypot(p[0]-x,p[1]-z)<.5)) }
+  // From the lane through the gate, under the hall and out behind it.
+  for(let w=deep+3.6;w>-deep-1;w-=.5)assert.ok(clearance(...W2([DRIVE,w]) as [number,number])>1,'the drive is blocked at '+w)
 })

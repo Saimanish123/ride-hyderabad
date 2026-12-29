@@ -720,7 +720,8 @@ export class TrafficSim {
   /** Makes the junctions round the player ready a few at a time. */
   private prepare(max: number) { const { net } = this; for (let k = 0; k < this.near.length && max > 0; k++) { const j = net.jn[this.near[k]]; if (j >= 0 && !net.junctions[j].built) { net.build(j); max-- } } }
   /** About one vehicle per 11 m of a busy 7 m carriageway; fewer when there is little road or it is late, also where the machine sets the limit. */
-  private wanted() { const b = Math.max(0.2, busyAt(this.world.hour)); return Math.max(4, Math.round(Math.min(this.cap * b ** 0.8, this.meters * 0.13) * (1 - 0.15 * this.world.rain)) + 1) }
+  /** a lower quality in the middle of the ride: fewer than there is room for */ most = 1e9
+  private wanted() { const b = Math.max(0.2, busyAt(this.world.hour)); return Math.max(4, Math.round(Math.min(Math.min(this.cap, this.most) * b ** 0.8, this.meters * 0.13) * (1 - 0.15 * this.world.rain)) + 1) }
   private manage(dt: number) {
     const { me } = this; void dt; if (this.time - this.nearT > 6 || Math.hypot(me.x - this.nearX, me.z - this.nearZ) > 40) { this.plans(); if (this.stands.length) this.fillStands(false) } if (this.tick % 3 === 0) this.prepare(1)
     this.target = this.wanted()

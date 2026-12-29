@@ -20,7 +20,7 @@ export const side = (S: Spec, k: number) => (m: Mesher) => {
       const g = (p.holes ?? []).filter(h => h[4] === 'louvre' && h[3] - h[2] > 2), done: [number, number, number, number][] = []; for (const h of g) { const l = done[done.length - 1]; if (l && h[0] - l[1] < 0.6 && l[2] === h[2]) l[1] = h[1]; else done.push([h[0], h[1], h[2], h[3]]) } for (const d of done) band(m, k, d[0], d[1], d[2], d[3], L)
       // grooves in the plaster: two level lines and uprights, broken where a hole is
       m.look(LOOK.groove); const free = (a: number, b: number, c: number, d: number) => !(p.holes ?? []).some(h => h[0] < b + 0.2 && h[1] > a - 0.2 && h[2] < d + 0.2 && h[3] > c - 0.2)
-      const n = Math.max(1, Math.round((p.s1 - p.s0) / 5.6)), w = (p.s1 - p.s0) / n; for (let i = 0; i < n; i++) { const a = p.s0 + i * w; for (const h of [-2.2, -3.8, -5.9]) if (free(a, a + w, h, h)) wq(m, k, a, a + w, h - 0.015, h + 0.015, V + 0.012, 1e9); if (i && free(a, a, FOOT, -2.2)) wq(m, k, a - 0.015, a + 0.015, FOOT, -2.2, V + 0.012, 1e9) }
+      const n = Math.max(1, Math.round((p.s1 - p.s0) / 5.6)), w = (p.s1 - p.s0) / n; for (let i = 0; i < n; i++) { const a = p.s0 + i * w; if (!S.plain) for (const h of [-2.2, -3.8, -5.9]) if (free(a, a + w, h, h)) wq(m, k, a, a + w, h - 0.015, h + 0.015, V + 0.012, 1e9); if (i && free(a, a, FOOT, -2.2)) wq(m, k, a - 0.015, a + 0.015, FOOT, -2.2, V + 0.012, 1e9) }
       m.look(L); for (const [s, d] of [[p.s0, -1], [p.s1, 1]] as const) if (Math.abs(s) < S.f.L / 2 - 1) { const z = -s, x0 = k * (V - 0.3), x1 = k * V, [a, b] = -d * k > 0 ? [x0, x1] : [x1, x0]; m.quad([a, FOOT, z], [b, FOOT, z], [b, TOP, z], [a, TOP, z]) }
     } else {
       // edge beam over the opening, cross beams that end in it, kerb and railing at the floor

@@ -24,25 +24,29 @@ Ride a bicycle, a scooter or a motorbike through HITEC City, Mindspace, Knowledg
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 24 and about 1 GB of disk. macOS and Linux are the intended systems; on Windows use WSL. So far it has only been developed on a Mac.
+You need [Node.js](https://nodejs.org) 24, Git and about 1 GB of free disk space. On Windows, run the commands below in PowerShell. You can play and edit the game without WSL.
 
 ```sh
 git clone --depth 1 https://github.com/Saimanish123/ride-hyderabad.git
 cd ride-hyderabad
 npm ci
-npm run dev        # then open http://127.0.0.1:5199
+npm run dev
 ```
+
+Leave the terminal open and visit [http://127.0.0.1:5199](http://127.0.0.1:5199). Once the city loads, hold **W** to ride. Press **Ctrl+C** in the terminal to stop the server.
+
+The Windows setup was tested with Node.js 24.22.3 and npm 11.7.0. Some optional tools still require a Unix shell, including the `zsh` script used by `npm run bake`.
 
 Start in HITEC City or choose **Pause → Ride → Ride Miyapur** to explore Miyapur. Switching districts loads a new scene and preserves each district’s progress separately. The [Miyapur guide](docs/MIYAPUR.md) covers routes, postcards, cricket, map sources and mobile tests.
 
-Both districts (`public/world` and `public/miyapur`) are in the repository. No Python or map download is needed to play.
+Both districts (`public/world` and `public/miyapur`) are in the repository, so you do not need Python or any map downloads to work on the game.
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | the game, from source. Reload the page to see a change |
 | `npm run miyapur` | start the local server and open Miyapur directly |
-| `npm run types` | type check |
-| `npm test` | unit tests, about two minutes. Two are known to fail: [open work](docs/OPEN-WORK.md) |
+| `npm run types` | type check. On Windows, use `npx tsc --noEmit` if the script cannot find the Unix command `nice`. |
+| `npm test` | unit tests, about two minutes. In addition to the [two known failures](docs/OPEN-WORK.md), some tests on Windows build invalid paths with a repeated drive letter, such as `C:\C:\...`. |
 | `npm run build` | finished build in `dist/` |
 | `npm run shot -- --ll 17.4305,78.3900,90 --out x.png` | picture at latitude, longitude, heading (dev server must run) |
 | `npm run perf -- --route bridge` | frame times along a route (dev server must run) |

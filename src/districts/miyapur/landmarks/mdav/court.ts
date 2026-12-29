@@ -1,67 +1,69 @@
 import { TEX } from '../../../../core/texindex.ts'
 import { BUCKET, PATTERN, type Mesher } from '../../../../core/mesh.ts'
-import { align, iron, rail, white } from './campus.ts'
+import { align, granite, panel, white } from './campus.ts'
 
-const clay = { tex:TEX.soil_red, col:0xd28a5d, rough:.95, age:.49, bump:.42 }
-const track = { tex:TEX.dust_gravel, col:0xdcb382, rough:.92, age:.46 }
-const chalk = { col:0xffe9c2, rough:.96, age:.38 }
-const oxide = { col:0x9f5141, rough:.96, age:.3 }
-const line = (m:Mesher,x:number,z:number,w:number,d:number,y=.096) => {
-  m.quad([x-w/2,y,z+d/2],[x+w/2,y,z+d/2],[x+w/2,y,z-d/2],[x-w/2,y,z-d/2])
-}
-function rectangle(m: Mesher,x:number,z:number,w:number,d:number) {
-  for(const s of [-1,1]) {
-    line(m,x+s*w/2,z,.069,d-.065)
-    line(m,x,z+s*d/2,w+.069,.069)
-  }
-}
+// The yard as the school's photograph shows it: bare red earth, a brick path with white kerbs along the east galleries, planters in front of
+// them, one net between two white posts. Where the photograph shows nothing (the west side behind the buses), nothing stands here either.
+const earth = { tex: TEX.soil_red, col: 0xdba079, rough: .95, age: .4, bump: .35 }
+const brick = { tex: TEX.paver_zigzag, col: 0xc98d72, age: .35 }
+const kerb = { ...white, col: 0xece6da, age: .3 }
+const soil = { tex: TEX.soil_red, col: 0x8a5b41, rough: .95 }
+const leaf = { col: 0x4d7434, rough: .9 }
+const NET: [number, number][] = [[-11.5, -2.2], [-2.2, -5.6]]
+
 export function courtyard(m: Mesher) {
-  m.look(track).box(0,.008,-5,69.34,.054,38.6)
-  m.look(clay).box(6,.049,-5.65,48.55,.034,33.62)
-  m.look(chalk)
-  for (let k=0;k<3;++k) {
-    const x=30.3+k*1.236
-    line(m,x,-4.94,.066,34.5)
-  }
-  // Long jump run-up and chalk badminton markings are creative details.
-  rectangle(m,5.24,-4.56,6.1,13.4)
-  line(m,5.24,-4.56,6.14,.049)
-  for (const s of [-1,1]) {
-    line(m,5.24,-4.56+1.98*s,6.08,.055)
-    line(m,5.24,-4.56+(6.7-.76)*s,6.08,.055)
-    line(m,5.24,-4.56+4.34*s,.055,4.72)
-    line(m,5.24+2.59*s,-4.56,.059,13.36)
-  }
-  // Ground assembly lanes, separated from the parked vehicles.
-  for (let k=0;k<6;++k) {
-    m.look(chalk)
-    line(m,21.47,-14.83+1.52*k,10.68,.039)
-  }
-  for (const s of [-1,1]) {
-    const x=5.24+s*3.095
-    m.look(iron).lathe(x,.078,-4.56,[[.174,0],[.171,.137],[.032,.16],[.032,1.55],[0,1.55]],8)
-    m.look(white).box(x,1.55,-4.56,.069,.095,.064)
-  }
-  // Single thin cutout net, the tape dips very slightly in the middle.
-  for (const s of [-1,1]) {
-    m.push().move(5.24,0,-4.56).turn(s===1?0:180)
-    m.look({ col:0x493e3b, tex:PATTERN.mesh, pitch:.08, fill:.083 },BUCKET.CUT)
-    m.quad([-3.08,.807,0],[3.08,.807,0],[3.08,1.553,0],[-3.08,1.553,0])
-    m.look(white).bar([-3.1,1.602,0],[0,1.566,0],.027,.029,4)
+  m.look(earth).box(-.1, .008, -5, 69.3, .054, 39)
+  // Concrete floor before the middle galleries, level with the two towers.
+  m.look({ ...granite, col: 0xb8aea3 }).box(-.2, .03, 12.6, 13, .16, 4.3)
+  // Brick path: along the east wing, then round towards the nameplate tower.
+  m.look(brick).box(31.4, .05, -4.6, 3.6, .06, 27.6)
+  m.box(24.3, .05, 10.9, 17.4, .06, 2.7)
+  m.look(kerb)
+  for (const x of [29.5, 33.2]) m.box(x, .03, -4.6, .16, .2, 27.6)
+  m.box(22.6, .03, 9.5, 13.8, .2, .16).box(24.3, .03, 12.3, 17.4, .2, .16)
+  // Low planters, their sides painted in blocks of red, green and blue.
+  const bed = (x: number, z: number, w: number, turn: number) => {
+    m.push().move(x, 0, z).turn(turn)
+    const n = Math.max(1, Math.round(w / 1.5))
+    for (let i = 0; i < n; ++i) {
+      m.look({ col: [0x7d3c3b, 0x74843f, 0x5c93ab][i % 3], rough: .85, age: .35 }).box((i + .5) * w / n - w / 2, .03, 0, w / n, .42, .7, 't')
+      m.look(leaf).lathe((i + .5) * w / n - w / 2, .45, 0, [[.1, 0], [.34, .16], [.3, .42 + (i % 3) * .12], [0, .62 + (i % 3) * .14]], 6)
+    }
+    m.look(soil).cap([[-w / 2, -.35], [w / 2, -.35], [w / 2, .35], [-w / 2, .35]], .43)
     m.pop()
   }
-}
-export const COURT_DETAILS = [align(m=>{
-  for (const s of [-1,1]) {
-    for(let j=0;j<4;++j) {
-      const x=19.1+j*1.51
-      m.look(oxide).lathe(x,.06,5.3+s*1.491,[[.183,0],[.181,.045],[.14,.057],[.061,.313],[.061,.333],[0,.333]],7)
-      m.look(chalk).lathe(x,.201,5.3+s*1.491,[[.119,0],[.095,.06]],7)
-    }
+  bed(30, 13.4, 6.2, 180)
+  bed(19.4, 13.4, 7.6, 180)
+  bed(33.75, -5.8, 5, 90)
+  bed(33.75, -11.7, 5, 90)
+  // The net, slack between its posts.
+  const [[ax, az], [bx, bz]] = NET
+  m.look(white).bar([ax, .06, az], [ax, 2.2, az], .035, .03, 6, true).bar([bx, .06, bz], [bx, 2.2, bz], .035, .03, 6, true)
+  const w = Math.hypot(bx - ax, bz - az)
+  m.push().move((ax + bx) / 2, 0, (az + bz) / 2).turn(Math.atan2(bz - az, bx - ax) * 180 / Math.PI)
+  for (const s of [0, 180]) {
+    m.push().turn(s)
+    m.look({ col: 0x5a514c, tex: PATTERN.mesh, pitch: .1, fill: .08 }, BUCKET.CUT)
+    panel(m, 0, 1.3, 0, w, .76)
+    m.pop()
   }
-  // A rack of balls. Muted so it is a detail when looking into the court.
-  m.look(rail).box(30.54,.12,9.75,1.09,.064,.566)
-  for (const x of [30.04,31.04]) m.box(x,.07,9.75,.043,.85,.53)
-  for (const z of [9.507,9.993]) for (const y of [.32,.69,.92]) m.box(30.54,y,z,1.03,.036,.036,'')
-  for (let i=0;i<3;++i) m.look({col:[0xe69130,0xf7ebbb,0xc66638][i]}).lathe(30.227+i*.316,.195,9.957,[[.08,0],[.142,.06],[.144,.156],[.118,.224],[.044,.27],[0,.28]],8)
-})]
+  m.look(white).bar([-w / 2, 2.12, 0], [0, 2.06, 0], .015, .015, 4).bar([0, 2.06, 0], [w / 2, 2.12, 0], .015, .015, 4)
+  m.pop()
+  // White line of a playing court, seen from above in two pictures (its other two sides lie under the trees).
+  m.look({ ...white, col: 0xe9e2d6, age: .4 })
+  m.box(10.7, .058, -19.8, 27.5, .008, .08, 'bnsew').box(-3.3, .058, -7.1, .08, .008, 25.4, 'bnsew')
+  // Play set beside the western tower: a post frame under a green roof, a yellow slide to the east, a blue one to the west.
+  m.push().move(-20.9, .05, 11.9)
+  m.look({ col: 0x7a4a33, rough: .8, age: .3 })
+  for (const a of [-.55, .55]) for (const b of [-.55, .55]) m.bar([a, 0, b], [a, 2.6, b], .045, .045, 6)
+  m.box(0, 1.4, 0, 1.2, .08, 1.2, '')
+  m.look({ col: 0x4f9a55, rough: .6, age: .2 }).lathe(0, 2.55, 0, [[1.1, 0], [1.1, .06], [0, .75]], 4)
+  for (const [s, len, col] of [[1, 2.4, 0xd9b23c], [-1, 1.7, 0x3f7fb4]] as const) {
+    m.look({ col, rough: .5, age: .2 }).bar([s * .6, 1.42, 0], [s * (.6 + len), .18, 0], .26, .03, 4)
+    for (const k of [-.27, .27]) m.bar([s * .6, 1.52, k], [s * (.6 + len), .28, k], .025, .07, 4)
+  }
+  m.pop()
+  // A yellow pole stands alone in the yard.
+  m.look({ col: 0xd8a72c, rough: .6, age: .3 }).bar([18.1, .05, 3.5], [18.1, 2.6, 3.5], .05, .05, 8, true)
+}
+export const COURT = align(courtyard)

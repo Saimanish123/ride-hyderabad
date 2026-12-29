@@ -1,12 +1,14 @@
 import type { Marks } from '../../../../people/marks.ts'
 import { world } from './site.ts'
+import { front } from './front.ts'
 
-const column=(u:number,v:number,n:number)=>{
-  const [x,z]=world([u,v])
-  return {x,z,h:22.7,n,row:112.7,gap:1.14,hours:[8,20] as [number,number],note:'Forecourt'}
+/** People stand on the forecourt and look at the front (it faces 112.7 degrees). */
+const group=(u:number,v:number,n:number)=>{
+  const [x,z]=world(front([u,v]))
+  return {x,z,h:292.7,n,row:22.7,gap:1.14,hours:[8,20] as [number,number],note:'Forecourt'}
 }
 
 export const PEOPLE:Marks={
-  wait:[column(-13.64,8.9,5),column(22.49,7.3,6),column(-25.89,6.62,4),column(5.29,10.96,4)],
-  view:[column(-4.06,27.41,3),column(3.56,27.05,2)],
+  wait:[group(-8.5,13.4,5),group(7,14.6,6),group(-26,8,4),group(23,9.5,4)],
+  view:[group(-2.6,17.8,2),group(3.4,16.6,2)],
 }

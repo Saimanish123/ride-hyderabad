@@ -63,7 +63,7 @@ def main():
         open(mf, 'wb').write(d)
     man = json.load(open(mf))
     to = Transformer.from_crs(4326, 32644, always_xy=True)
-    m = 40  # margin in metres
+    m = 420 if os.environ.get('HYD_DISTRICT') else 40  # margin in metres; the other districts keep buildings further beyond their edge
     x0, x1, z0, z1 = int(geo.PX0 - m), int(geo.PX1 + m), int(geo.PZ0 - m), int(geo.PZ1 + m)
     nx, nz = x1 - x0, z1 - z0
     # UTM is close to affine here: project a coarse lattice and interpolate (error under 1 mm)

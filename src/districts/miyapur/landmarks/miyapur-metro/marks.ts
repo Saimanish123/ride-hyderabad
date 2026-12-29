@@ -4,10 +4,10 @@ import type { Marks } from '../../../../people/marks.ts'
 // landings and the yellow line. Counts are estimates, not passenger data.
 export const PEOPLE: Marks = {
   exit:[
-    { x:1099.6,z:-148.6,h:270,n:7,note:'West end of the south stair' },
-    { x:1247.3,z:-147.2,h:90,n:6,note:'East end of the south stair' },
-    { x:1091.8,z:-187.2,h:270,n:7,note:'West end of the north stair' },
-    { x:1242.8,z:-186.3,h:90,n:6,note:'East end of the north stair' },
+    { x:1098.6,z:-150.6,h:270,n:7,note:'West end of the south stair' },
+    { x:1240.4,z:-150.4,h:90,n:6,note:'East end of the south stair' },
+    { x:1092.8,z:-189.3,h:270,n:7,note:'West end of the north stair' },
+    { x:1245.4,z:-189,h:90,n:6,note:'East end of the north stair' },
   ],
   wait:[
     { x:1154.8,z:-164.5,y:55.46,h:0,n:5,row:90,gap:1.05,hours:[6,23],note:'Platform below the daylight strip' },

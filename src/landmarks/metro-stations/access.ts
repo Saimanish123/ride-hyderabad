@@ -34,7 +34,7 @@ export const stair = (S: Spec, F: Flight) => (m: Mesher) => {
   if (e) escalator(m, k, v0, v0 + e, pts.slice(F.escFrom ?? 0, eTo + 1))
 }
 /** Escalator: stainless side panels, dark steps, black handrails over glass-grey balustrades; one straight slope from top to foot. */
-function escalator(m: Mesher, k: number, v0: number, v1: number, pts: readonly P2[]) {
+export function escalator(m: Mesher, k: number, v0: number, v1: number, pts: readonly P2[]) {
   const a = pts[0], b = pts[pts.length - 1], d = Math.sign(b[0] - a[0]), P: P2[] = [[a[0], a[1]], [a[0] + d * 1.2, a[1]], [b[0] - d * 2.0, b[1]], [b[0] - d * 0.6, b[1]]]; if (Math.abs(b[0] - a[0]) < 6) return
   const steel: Look = { tex: LOOK.trim.tex, col: 0xb6babb, rough: 0.35, metal: 0.8, age: 0.2 }; m.look(steel); along(m, k, v0, P, -0.55, 0.35, false); along(m, k, v1 - 0.01, P, -0.55, 0.35, true); along(m, k, v0 + 0.22, P, 0, 0.35, true); slope(m, k, v0, v0 + 0.22, P, 0.35, true); along(m, k, v1 - 0.22, P, 0, 0.35, false); slope(m, k, v1 - 0.22, v1, P, 0.35, true); slope(m, k, v0, v1, P, -0.55, false)
   m.look({ col: 0x9fb0b2, rough: 0.15, metal: 0.3, age: 0.1 }); for (const v of [v0 + 0.11, v1 - 0.11]) { along(m, k, v - 0.012, P, 0.35, 0.95, false); along(m, k, v + 0.012, P, 0.35, 0.95, true); m.look(LOOK.black); for (let i = 0; i + 1 < P.length; i++) m.bar(p3(P[i][0], k * v, P[i][1] + 0.98), p3(P[i + 1][0], k * v, P[i + 1][1] + 0.98), 0.045, 0.045, 6); m.look({ col: 0x9fb0b2, rough: 0.15, metal: 0.3, age: 0.1 }) }

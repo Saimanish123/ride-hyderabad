@@ -1,156 +1,146 @@
+// The hall behind the front: one very large, nearly flat ribbed roof, a brown band under the eave on the south side, a pale one on the north, and what
+// stands along both long sides. Read off aerial pictures (December 2026); positions along the walls are good to about 0.5 m,
+// heights to about 1 m. The west end is hidden behind a lower annex and stays plain.
 import type { Mesher, V3 } from '../../../../core/mesh.ts'
-import { edge, ring, type Point } from '../../geometry.ts'
-import { caps, gold, ink, stone } from '../../ornaments.ts'
-import { hall, porcelain, cornice, rose, red, copper, roof, shade, pane, light } from './site.ts'
+import { edge } from '../../geometry.ts'
+import { S, N, W, E, eave, rise, beige, black, blueGrey, bright, brown, concrete, coping, dark, orange, pale, roofing, slab, white, whiteRoof } from './site.ts'
 
-const arch=13.27, deck=4.52
-const balustrade=(a:number):Point => [Math.cos(a)*14.29,2.371+Math.sin(a)*9.673]
-const arc=(i:number,r:number,z:number,n:number):V3=>[Math.cos(i*Math.PI/n)*r,deck+Math.sin(i*Math.PI/n)*r,z]
-const portico:Point[]=Array.from({length:31},(_,i)=>balustrade(i*Math.PI/30))
-const pitch=4.845
+export const roofAt = (x: number) => eave(x) + .12
+const wallS = (m: Mesher, a: number, b: number, y: (x: number) => number, t: (x: number) => number, z: number) => m.quad([a, y(a), z], [b, y(b), z], [b, t(b), z], [a, t(a), z])
+const wallN = (m: Mesher, a: number, b: number, y: (x: number) => number, t: (x: number) => number, z: number) => m.quad([b, y(b), z], [a, y(a), z], [a, t(a), z], [b, t(b), z])
 
-// The long ridge sits a little below the entrance arch. An enclosed roof
-// at the eaves keeps the interior dark through the line of side openings.
-export function block(m:Mesher,far=false) {
-  m.look(porcelain).prism(hall,-1.619,13.437)
-  m.look(roof).cap(hall,13.442)
-  for(const d of [-1,1]){
-    m.push().move(d*27.63,15.701,-33.515).roll(-d*pitch)
-    m.look(roof).box(0,0,0,55.651,.194,67.281,'')
-    if(!far)for(let j=0;j<21;j++)
-      m.look(cornice).box(-26.273+j*2.642,.184,0,.061,.063,67.212)
-    m.pop()
-    m.push().move(0,17.937,0).roll(-d*pitch)
-    m.look(red).box(27.535*d,.017,.14,55.793,.424,.64,'')
-    m.look(cornice).box(27.615*d,-.241,.1,55.527,.291,.597,'')
-    m.pop()
-  }
-  m.look(porcelain)
-  m.quad([-54.68,13.284,0],[54.68,13.284,0],[.016,18.184,0],[-.016,18.184,0])
-  m.quad([53.61,13.284,-67.003],[-56.934,13.284,-69.003],[-.016,18.171,-68],[.016,18.171,-68])
-  m.look(stone).prism(hall,-.661,.587)
-  ring(hall,(a,b,i)=>edge(m,a,b,w=>{
-    if(i===3)return
-    m.look(rose).box(0,12.811,0,w,.628,.488)
-    m.look(cornice).box(0,13.364,0,w,.225,.581)
-    if(far)return
-    const n=Math.ceil(w/8.2)
-    for(let k=0;k<n;k++){
-      const x=(k+.5)*w/n-w/2
-      m.look(shade).box(x,4.591,.117,w/n-2.178,6.581,.237)
-      for(let j=0;j<=4;j++)m.look(cornice).box(x,4.596+j*1.622,.342,w/n-2.067,.183,.282)
-      m.look(red).box(x,4.327,.287,w/n-2.01,.281,.429)
-      m.look(porcelain).box(x+w/n/2-.144,-1.062,0,.786,14.214,.891)
-      if(k%3!==0){
-        m.look(shade).box(x,.317,.251,3.198,2.762,.296)
-        m.look(rose).box(x,3.035,.732,4.352,.27,1.46,'')
-        m.look(ink).box(x,.219,.428,.06,2.881,.044)
-        m.look(light).box(x,3.346,.397,1.092,.095,.19)
-      }
-    }
-  }))
+export function shell(m: Mesher, far: boolean) {
+  const E1 = 50, low = () => -1.6
+  // Roof in lengths, ribs across the hall; a white strip at the west end, wider at its south corner. The strip along the front belongs to the front.
+  const R = (a: number, b: number, z0: number, z1: number) => { const [p, q] = [a, b]; m.quad([p, roofAt(p), z0], [q, roofAt(q), z0], [q, roofAt(q), z1], [p, roofAt(p), z1]) }
+  m.look(roofing); R(-46.5, E1, S, -37); R(-48, E1, -37, N)
+  m.look(whiteRoof); R(W, -46.5, S, -37); R(W, -48, -37, N)
+  // South wall.
+  m.look(beige); wallS(m, W, E1, low, x => eave(x) - 6.4, S)
+  m.look(blueGrey); wallS(m, W, E1, x => eave(x) - 6.4, x => eave(x) - 1.6, S)
+  m.look(brown); wallS(m, W, E1, x => eave(x) - 1.75, x => eave(x) + .14, S + .3)
+  m.quad([W, eave(W) + .14, S + .3], [E1, eave(E1) + .14, S + .3], [E1, eave(E1) + .12, S], [W, eave(W) + .12, S])
+  m.look(dark).quad([W, eave(W) - 1.75, S], [E1, eave(E1) - 1.75, S], [E1, eave(E1) - 1.75, S + .3], [W, eave(W) - 1.75, S + .3])
+  // North wall: thin brown edge, high pale band, grey wall.
+  m.look(concrete); wallN(m, W, E1, low, x => eave(x) - 2.6, N)
+  m.look(pale); wallN(m, W, E1, x => eave(x) - 2.8, x => eave(x) - .12, N - .45)
+  m.look(brown); wallN(m, W, E1, x => eave(x) - .12, x => eave(x) + .14, N - .5)
+  m.quad([W, eave(W) + .12, N], [E1, eave(E1) + .12, N], [E1, eave(E1) + .14, N - .5], [W, eave(W) + .14, N - .5])
+  m.look(dark).quad([E1, eave(E1) - 2.8, N], [W, eave(W) - 2.8, N], [W, eave(W) - 2.8, N - .45], [E1, eave(E1) - 2.8, N - .45])
+  // Ends.
+  m.look(concrete).quad([W, -1.6, N], [W, -1.6, S], [W, eave(W) + .12, S], [W, eave(W) + .12, N])
+  m.look(white).quad([E1, -1.6, S], [E1, -1.6, N], [E1, eave(E1) + .12, N], [E1, eave(E1) + .12, S])
 }
 
-function roundWindow(m:Mesher,x:number,y:number,r:number){
-  m.look(cornice).bar([x,y,.037],[x,y,.292],r+.144,r+.112,22,true)
-  m.look(pane).bar([x,y,.292],[x,y,.316],r,r,22,true)
-  m.look(porcelain)
-  m.box(x,y-r,.337,.067,r*2,.083)
-  m.box(x,y,.345,r*2,.078,.099)
+/** Middle of each air conditioner along the two edges of the roof, counted: 27 on the south side, 31 on the north side. */
+const ACS = [-50.9, -48.8, -47, -45.2, -41.5, -39.5, -36.8, -34, -32.1, -28.8, -26.3, -24.5, -21.9, -19.7, -17.7, -15.1, -5, -2.7, -.9, 1.1, 3, 5.8, 7.9, 10, 29.3, 31.5, 33.6]
+const ACN = [36.3, 34.3, 31.8, 20, 17.7, 15.4, 11.7, 9.6, 3.5, 1.3, -1.2, -5, -7.1, -10.2, -12.9, -15.1, -17.4, -21.4, -23.6, -26.1, -29.7, -32, -34.4, -38, -40.1, -42.6, -46.7, -48.7, -50.9, -52.6, -54]
+export function coolers(m: Mesher) {
+  for (const [list, z, d] of [[ACS, S - .95, 1], [ACN, N + 1.1, -1]] as const) for (const x of list) {
+    const y = roofAt(x)
+    m.look({ ...white, age: .3 }).box(x, y + .12, z, 1.25, 1.3, .95)
+    m.look(dark).box(x, y, z, 1.05, .12, .8, 'nsewtb'.replace(d > 0 ? 's' : 'n', ''))
+    // Its dark grille looks away from the roof.
+    const k = z + d * .49
+    if (d > 0) m.quad([x - .5, y + .3, k], [x + .3, y + .3, k], [x + .3, y + 1.25, k], [x - .5, y + 1.25, k]); else m.quad([x + .5, y + .3, k], [x - .3, y + .3, k], [x - .3, y + 1.25, k], [x + .5, y + 1.25, k])
+    m.quad([x - .63, y + .3, z - .35], [x - .63, y + .3, z + .35], [x - .63, y + 1.2, z + .35], [x - .63, y + 1.2, z - .35])
+  }
 }
 
-// Front glazing set inside two concentric ribs. The darker of the red
-// surfaces is the inside edge of the projecting arch.
-export function entrance(m:Mesher,far=false) {
-  const n=far?18:40
-  const origin:V3=[0,deck,.623]
-  for(let i=0;i<n;i++){
-    m.look(shade)
-    const a=arc(i,arch,.623,n), b=arc(i+1,arch,.623,n)
-    const k=m.v(...origin,0,0,1,0,0)
-    m.tri(k,m.v(...a,0,0,1,i,1),m.v(...b,0,0,1,i+1,1))
-    // White arch surrounds the recessed red opening.
-    m.look(rose).quad(arc(i,arch,.431,n),arc(i,arch+1.204,1.701,n),
-                       arc(i+1,arch+1.204,1.701,n),arc(i+1,arch,.431,n))
-    m.look(red).quad(arc(i,arch+1.204,1.701,n),arc(i,arch+2.112,1.734,n),
-                      arc(i+1,arch+2.112,1.734,n),arc(i+1,arch+1.204,1.701,n))
-    m.look(porcelain).quad(arc(i,arch+2.112,1.734,n),arc(i,arch+2.112,-1.413,n),
-                            arc(i+1,arch+2.112,-1.413,n),arc(i+1,arch+2.112,1.734,n))
+const PORCH = { x0: 15.5, x1: 27.4, z: S + 1.4 }, BAY = 7.15, FIRST = -47.8
+const covered = (x: number, list: readonly (readonly [number, number])[]) => list.some(([a, b]) => x > a && x < b)
+export const canopyS: [number, number][] = [[-40.6, -33.6], [-17.6, -10.8]], canopyN: [number, number][] = [[22.2, 28.5], [-15.4, -9], [-38, -31.7]]
+
+export function south(m: Mesher) {
+  // Seams of the wall sheets, a thin line, two small windows to a bay and a dark slot at the ground.
+  for (let i = 0; i < 14; ++i) {
+    const x = FIRST + i * BAY; if (x > 46 || covered(x, [[PORCH.x0, PORCH.x1]])) continue
+    m.look(coping).box(x, -.4, S + .04, .16, eave(x) - 1.3, .08, 'nbt')
   }
-  m.look(cornice).box(0,.09,.218,32.74,4.439,.489)
-  m.look(light).box(0,7.727,.988,.281,6.764,.21,'')
-  m.box(0,11.683,.99,4.216,.274,.212,'')
-  m.look(rose).prism(portico,3.911,4.553)
-  m.look(porcelain).prism(portico,4.538,4.732)
-  m.look(cornice).cap(portico,3.909,false)
-  for(const d of [-1,1]){
-    const x=d*39.85
-    m.look(porcelain).box(x,-.822,1.38,26.511,15.151,3.153)
-    m.look(red).box(x,14.326,1.384,26.903,.349,3.639,'')
-    m.look(rose).box(x,2.116,2.939,13.544,10.78,.639)
-    m.look(cornice).box(x,2.227,3.178,12.915,10.253,.459)
-    m.look(shade).box(x,2.544,3.317,12.332,9.59,.398)
-    for(const u of [-1,1])
-      m.look(light).box(x+u*1.856,4.152,3.562,.203,6.149,.093)
-    m.look(light).box(x,4.113,3.54,3.958,.193,.111)
-    m.box(x,10.257,3.54,3.958,.193,.111)
-    m.box(x,8.42,3.55,4.328,.203,.113)
-    if(far)continue
-    for(let i=0;i<6;i++)m.look(cornice).box(x+d*(7.61+i*.979),.017,3.269,.294,13.875,1.411)
-    for(let i=-5;i<=5;i++)m.look(ink).box(x+i*1.114,2.484,3.511,.053,9.661,.051)
-    for(let i=0;i<5;i++)m.look(ink).box(x,3.06+i*2.19,3.514,12.33,.046,.074)
-    for(const [u,y,r] of [[18.41,5.66,1.921],[17.45,9.338,1.217],[15.8,12.414,1.053],[13.648,15.041,.795]])roundWindow(m,d*u,y,r)
-    m.look(shade).box(d*23.61,.408,.068,5.232,7.954,.251)
-    m.look(cornice).box(d*23.61,8.205,.197,5.799,.488,.524)
-    for(let i=0;i<3;i++)m.look(ink).box(d*23.61,.38+i*2.51,.192,5.353,.128,.142)
+  m.look(coping)
+  for (const [a, b] of [[W, PORCH.x0], [PORCH.x1, 50]]) m.quad([a, eave(a) - 6.46, S + .03], [b, eave(b) - 6.46, S + .03], [b, eave(b) - 6.36, S + .03], [a, eave(a) - 6.36, S + .03])
+  for (let i = 0; i < 27; ++i) {
+    const x = -53.2 + i * BAY / 2, y = 1.15 + rise(x) * .55; if (x > 45 || covered(x, [[PORCH.x0 - .6, PORCH.x1 + .4], [canopyS[0][0] + .5, canopyS[0][1] - 1], [canopyS[1][0] + .5, canopyS[1][1] - 1]])) continue
+    m.look(pale).box(x, y - .08, S + .05, 1.5, 1.62, .1, 'nb')
+    m.look(black)
+    for (const d of [-.34, .34]) m.quad([x + d - .3, y, S + .11], [x + d + .3, y, S + .11], [x + d + .3, y + 1.45, S + .11], [x + d - .3, y + 1.45, S + .11])
   }
-  if(far)return
-  for(let k=-10;k<=10;k++){
-    const x=k*1.241, h=Math.sqrt(arch*arch-x*x)
-    m.look(Math.abs(k)===3 ? light : cornice)
-    m.box(x,deck,.68,Math.abs(k)===3?.134:.076,h,.132)
-  }
-  for(let i=1;i<6;i++) {
-    const h=2.264*i, w=Math.sqrt(arch*arch-h*h)
-    m.look(i%2?pane:ink).box(0,deck+h,.667,w*2,.089,.078)
-  }
-  m.look(light).box(0,15.978,.772,7.603,.13,.142)
-  m.look(porcelain).box(0,3.818,1.152,30.121,.611,2.561,'')
-  m.look(pane).box(0,.421,.538,26.725,3.29,.471)
-  for(let j=-9;j<=9;j++){
-    m.look(cornice).box(j*1.44,.376,.814,.075,3.271,.122)
-    if(j%2===0)m.look(copper).box(j*1.44+.093,1.25,.93,.047,.644,.118)
-  }
-  for(let i=0;i<4;i++)m.look(cornice).box(0,.14*i,2.366-i*.51,31.202,.142,1.533)
-  const columns=[.131,.247,.37,.63,.753,.869]
-  for(const f of columns){
-    const [x,z]=balustrade(f*Math.PI)
-    m.look(stone).lathe(x*.912,-.18,z-.94,[[.557,0],[.534,.758],[.465,.873]],9)
-    m.look(porcelain).bar([x*.912,.522,z-.94],[x*.912,3.97,z-.94],.452,.412,10)
-    m.look(gold).lathe(x*.912,3.562,z-.94,[[.43,0],[.56,.223],[.561,.329]],9)
-  }
-  for(let i=0;i<30;i++){
-    const [x,z]=portico[i], [u,v]=portico[i+1]
-    m.look(porcelain).bar([x,4.724,z],[x,5.616,z],.038,.041,5)
-    m.bar([x,5.598,z],[u,5.598,v],.051,.051,5)
-    m.look(rose).bar([x,5.068,z],[u,5.068,v],.031,.031,4)
-    m.look(light).bar([x,4.178,z],[u,4.178,v],.048,.048,5)
-  }
-  m.look(porcelain)
-  caps(m,'CALVARY TEMPLE',0,3.295,.801,9.306,.467)
+  m.look(dark)
+  for (let i = -1; i < 13; ++i) { const a = Math.max(W, FIRST + i * BAY + .3), b = FIRST + (i + 1) * BAY - .3; if (b > 15 && a < 27.4) continue; m.quad([a, -.1, S + .02], [b, -.1, S + .02], [b, .85, S + .02], [a, .85, S + .02]) }
+  for (const [a, b] of canopyS) canopy(m, a, b, S, 1)
+}
+/** Flat canopy on two posts over a dark way in. */
+function canopy(m: Mesher, a: number, b: number, z: number, d: number) {
+  const y = 3.25, w = b - a, x = (a + b) / 2, out = 3.7
+  m.look(slab).box(x, y, z + d * out / 2, w, .28, out, '')
+  m.look(bright).box(x, y + .02, z + d * (out + .03), w + .1, .3, .1, '')
+  for (const s of [-1, 1]) m.look(coping).box(x + s * (w / 2 - .25), -.4, z + d * (out - .35), .3, 3.7, .3, 'bt')
+  m.look(dark)
+  const k = z + d * .05, l = x - w * .36, r = x + w * .36
+  if (d > 0) m.quad([l, -.1, k], [r, -.1, k], [r, 2.75, k], [l, 2.75, k]); else m.quad([r, -.1, k], [l, -.1, k], [l, 2.75, k], [r, 2.75, k])
 }
 
-export function gardenCentre(m:Mesher) {
-  // Circular stone planter in the centre of the diamond walk.
-  m.push().move(0,0,24.54)
-  m.look(stone).lathe(0,-.273,0,[[2.517,0],[2.532,.481],[2.073,.72],[0,.72]],24)
-  m.look(rose).lathe(0,.232,0,[[2.371,0],[2.496,.081],[2.496,.183],[1.923,.237]],24)
-  for(let i=0;i<32;i++) {
-    const a=i*Math.PI/16, x=1.815*Math.cos(a), z=1.815*Math.sin(a)
-    m.look({col:0x56814b,rough:.66}).lathe(x,.452,z,[[.304,0],[.208,.288],[0,.405]],6)
-    m.look(i%2?gold:porcelain).lathe(x,.761,z,[[.126,0],[.105,.143],[0,.178]],5)
+export function north(m: Mesher) {
+  m.look(coping)
+  for (let i = 0; i < 15; ++i) { const x = -53.4 + i * 7.15; if (x > 47) continue; m.box(x, eave(x) - 2.7, N - .48, .16, 2.5, .08, 'sbt'); m.box(x, -.4, N - .04, .16, eave(x) - 2.3, .08, 'sbt') }
+  // Windows about 4 m apart with orange sunshades.
+  for (let i = 0; i < 24; ++i) {
+    const x = 47.4 - i * 4.07, y = 2 + rise(x) * .3; if (x < -53 || covered(x, canopyN.map(([a, b]) => [a - .5, b + .5] as const))) continue
+    m.look(pale).box(x, y - .08, N - .05, 1.55, 1.5, .1, 'sb')
+    m.look(black).quad([x + .68, y, N - .11], [x - .68, y, N - .11], [x - .68, y + 1.34, N - .11], [x + .68, y + 1.34, N - .11])
+    m.look(orange).quad([x + .85, y + 1.2, N - .7], [x - .85, y + 1.2, N - .7], [x - .85, y + 1.75, N - .02], [x + .85, y + 1.75, N - .02])
+    m.quad([x - .85, y + 1.2, N - .7], [x + .85, y + 1.2, N - .7], [x + .85, y + 1.75, N - .02], [x - .85, y + 1.75, N - .02])
   }
-  m.look(cornice).lathe(0,.45,0,[[1.22,0],[1.262,.258],[.718,.728],[.526,1.873],[.85,2.11],[0,2.11]],12)
-  m.look(gold).lathe(0,2.561,0,[[.14,0],[.425,.303],[.427,.618],[.169,.868],[0,.927]],12)
-  m.pop()
+  // Reddish strip along the foot of the wall.
+  m.look({ ...beige, col: 0xa98672 }).box((W + 46) / 2, -.4, N - .55, 46 - W, .75, 1.1)
+  for (const [a, b] of canopyN) canopy(m, a, b, N, -1)
+}
+
+/** Porch on the south side: a white slab on posts, a long window over it and a low gable with a small cross. */
+export function porch(m: Mesher, far: boolean) {
+  const { x0, x1, z } = PORCH, h = 1.6, L = 9.5 + h, R = 9 + h, A: V3 = [21.2, 10.7 + h, z]
+  m.look(blueGrey)
+  m.quad([x0, -.5, z], [x1, -.5, z], [x1, R, z], [x0, L, z]).quad([x0, L, z], [x1, R, z], A, A)
+  m.quad([x1, -.5, z], [x1, -.5, S], [x1, R, S], [x1, R, z]).quad([x0, -.5, S], [x0, -.5, z], [x0, L, z], [x0, L, S])
+  m.look(whiteRoof).quad([x0, L, z], A, [A[0], A[1], S - 2], [x0, L, S - 2]).quad(A, [x1, R, z], [x1, R, S - 2], [A[0], A[1], S - 2])
+  m.look(pale).quad([x1, R - .4, S - 2], [x0, L - .4, S - 2], [x0, L, S - 2], [x1, R, S - 2]).quad([x1, R, S - 2], [x0, L, S - 2], [A[0], A[1], S - 2], [A[0], A[1], S - 2])
+  m.look(bright)
+  const band = (a: V3, b: V3) => { m.quad([a[0], a[1] - .35, z + .16], [b[0], b[1] - .35, z + .16], [b[0], b[1] + .12, z + .16], [a[0], a[1] + .12, z + .16]); m.quad([a[0], a[1] + .12, z + .16], [b[0], b[1] + .12, z + .16], [b[0], b[1] + .12, z - .4], [a[0], a[1] + .12, z - .4]) }
+  band([x0 - .15, L, z], A); band(A, [x1 + .15, R, z])
+  // Slab and its posts; the way in under it is in shadow in every picture.
+  m.box((x0 + x1) / 2, 5, z + 2.5, x1 - x0 + .5, .42, 5.1, '')
+  m.look(dark).quad([x0 + .8, -.1, z + .03], [x1 - .8, -.1, z + .03], [x1 - .8, 3.6, z + .03], [x0 + .8, 3.6, z + .03])
+  m.look(white)
+  for (const x of [17.4, 20.2, 24.7, 26.8]) m.box(x, -.4, z + 4.3, .36, 5.4, .36, 'bt')
+  if (far) { m.look(bright).box(22.6, 12, z + .1, .22, 3.4, .22).box(22.6, 14.3, z + .1, 1.5, .22, .2, ''); return }
+  m.look(brown).quad([x0 + 1.6, L - .55, z + .02], [x1 - 1.6, R - .5, z + .02], [A[0], A[1] - .5, z + .02], [A[0], A[1] - .5, z + .02])
+  const y = 5.7 + h
+  m.look(coping).box(21.1, y - .12, z + .04, 8.9, 1.6, .08, 'nb')
+  m.look({ ...black, col: 0x2c4a6b, glow: .05 })
+  for (let i = 0; i < 6; ++i) { const a = 16.8 + i * 1.45; m.quad([a, y, z + .09], [a + 1.36, y, z + .09], [a + 1.36, y + 1.36, z + .09], [a, y + 1.36, z + .09]) }
+  m.look(bright).box(22.6, 12, z + .1, .22, 3.4, .22).box(22.6, 14.3, z + .1, 1.5, .22, .2, '')
+}
+
+/** Lower buildings at the west end: a grey flat-roofed annex with a stair head and two round tanks, and a beige block of two storeys that runs south. */
+export function annex(m: Mesher, far: boolean) {
+  const back = [[W, -40.5], [W, 4.1], [-62.2, 4.1], [-66.4, 3.4], [-66, -14.6], [-75, -15.1], [-69.5, -40.5]] as [number, number][]
+  m.look(concrete).prism(back, -1.6, 8.3, false); m.look(slab).cap(back, 8.3)
+  const block = [[-54.6, 4.1], [-56.8, 33], [-65.4, 32], [-62.6, 4.1]] as [number, number][]
+  m.look(beige).prism(block, -1.6, 7.9, false); m.look(slab).cap(block, 7.9)
+  m.look(concrete).box(-58, 8.1, 1.2, 7.4, 2.9, 5.2)
+  if (far) return
+  m.look(bright)
+  for (const [x, z] of [[-59.6, 2.2], [-59.6, .2]]) m.lathe(x, 11, z, [[.75, 0], [.75, 1.3], [.5, 1.55], [0, 1.6]], 14)
+  const face = (x: number, y: number, w: number, h: number, z = .03) => m.quad([x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z])
+  // West face of the annex: six long windows with smaller ones above.
+  edge(m, back[6], back[5], () => {
+    m.look(black)
+    for (let i = 0; i < 6; ++i) { face(-10.2 + i * 3.9, 3.2, 2.7, .9); if (i) face(-10.2 + i * 3.9, 5.9, i === 1 ? 1 : 2.3, .7) }
+  })
+  // East face of the beige block: brown band between the storeys, five windows above and three below, between thin brown fins.
+  edge(m, block[1], block[0], () => {
+    m.look(brown); face(0, 3.4, 28.4, .5); face(0, 7.35, 28.7, .55, .1)
+    for (const x of [-11.6, -5.8, 0, 5.8, 11.2]) { m.look(brown); face(x - 1.25, 3.9, .16, 3.4, .05); face(x + 1.25, 3.9, .16, 3.4, .05); m.look(pale); face(x, 4.9, 1.7, 1.2, .04); m.look(black); face(x, 5, 1.5, 1, .06) }
+    for (const x of [-6, .4, 6.8]) { m.look(pale); face(x, 1, 1.7, 1.2, .04); m.look(black); face(x, 1.1, 1.5, 1, .06) }
+  })
 }

@@ -1,5 +1,7 @@
 // Geometry worker. Holds every footprint, builds the skyline once, then near parts (128 m squares) and close relief (64 m cells)
 // on request. Nothing here touches the DOM or three.js.
+import { dated } from '../core/dated.ts'
+import { openJson } from '../core/pack.ts'
 import { Mesher } from '../core/mesh.ts'
 import { RoadGraph } from '../core/roads.ts'
 import { cityBuilding, cityClutter, posts } from './city.ts'
@@ -34,13 +36,13 @@ const city = new City(), byCell = new Map<number, number[]>(); let ground: Init[
 /** Ground height under a point, for compound walls and steps. */
 const groundAt = (x: number, z: number) => { const g = ground; if (!g) return 0; let u = (x - g.x0) / g.step, v = (z - g.z0) / g.step; u = Math.min(g.nx - 1.001, Math.max(0, u)); v = Math.min(g.nz - 1.001, Math.max(0, v)); const i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * g.nx + i, h = g.data; return ((h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + g.nx] * (1 - a) + h[k + g.nx + 1] * a) * b) * 0.01 }
 const env: Env = { ground: groundAt, names: { big: [], small: [], real: [], cells: new Map(), at: new Map(), over: 0 } }
-const getJson = async (url: string) => { const r = await fetch(url); if (!r.ok || (r.headers.get('content-type') ?? '').startsWith('text/html')) return null; return r.json() }
+const getJson = async (url: string) => { const r = await fetch(url); if (!r.ok || (r.headers.get('content-type') ?? '').startsWith('text/html')) return null; return openJson(await r.arrayBuffer()) }
 
 async function init(m: Init) {
   ground = m.h; if (m.h) city.ground = groundAt
-  const [all, roads, towers] = await Promise.all([getJson(m.base + m.dir + 'all.json') as Promise<BuildingRec[] | null>, getJson(m.base + 'world/roads.json').catch(() => null), getJson(m.base + 'world/towers.json').catch(() => null)])
+  const [all, roads, towers] = await Promise.all([getJson(m.base + dated(m.dir + 'all.json')) as Promise<BuildingRec[] | null>, getJson(m.base + dated('world/roads.json')).catch(() => null), getJson(m.base + dated('world/towers.json')).catch(() => null)])
   if (roads) { city.roads = new RoadGraph(); city.roads.load(roads) }
-  if (all) city.add(all); else { const got: (BuildingRec[] | null)[] = []; let at = 0; await Promise.all(Array.from({ length: 12 }, async () => { while (at < m.tiles.length) { const k = at++; got[k] = await getJson(`${m.base}${m.dir}t_${m.tiles[k]}.json`).catch(() => null) } })); for (const g of got) if (g) city.add(g) }
+  if (all) city.add(all); else { const got: (BuildingRec[] | null)[] = []; let at = 0; await Promise.all(Array.from({ length: 12 }, async () => { while (at < m.tiles.length) { const k = at++; got[k] = await getJson(m.base + dated(`${m.dir}t_${m.tiles[k]}.json`)).catch(() => null) } })); for (const g of got) if (g) city.add(g) }
   const t1 = performance.now(), ids = towerIds(towers); if (m.index === 0) postMessage({ t: 'carry', lm: [...new Set(city.recs.flatMap(r => r.lm ? [r.lm] : []))] } satisfies Carry)
   const { gone, note } = leftOut(city.recs, await told), away = (r: BuildingRec) => gone.has(r.id) || ids.has(r.id), blocks = new Map<number, number[]>(), cells = new Float32Array(CNX * CNZ * 4).fill(NaN), count = new Uint16Array(CNX * CNZ); let left = 0
   if (m.index === 0) for (const n of note) console.warn('[build]', n)

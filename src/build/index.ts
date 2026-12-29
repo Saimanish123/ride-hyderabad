@@ -8,6 +8,7 @@ import { clamp } from '../core/geo.ts'
 import { Mesher } from '../core/mesh.ts'
 import type { Landmark } from '../landmarks/index.ts'
 import { askLandmarks } from './claims.ts'
+import { known } from '../towers/claims.ts'
 import { CellFade, makeMaterials, type BuildMats } from './facade.ts'
 import { CELL, CNX, CNZ, CX0, CZ0 } from './plan.ts'
 import type { SkinOut } from './skin.ts'
@@ -117,20 +118,20 @@ function setLetters(l: Letters) {
 }
 let started = false, rushEnd = 0
 /** What landmarks take over, and the landmarks themselves (claims.ts). */
-import { MIYAPUR } from '../districts/active.ts'
+import { MIYAPUR, workerName } from '../districts/active.ts'
 const IDS = () => MIYAPUR ? {} : import.meta.glob<{ ids?: readonly string[] }>('../landmarks/*/ids.ts'), MODELS = () => MIYAPUR ? import.meta.glob<{ default?: Landmark; each?: Landmark[] }>('../districts/miyapur/landmarks/*/index.ts') : import.meta.glob<{ default?: Landmark; each?: Landmark[] }>('../landmarks/*/index.ts')
 const gen = new Map<string, number>()
 const sys: System = {
   name: 'build', first: true,
   async init(ctx) {
-    const p = ctx.params, dir = p.get('bdir') ?? 'world/buildings/', base = ctx.assets.worldBase()
+    const p = ctx.params, dir = p.get('bdir') ?? 'world/buildings/', base = new URL(import.meta.env.BASE_URL, location.href).href
     S.fade = new CellFade(); const blank = new DataTexture(new Uint8Array([0, 0]), 1, 1, RGFormat); blank.needsUpdate = true; S.mats = makeMaterials(ctx, S.fade, blank)
     const g = ctx.ground, h = g.nx ? { x0: g.x0, z0: g.z0, nx: g.nx, nz: g.nz, step: g.step, data: g.h } : null, tiles: string[] = []; for (let i = -9; i <= 8; i++) for (let j = -10; j <= 9; j++) tiles.push(`${i}_${j}`)
     const far = (l: Landmark) => { const [x, z] = l.at, y = g.base(x, z), m = new Mesher(); l.far(m, ctx, y); return { built: m.out(), x, y, z } }
     const n = ctx.quality.lean || ctx.quality.device ? 1 /* each holds a copy of the city (core/rescue.ts) */ : clamp(Math.floor((navigator.hardwareConcurrency || 4) / 3), 2, 3), t0 = performance.now()
     const first = await Promise.all(Array.from({ length: n }, (_, index) => new Promise<Ready>((ok, no) => {
-      const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }); S.workers.push(w); S.busy.push(0); w.onerror = e => no(new Error('building worker: ' + e.message))
-      w.onmessage = e => { const m = e.data; if (m.t === 'ready') ok(m); else if (m.t === 'carry') askLandmarks(m.lm, IDS(), MODELS(), p, far).catch(e => { console.error('[build] landmarks', e); return [] }).then(list => { for (const q of S.workers) q.postMessage({ t: 'claims', list } satisfies Claims) }); else if (m.t === 'letters') setLetters(m); else if (m.t === 'failed') no(new Error(m.error)); else { S.busy[index]--; const f = S.pend.get(m.id); S.pend.delete(m.id); f?.(m); pumpAsks() } }
+      const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: workerName('buildings') }); S.workers.push(w); S.busy.push(0); w.onerror = e => no(new Error('building worker: ' + e.message))
+      w.onmessage = e => { const m = e.data; if (m.t === 'ready') ok(m); else if (m.t === 'carry') askLandmarks(m.lm, IDS(), MODELS(), p, far, undefined, known).catch(e => { console.error('[build] landmarks', e); return [] }).then(list => { for (const q of S.workers) q.postMessage({ t: 'claims', list } satisfies Claims) }); else if (m.t === 'letters') setLetters(m); else if (m.t === 'failed') no(new Error(m.error)); else { S.busy[index]--; const f = S.pend.get(m.id); S.pend.delete(m.id); f?.(m); pumpAsks() } }
       const m: Init = { t: 'init', base, dir, index, of: n, tiles, h, letters: ctx.quality.level > 1 ? 1 : 0.5 }; w.postMessage(m)
     })))
     S.cityMs = performance.now() - t0; S.count = first[0].n - first[0].left; S.left = first[0].left
@@ -154,7 +155,7 @@ const sys: System = {
     // Uploads: at most 2 MB a frame while riding; after a jump, everything that is ready.
     let room = rush ? 64e6 : 2e6; while (S.queue.length && room > 0) { let i = 0; for (let k = 1; k < S.queue.length; k++) if (S.queue[k].q.d < S.queue[i].q.d) i = k; const [q] = S.queue.splice(i, 1); room -= arrive(ctx, q.q, q.m) }
     addSolids(ctx, rush ? 4000 : 160)
-    // A whole step begins and ends within this call, so the dithering materials never reach the screen: needed while their pipelines are missing (?few=1).
+    // A whole step begins and ends within this call, so the dithering materials never reach the screen: needed while their pipelines are missing.
     const step = rush || running.engine?.fades === false ? 1 : clamp(dt, 0, 0.05) / 0.35
     for (const c of S.active) {
       const n = target(c, false), k = target(c, true); let a = S.wNear[c], b = S.wClose[c]; a = a < n ? Math.min(n, a + step) : Math.max(n, a - step); b = b < k ? Math.min(k, b + step) : Math.max(k, b - step); S.wNear[c] = a; S.wClose[c] = b; write(c)

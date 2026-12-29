@@ -52,24 +52,22 @@ export const albums:readonly Album[] = [
       { title:'MDAV courtyard', wide:[544.73,76,176.14,20.24,-8.53,42.12], upright:[542.82,54,176.14,26,-10.2,70] },
       { title:'The school gate', wide:[614.68,145.12,267.6,2.51,3.4,43], upright:[622.8,144.4,267.4,2.36,2.8,66] },
       { title:'Bus bay', wide:[568,136.6,224.7,9.94,-8.8,41], upright:[568,133,226.8,14,-13.4,56] },
-      { title:'Across the badminton net', wide:[555,162.27,161.65,2.39,7.8,35.6], upright:[558.72,163.49,167.3,1.97,6.74,53.4] },
-      { title:'The colony park', cricket:true, wide:[539,37,174.7,45,-28,60], upright:[541,21,176,62,-33,66] },
+      { title:'Across the court', wide:[555,162.27,161.65,2.39,7.8,35.6], upright:[558.72,163.49,167.3,1.97,6.74,53.4] },
+      { title:'Matrusri Park from above', cricket:true, wide:[539,37,174.7,45,-28,60], upright:[541,21,176,62,-33,66] },
     ],
   },
   {
     id:'matrusri-park',label:'Park',x:547.74,z:112.52,radius:67,
     views:[
       {title:'Gully cricket',cricket:true,wide:[536,113.2,86.3,2.65,-14,57],upright:[535.5,113.31,86.3,2.38,-7.61,57]},
-      {title:'The reading pavilion',wide:[530,113,229,1.91,2.5,49],upright:[533,110,229,2.6,1.7,70]},
-      {title:'Morning walkers',wide:[594,90,178,1.59,0,62]},
-      {title:'Colony Park',wide:[610,111,269,1.97,2,46],upright:[616,111,269,2.1,2.22,69]},
+      {title:'Matrusri Park',wide:[610,111,269,1.97,2,46],upright:[616,111,269,2.1,2.22,69]},
     ],
   },
   {
     id:'community', label:'Colony', x:612, z:-62, radius:93,
     views:[
       { title:'MRWA Community Centre', wide:[617.11,-50.5,177,3.18,1.3,42], upright:[617.11,-55.5,177,3.68,1.3,67] },
-      { title:'Matrusri Nagar', wide:[588.6,-157.1,176.6,1.92,6,45], upright:[588.3,-160,176.6,2.12,5,66] },
+      { title:'Matrusri Nagar', wide:[588.6,-166,180,1.92,5,45], upright:[588.6,-168,180,2.12,4,66] },
       { title:'Marigold rangoli', wide:[622.25,-47.1,190,10.11,-23,55], upright:[619.5,-49,181.5,12.89,-23.7,61] },
       { title:'Book exchange', wide:[595.6,-44.5,88,1.55,-4,47], upright:[595.6,-44.2,88,1.62,-5,57] },
     ],
@@ -85,9 +83,9 @@ export const albums:readonly Album[] = [
   {
     id:'miyapur-x',label:'X Roads',x:-55,z:-183,radius:98,
     views:[
-      {title:'Miyapur X Roads',wide:[-68.6,-191.7,181,2.39,1.51,41],upright:[-69.34,-205,181,3.69,0,71]},
-      {title:'Breaking ground',wide:[-79,-162,210,5.99,-7,37],upright:[-72,-166,210,8.24,-7,53]},
-      {title:'The road to Bollaram',wide:[-191,-157.2,76,2.28,6,48],upright:[-208.45,-152,76,3.8,3,63]},
+      {title:'Miyapur X Roads',wide:[-250,-90,68,48,-14,48],upright:[-250,-90,64,52,-16,68]},
+      {title:'Under the footbridge',wide:[-196,-160.5,76,1.9,6,50],upright:[-202,-159,76,2,9,68]},
+      {title:'The flyover works',wide:[-395,-112,257,16,-6,44],upright:[-392,-111,257,18,-8,64]},
     ],
   },
   {
@@ -102,7 +100,7 @@ export const albums:readonly Album[] = [
     views:[
       {title:'Cine Town',wide:[-871.94,-17.32,305.8,4.17,3.8,56],upright:[-870.32,-16.4,305.6,5.61,3,71]},
       {title:'Interval',wide:[-877.9,-30.15,296,2.52,7.9,58]},
-      {title:'The lakeside mural',wide:[-984,-35,84,9.88,0,43],upright:[-1006,-33,84,11.7,0,77]},
+      {title:'Behind the cinema',wide:[-984,-35,84,9.88,0,43],upright:[-1006,-33,84,11.7,0,77]},
     ],
   },
   {
@@ -116,17 +114,16 @@ export const albums:readonly Album[] = [
   {
     id:'miyapur-cheruvu',label:'Cheruvu',x:-430,z:-683,radius:90,
     views:[
-      {title:'Miyapur Cheruvu',wide:[-437.286,-656.434,50.1,2.31,.74,54],upright:[-438.55,-672,105,2.04,0,76]},
-      {title:'The lotus pond',wide:[-422.261,-693.418,128.1,2.62,-3.7,56]},
-      {title:'The fishing perch',wide:[-414.969,-685.11,114.1,1.923,-3,39],upright:[-414.969,-685.11,114.1,1.923,-3,52]},
-      {title:'Along the bund',wide:[-428.778,-676.356,37.1,1.91,-.61,61]},
+      {title:'Miyapur Cheruvu',wide:[-427.5,-668,42,2.6,-5,58],upright:[-427.5,-668,48,2.6,-6,76]},
+      {title:'The immersion tank',wide:[-453,-512,42,5.2,-14,60],upright:[-452,-514,42,5.6,-18,72]},
+      {title:'Along the bank',wide:[-399,-752,8,2.2,-4,60]},
     ],
   },
   {
     id:'calvary',label:'Calvary',x:648,z:874,radius:89,
     views:[
-      {title:'Calvary Temple',wide:[541.72,970.8,22.7,21.55,-10,51],upright:[538.7,977.3,22.7,19.14,-7.27,69]},
-      {title:'The red arch',wide:[556.6,944.5,18.3,4.96,7.9,45],upright:[557.1,938.2,20.1,4.3,7.63,61]},
+      {title:'Calvary Temple',wide:[676.17,908.53,292.7,2.7,7.5,58],upright:[676.17,908.53,292.7,2.7,9,66]},
+      {title:'The white gable',wide:[653.2,903.6,297,1.75,15,62],upright:[653.2,903.6,297,1.75,17,74]},
     ],
   },
 ]

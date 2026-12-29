@@ -572,12 +572,27 @@ def attach(bs, tree, pl):
         if tr: b['pl'].append((x, z, tr, conf))
 
 
+def seen_wall(b, p):
+    """The wall behind a board joins the walls that look onto a road, also when the road is further away than fronts() looks."""
+    c, best = b['ring'], None
+    for k in range(len(c)):
+        d = c[(k + 1) % len(c)] - c[k]; L = float(np.hypot(*d))
+        if L < 2.5: continue
+        q = c[k] + d * float(np.clip(((p['x'] - c[k][0]) * d[0] + (p['z'] - c[k][1]) * d[1]) / L ** 2, 0, 1)); v = math.hypot(p['x'] - q[0], p['z'] - q[1])
+        if best is None or v < best[0]: best = (v, k, L)
+    if best is None or best[0] > 6 or any(e[0] == best[1] for e in b['edges']): return
+    b['edges'].append((best[1], best[2], 'main', 0.0)); b['front'] = 'main'
+
+
 def attach_names(bs, tree, names, why):
     """b['named'] = [(place, metres from the nearest wall that looks onto a road, (edge, length, metres along it) or None)]."""
     for b in bs: b['named'] = []
     I, J = tree.query_nearest(shapely.points([(p['x'], p['z']) for p in names]), max_distance=14, all_matches=False)
     got = dict(zip(I.tolist(), J.tolist()))
+    index = {b['id']: j for j, b in enumerate(bs)} if any(p.get('bid') for p in names) else {}
     for i, p in enumerate(names):
+        if p.get('bid') in index:                             # a board seen from the street says itself which house it hangs on, and that this wall is seen from the street
+            got[i] = j = index[p['bid']]; seen_wall(bs[j], p)
         if i not in got: why[p['id']] = 'no building within 14 m'; continue
         b = bs[got[i]]; c = b['ring']; best = None
         for k, L, cls, d in b['edges']:
@@ -609,6 +624,8 @@ def shops(bs, rows, S, why):
         named, boards = [], []
         for p, q, at in b['named']:
             up = [v for v in re.findall(r'-?\d+', p['level'] or '')]
+            if p.get('wide') and up and int(up[0]) > 0 and at:  # seen from the street: a large board of its own upstairs
+                o.setdefault('boards', []).append({'side': at[0], 'at': round(at[2] / at[1], 3), 'trade': p['trade'], **label(p), 'up': int(up[0]), 'w': round(p['wide'], 1)}); why[p['id']] = 'large board upstairs'; n['upstairs'] += 1; continue
             if q > DEEP or (up and '0' not in up) or (p['trade'] in trades.UPSTAIRS and up != ['0']): boards.append((q, p))
             else: named.append((q, p, at))
         real = [p for p in b['pl'] if p[2] not in trades.STREET] + [p for p in b['pl'] if p[2] in trades.STREET]
@@ -637,7 +654,7 @@ def shops(bs, rows, S, why):
                 spans.append((k, a / L, e / L, tr, p)); return True
             return False
         for q, p, (k, L, at) in sorted(named, key=lambda v: (v[0], v[1]['id'])):      # real names first, each on the wall nearest to its node, nowhere else
-            if place(k, L, at, UNIT.get(p['trade'], 4.2), p['trade'], p): n['real name'] += 1; why[p['id']] = 'front'
+            if place(k, L, at, p.get('wide') or UNIT.get(p['trade'], 4.2), p['trade'], p): n['real name'] += 1; why[p['id']] = 'front'
             else: boards.append((q, p))
         cap = max(12, len(spans) + 4)
         for x, z, tr, conf in sorted(real, key=lambda p: (p[2] in trades.STREET, -p[3])):
@@ -676,7 +693,7 @@ def shops(bs, rows, S, why):
     log('shops', dict(n))
 
 
-def label(p): return {} if p is None else {'name': p['name'], **({'te': p['te']} if p['te'] else {})}
+def label(p): return {} if p is None else {'name': p['name'], **({'te': p['te']} if p['te'] else {}), **({'bc': p['bc']} if p.get('bc') is not None else {})}
 
 
 def names_report(names, why):

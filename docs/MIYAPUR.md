@@ -21,7 +21,7 @@ It opens [Miyapur on this computer](http://127.0.0.1:5199/?district=miyapur). Le
 1. **Choose a destination.** Open **Pause → Stamps** and pick a stop. Choose **Show me the way** for directions or **Go there now** for a shortcut. Try Miyapur X Roads, the metro station or either lake.
 2. **Take a ride.** Hold a thumb on the road, slide sideways to steer and release to coast. On a keyboard, use W or ↑ to ride, A/D or ←/→ to steer and S or ↓ to brake. Stop at the community book exchange to pick up a job.
 3. **Save a postcard.** Open the local views at a stop to collect its stamp. Swipe to change the view, pinch or double-tap to zoom and drag to frame the shot. On a keyboard use the arrows, plus, minus and 0. **Save postcard** downloads a PNG. Collect all ten stamps to save the full sheet.
-4. **Play an over.** Search the map for `cricket` or `క్రికెట్`. Stop at the colony park and choose **Play cricket**. Tap or press Space as the ball indicator reaches the gold line. Six deliveries make an over. Look for a paper kite on the park’s west lane to unlock **Kite Season**.
+4. **Play an over.** Search the map for `cricket` or `క్రికెట్`. Stop at Matrusri Park and choose **Play cricket**. Tap or press Space as the ball indicator reaches the gold line. Six deliveries make an over. Look for a paper kite on the park’s west lane to unlock **Kite Season**.
 
 If you wedge the bike against a wall, **R** puts you back on a nearby road. On a phone, trying to ride while stationary for a few seconds brings up a recovery button.
 
@@ -33,7 +33,7 @@ Miyapur uses `hyd3d.ride.miyapur`, `.stamps` and `.cricket` under that key prefi
 
 The ride area is 3,456 × 2,016 m, about 6.97 km². Its local origin is 17.495° N, 78.362° E with x east and z south. There are 112 terrain tiles, 132.5 km of road centre lines in the road scan, 9,641 building records, seven water levels, two metro decks, roughly 13,200 street props and 57,800 plants. Some road geometry extends past the riding area to connect traffic at the edges. The menu switches between two separate scenes. There is no road linking them.
 
-There are 21 map destinations, 19 job locations, 19 jobs, four trials, twelve hidden finds and ten photo stops with 33 starting compositions. The first delivery adds two. Finding the paper kite adds one more. The jobs, shop stories, cinema posters, painted walls, stamps and cricket are original game content. The scene uses a mixture of open geographic data, measured references and artistic estimates.
+There are 21 map destinations, 19 job locations, 19 jobs, four trials, twelve hidden finds and ten photo stops with 33 starting compositions. The first delivery adds two. Finding the paper kite adds one more. The jobs, shop stories, painted walls, stamps and cricket are original game content. The scene uses a mixture of open geographic data, measured references and artistic estimates.
 
 ### Neighbourhood references
 
@@ -102,9 +102,46 @@ The Metro check includes the elevated track slab drawn by the ground system unde
 
 To compare frame times from the same local server, use `npm run perf -- --route start,miyapur --rides 3`. The default performance routes are unchanged.
 
+### Where the building heights come from
+
+[heights.py](../pipeline/miyapur/heights.py) takes, in this order: a height or storeys written on OpenStreetMap, a reading of the roof by NASA's ICESat-2 laser ([laser.py](../pipeline/miyapur/laser.py), 27 buildings), and the open height map of mid 2023 (Google Research, Open Buildings 2.5D Temporal), corrected with the fit found on laser roofs in the main area. What none of them shows is guessed and marked `guess` in `all.json`: about 290 of 8,300 buildings.
+
+Checked against the few laser roofs in Miyapur itself (16 good enough to judge, so a small sample), the corrected map is off by a median of +0.5 m between 8 and 15 m and +0.3 m between 15 and 30 m, with a spread of 2.0 and 3.8 m. Taller buildings have hardly any reading here.
+
+- **Left out:** outlines drawn by a machine, and small old ones from OpenStreetMap, where the height map shows nothing standing. A large outline that its maker is at least 88 % sure of stays, with a guessed height.
+- **Added:** buildings that stand in the height map and on neither map, traced once into [outlines.json](../pipeline/miyapur/outlines.json). Their positions are good to about 3 m and their shapes are approximate. One drops out by itself as soon as somebody maps the building, which is the better fix.
+- **Not known:** anything built after mid 2023, unless it is on OpenStreetMap.
+
+[seen.py](../pipeline/miyapur/seen.py) then corrects 157 buildings that were looked at one by one on the pictures, and gives all others wall colours in the shares seen there: [how it was read](research/miyapur-buildings.md).
+
+Shop names come from OpenStreetMap and from [boards.json](../pipeline/miyapur/boards.json): boards read on pictures taken from the street, with the wall, the storey, the width and the colours. [boards.py](../pipeline/miyapur/boards.py) puts them on the fronts, upstairs as well. [street.json](../pipeline/miyapur/street.json) corrects storeys, wall colours and names of buildings the same way; it goes over `seen.json` where both know a building. [forecourts.py](../pipeline/miyapur/forecourts.py) parks two-wheelers, cars and auto-rickshaws between those fronts and the road. To add a shop, add a line to `boards.json`: x and z on the wall in metres, the name as painted, the kind as on OpenStreetMap, the month you saw it.
+
+[names.py](../pipeline/miyapur/names.py) puts the names of hospitals, schools, places of worship, hotels, halls and cinemas from OpenStreetMap on the building in which their point lies.
+
 ### Rebuild the district only
 
 The local raw data cache is ignored by Git. With it in place, run `data/.venv/bin/python pipeline/miyapur_bake.py` from the repository root. This regenerates `public/miyapur/` and uses `data/build/miyapur/` for intermediate data. Run the full sequence when editing streets or ground. For a place label alone, run `data/.venv/bin/python pipeline/miyapur_bake.py maps`. Run `streets` before `plants` to rebuild the exclusion list and finish world changes with `pack` to refresh checksums. A full bake runs the following stages.
+
+The ground can be baked again without the building downloads (heights, Overture). The building records then stay as they are and are only set on the new ground:
+
+```sh
+export HYD_DISTRICT=miyapur
+"$py" pipeline/miyapur_bake.py level surfaces paint tables mesh
+"$py" pipeline/miyapur/nh65_works.py
+"$py" pipeline/miyapur/fix_cine.py
+"$py" pipeline/miyapur/fix_calvary.py
+"$py" pipeline/miyapur/allwyn.py
+"$py" pipeline/miyapur/seen.py
+"$py" pipeline/miyapur_bake.py streets plants walks overview pack
+"$py" pipeline/miyapur/crossroads_patch.py
+"$py" pipeline/miyapur/forecourts.py
+"$py" pipeline/miyapur/depot_patch.py
+"$py" pipeline/miyapur_bake.py maps
+"$py" pipeline/miyapur/settle.py
+"$py" pipeline/miyapur/refresh.py
+```
+
+`maps` comes after `crossroads_patch.py`, because it draws the overview from the finished building list. `depot_patch.py` lays the roads, garden, scrub and pond of the metro depot over the ground; after a change to its `layout.json`, bake the ground first, so that it starts from clean tiles. With the building downloads in place, run `miyapur_bake.py buildings` before `fix_cine.py`.
 
 ```text
 level surfaces paint tables mesh buildings streets plants maps neighbourhood far pack

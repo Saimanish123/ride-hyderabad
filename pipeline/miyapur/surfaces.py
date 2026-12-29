@@ -76,7 +76,11 @@ def main():
     islands = cut(cap(envelope, U(dividers)), roads)
     islands = islands.buffer(-.34, quad_segs=2).buffer(.34, quad_segs=2)
     islands = U(p for p in flat(islands) if p.area > 5)
-    layer('median', islands.buffer(-.24, quad_segs=2))
+    # Where the divider is only a strip of concrete between two kerbs nothing grows on it.
+    broad = islands.buffer(-1.15, quad_segs=2).buffer(1.3, quad_segs=2)
+    inner = islands.buffer(-.24, quad_segs=2)
+    layer('median', cap(inner, broad))
+    layer('median_hard', cut(inner, broad))
     layer('kerb_yb', islands)
     paths = cut(U(footpaths), done)
     layer('kerb_bw', cap(paths, roads.buffer(.18, quad_segs=2)))
@@ -97,7 +101,7 @@ def main():
     layer('soil', campus)
     water = U(w['poly'] for w in l['water'])
     layer('water', water)
-    lakes.grounds(layer)
+    lakes.grounds(layer, l['basins'])
     calvary.grounds(layer)
     depot.grounds(layer)
     layer('soil', water.buffer(2.1, quad_segs=3))
@@ -117,7 +121,7 @@ def main():
     for key in ('ballast','plaza','soil','scrub'):
         layer(key, U(plots[key]))
     # Paved metro forecourt and the colony's main shopping strip.
-    layer('plaza', U([box(1070, -255, 1257, -115), box(-140,-167,385,-118)]))
+    layer('plaza', U([box(1070, -255, 1257, -115), box(-44,-167,385,-118)]))
     out.extend(('plot', p) for p in flat(cut(EXTENT, done)))
     error = sum(p.area for _,p in out) - EXTENT.area
     c(f'{len(out)} polygons, net overlap {error:.2f} m²')

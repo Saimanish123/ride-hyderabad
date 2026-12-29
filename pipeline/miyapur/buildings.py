@@ -17,7 +17,8 @@ from shapely import Polygon, box
 
 import bake_buildings as city
 import buildings_lib as lib
-from . import cinemas, skyline
+from . import boards, cinemas, names, seen, skyline
+from .heights import Heights
 from geo import ROOT, WORLD, Grid, load, load_osm, way_xz
 from .level import EXTENT, SCHOOL
 from .surfaces import grounds
@@ -42,6 +43,7 @@ def footprints(roads, water):
     shapely.prepare(restricted)
     bs = [b for b in bs if b['id'] in keep or calvary.free(b) and not restricted.contains(b['poly'].representative_point())]
     bs = skyline.split(cinemas.repair(lib.merge(bs, keep, city.log)))
+    bs += unmapped(bs)
     # Every visible building, including large outlines that straddle lanes,
     # must clear every rideable carriageway. Keep viable pieces on either side.
     corridors = shapely.STRtree([r[0].buffer(r[1] + (.82 if r[2] in ('primary','trunk') else .43), quad_segs=3) for r in roads])
@@ -62,6 +64,21 @@ def footprints(roads, water):
             footprints.append(dict(b, poly=q, id=b['id']+('.part'+str(n) if n else ''), dos={}))
     assert sum(b['id'] == MDAV for b in footprints) == 1
     return footprints
+
+
+def unmapped(bs):
+    """Buildings on no map, from outlines.json; left out as soon as a map has something there."""
+    tree, out = shapely.STRtree([b['poly'] for b in bs]), []
+    for k, ring in json.load(open(f'{ROOT}/pipeline/miyapur/outlines.json')).items():
+        if k[0] == '_': continue
+        q = Polygon(ring)
+        if calvary.reserved(q.centroid.x, q.centroid.y): continue      # the model draws the whole campus
+        near = shapely.union_all([bs[i]['poly'] for i in tree.query(q, predicate='intersects')])
+        if near.intersection(q).area > .25*q.area: continue
+        q = lib.tidy(lib.biggest(q.difference(near.buffer(.3)))) if near.intersects(q) else q
+        if q is not None: out.append(dict(id=k, src='raster', tags={}, poly=q, part=False, n=0, conf=1))
+    city.log('on no map, traced from the height map', len(out))
+    return out
 
 
 def choose(b, rng, h):
@@ -89,7 +106,7 @@ def choose(b, rng, h):
     return 'house', 'villa' if area > 118 and rng.random() < .25 else 'house'
 
 
-def make(b, styles, raster, g):
+def make(b, styles, sizes, g):
     seed = zlib.crc32(b['id'].encode()) & 65535
     rng = random.Random(seed)
     city.base(b,g)
@@ -128,32 +145,20 @@ def make(b, styles, raster, g):
         # The small place of worship is a separate feature in the courtyard.
         b['dos'] = dict(lm='mrwa', name='MRWA Community Center')
         return city.emit(b, styles, 'institute', 'office', seed, rng, 6.6, 1, 'guess')
-    t = b['tags']
-    tag = lib.num(t.get('height'))
-    lv = city.tag_levels(t)
-    reading = raster.under(b['poly'])
-    h = 0
-    if tag and 2.5 < tag < 180:
-        h,src = tag,'tag'
-    elif lv:
-        h,src = 3.15 * lv + .95,'tag'
-    elif b.get('ovh') and b['ovh'] > 2.5:
-        h,src = b['ovh'],'overture'
-    elif reading and reading[3] > .38 and reading[1] > 2.5:
-        h,src = reading[1],'raster'
+    known = sizes.top(b)
+    if known: h, lv, src = known
     else:
-        # guess: small houses are one to three floors, large newer blocks
-        # four to six. Lower estimates are used in unmapped service yards.
-        area = b['poly'].area
-        h = rng.choice([4,7,10]) if area < 108 else rng.choice([10,13,16,19])
-        src = 'guess'
+        # guess: nothing shows how tall it is; mostly newer than the height map of mid 2023, or a yard wall mapped as a house
+        use = city.of_tags(b['tags'], b['poly'].area)[0] or ('shed' if b['poly'].area < 36 else 'house' if b['poly'].area < 150 else 'apartments')
+        lv, src = 1 if b['gone'] else city.guess_levels(b, use, rng), 'guess'
+        h = 3.1*lv + 1
     use, style = choose(b,rng,h)
     s = styles[style]
-    if src == 'tag' and lv and not tag: h = city.height_of(lv, s)
-    if style in ('canopy','tin_shed'): h, lv = min(max(h, 3.1), 10.5), 1
-    if style == 'temple' and src == 'guess': h = 6.4
-    h = max(s['groundH'] + s['parapet'], h)
-    lv = lv or city.storeys(h,s)
+    if src == 'guess': h = city.height_of(lv, s)
+    if style in ('canopy','tin_shed'): h, lv = min(max(b['roof'] or h, 3.0), 10.5), 1
+    elif style in ('temple','mosque'): h, lv = min(h if src != 'guess' else 6.4, 16), None
+    if style not in ('canopy','tin_shed'): h = max(s['groundH'] + s['parapet'], h)
+    h, lv = sizes.snap(h, lv, src if style not in ('canopy','tin_shed') else 'tag', style, s)
     return city.emit(b, styles, style, use, seed, rng, h, lv, src)
 
 
@@ -161,15 +166,20 @@ def main():
     level = load('level')
     g = Grid(level['h']/100)
     roads, _ = lib.roads()
-    raster = lib.Raster()
+    sizes = Heights()
     with open(f'{ROOT}/src/build/styles.json') as f: styles = json.load(f)
-    bs = footprints(roads, level['water'])
+    bs = [b for b in footprints(roads, level['water']) if sizes.stands(b)]
+    city.log('left out', dict(sizes.out))
     tree = shapely.STRtree([b['poly'] for b in bs])
-    names, why = city.named_places()
+    shops, why = city.named_places()
+    shops = boards.add(shops, why)
     city.fronts(bs, tree, roads)
-    city.attach(bs, tree, city.near_places(names))
-    city.attach_names(bs, tree, names, why)
-    rows = [make(b, styles, raster, g) for b in bs]
+    city.attach(bs, tree, city.near_places(shops))
+    city.attach_names(bs, tree, shops, why)
+    names.attach(bs, tree, why)
+    rows = [make(b, styles, sizes, g) for b in bs]
+    seen.early(rows)
+    names.write(bs, rows)
     city.shops(bs, rows, styles, why)
     os.makedirs(f'{WORLD}/buildings', exist_ok=True)
     payload = '[' + ','.join(map(city.fmt, rows)) + ']'
@@ -178,4 +188,5 @@ def main():
     with open(f'{WORLD}/towers.json','w') as f:
         json.dump(skyline.pack(json.loads(payload)),f,separators=(',',':'))
     city.log(len(rows), 'blocks', dict(Counter(r['src'] for r in rows)))
+    city.log('names left out', dict(Counter(why.values()).most_common()))
     city.log('styles', dict(Counter(r['style'] for r in rows)))

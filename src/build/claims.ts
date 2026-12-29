@@ -2,7 +2,7 @@
 // really stands there: module loads, far() runs and covers at least 60 % of the plan at half the height or more. The check itself is shared with the towers
 // (src/towers/claims.ts). So a missing, broken or half-built landmark leaves the plain building where it is, never a hole. See for yourself: node tests/build-claims.ts <id>
 import type { Landmark } from '../landmarks/index.ts'
-import { claims, handOver, names, type Claim } from '../towers/claims.ts'
+import { claims, handOver, names, type Claim, type Known } from '../towers/claims.ts'
 import type { BuildingRec } from './styles.ts'
 type Rec = Pick<BuildingRec, 'id' | 'name' | 'p' | 'holes' | 'y' | 'dy' | 'h' | 'lm'>
 /**
@@ -14,10 +14,10 @@ export const SETTLED: ReadonlySet<string> = new Set(['cyber-towers', 'ikea', 'in
 const folder = (path: string) => path.split('/').at(-2) ?? path
 type Ids = { ids?: readonly string[] }
 /** Asks the landmarks that carry a building or have an ids.ts, and no other: far() is not free, and a few start more than their massing. */
-export function askLandmarks(carry: readonly string[], files: Record<string, () => Promise<Ids>>, models: Parameters<typeof claims>[1], q: URLSearchParams, draw: (l: Landmark) => Parameters<typeof import('../towers/claims.ts').tops>[0][number], warn: (...a: unknown[]) => void = console.warn): Promise<Claim[]> {
+export function askLandmarks(carry: readonly string[], files: Record<string, () => Promise<Ids>>, models: Parameters<typeof claims>[1], q: URLSearchParams, draw: (l: Landmark) => Parameters<typeof import('../towers/claims.ts').tops>[0][number], warn: (...a: unknown[]) => void = console.warn, kept?: Known): Promise<Claim[]> {
   const who: Record<string, () => Promise<Ids>> = {}, own = new Set(carry)
   for (const p of Object.keys(models)) { const id = folder(p), f = Object.keys(files).find(k => folder(k) === id); if (f || own.has(id)) who[p.replace(/index\.ts$/, 'ids.ts')] = async () => ({ ids: ['lm:' + id, ...(f ? (await files[f]()).ids ?? [] : [])] }) }
-  return claims(who, models, q, draw, (a, ...b) => warn(String(a).replace('[towers]', '[build]'), ...b))
+  return claims(who, models, q, draw, (a, ...b) => warn(String(a).replace('[towers]', '[build]'), ...b), kept)
 }
 /** The ids of the buildings that go, and a line for each that a landmark wants but does not cover. */
 export function leftOut(recs: readonly Rec[], list: readonly Claim[]) {

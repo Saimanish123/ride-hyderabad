@@ -2,176 +2,412 @@ import { BUCKET, PATTERN, type Look, type Mesher } from '../../../../core/mesh.t
 import { TEX } from '../../../../core/texindex.ts'
 import { letters, textWidth } from '../../../../build/letters.ts'
 import type { Landmark } from '../../../../landmarks/index.ts'
-import { panel, ring } from '../../geometry.ts'
+import { panel, ring, type Point } from '../../geometry.ts'
 import { label } from '../../lettering.ts'
-import { caps, chalk, gold, ink, bulb } from '../../ornaments.ts'
-import { poster } from '../../billboards.ts'
-import { A, B, AT, align, world, fence, footprint } from './site.ts'
+import { caps, arrow, bulb } from '../../ornaments.ts'
+import { A, B, AT, BAY, DRIVE, FENCE, NORTH, align, world, fence, footprint } from './site.ts'
 
-const stucco:Look={tex:TEX.plaster_clean,col:0xeedec7,bump:.427,age:.34,rough:.799}
-const lintel:Look={...stucco,col:0xb59378,age:.421}
-const cream:Look={...stucco,col:0xfaf0d9,age:.18}
-const accent:Look={col:0x955e50,age:.22,rough:.6}
-const iron:Look={col:0x334351,age:.37,metal:.312,rough:.48}
-const stone:Look={tex:TEX.granite_clad,col:0x765b4d,bump:.43,age:.374,rough:.51}
-const pane:Look={col:0x473b36,rough:.228,metal:.355,glow:.16}
-const rose:Look={col:0xc33945,glow:.354,rough:.481,age:.13}
-const green:Look={col:0x288068,glow:.164,age:.22}
+const render:Look={tex:TEX.plaster_clean,col:0xcdb991,bump:.4,age:.26,rough:.86}
+const inside:Look={...render,col:0xae9d7c,age:.5}
+const brown:Look={col:0x775246,age:.3,rough:.7}
+const roofing:Look={tex:TEX.corrugated,col:0xdcdddb,metal:.25,rough:.5,age:.24}
+const batten:Look={col:0x8d9192,metal:.3,rough:.6,age:.4}
+const terrace:Look={tex:TEX.concrete,col:0xa9a294,rough:.93,age:.6}
+const soffit:Look={col:0xc9bdb0,rough:.9,age:.3}
+const shade:Look={col:0x57504a,rough:.95,age:.5}
+const dark:Look={col:0x1e1c1b,rough:.8,age:.2}
+const green:Look={tex:TEX.granite_clad,col:0x2d3a35,bump:.2,rough:.45,age:.25}
+const step:Look={col:0x37383a,rough:.7,age:.4}
+const steel:Look={col:0x9fa3a5,metal:.6,rough:.36,age:.3}
+const frameGrey:Look={col:0x8d9091,metal:.4,rough:.45,age:.3}
+const glass:Look={col:0x3a474a,rough:.12,metal:.5,age:.1}
+const blue:Look={col:0x232f4a,metal:.2,rough:.45,age:.26}
+const white:Look={col:0xf0f3ee,rough:.5,glow:.1,age:.14}
+const lit:Look={...white,glow:.24}
+const red:Look={col:0xc8202b,rough:.45,glow:.3,age:.1}
+const tank:Look={col:0x1c1d1f,rough:.55,age:.3}
 
-function block(m:Mesher,far=false) {
-  m.look(stone).box(0,-.667,0,2*A,1.337,2*B)
-  m.look(stucco).box(0,.628,-1.492,2*A,15.284,2*B-2.984)
-  m.look(cream).box(0,15.812,-1.492,2*A+.242,.67,2*B-2.701)
-  m.look(accent).box(0,16.449,-1.492,2*A+.415,.121,2*B-2.517)
-  m.look(stucco).box(0,10.54,9.18,2*A,5.423,1.98)
-  m.look(cream).box(0,15.845,9.241,2*A+.202,.645,2.233)
-  m.look(accent).box(0,16.439,9.213,2*A+.358,.128,2.469)
-  m.look(stucco).box(-4.167,3.933,9.672,39.285,7.838,2.895,'')
-  m.look(cream).box(0,4.239,9.838,2*A+.246,.682,3.422,'')
-  m.look(accent).box(0,4.884,9.769,2*A+.405,.146,3.654)
-  m.look(cream).box(0,11.348,9.716,2*A+.263,.627,3.497,'')
-  m.look(accent).box(0,11.919,9.709,2*A+.404,.16,3.674)
-  // The projecting booking-hall canopy at the north end.
-  m.look(stucco).box(19.641,4.834,9.798,8.419,6.659,2.917)
-  for(const x of [-22.756,-16.322,-7.618,1.415,13.23,23.238]) {
-    m.look(stucco).box(x,.541,10.501,1.023,3.952,1.407)
-    m.look(stone).box(x,.469,10.52,1.071,.857,1.486)
+// ---------------------------------------------------------------- pieces
+const slab=(m:Mesher,u0:number,u1:number,v0:number,v1:number,y0:number,y1:number,skip='b')=>
+  m.box((u0+u1)/2,y0,(v0+v1)/2,u1-u0,y1-y0,v1-v0,skip)
+
+/** Profile of the moulded brown courses: out from the wall, up. */
+const COURSE:Point[]=[[0,0],[.1,0],[.1,.13],[.2,.19],[.2,.31],[.33,.37],[.33,.5],[0,.5]]
+/** A course along a path of wall corners, mitred, with closed ends. Its outside is to the right of travel seen from above. */
+function course(m:Mesher,path:Point[],y:number,prof=COURSE) {
+  const n=path.length,out=path.slice(1).map(([x,z],i)=>{
+    const dx=x-path[i][0],dz=z-path[i][1],l=Math.hypot(dx,dz)
+    return [-dz/l,dx/l] as Point
+  })
+  const rows=path.map(([x,z],i)=>{
+    const a=out[Math.max(0,i-1)],b=out[Math.min(n-2,i)],k=1+a[0]*b[0]+a[1]*b[1]
+    return prof.map(([o,h])=>[x+(a[0]+b[0])/k*o,y+h,z+(a[1]+b[1])/k*o] as const)
+  })
+  for(let i=0;i+1<n;i++)for(let k=0;k+1<prof.length;k++)m.quad(rows[i][k],rows[i+1][k],rows[i+1][k+1],rows[i][k+1])
+  for(const [i,back] of [[0,true],[n-1,false]] as const)for(let k=1;k+2<prof.length;k+=2){
+    const r=rows[i],[x,z]=path[i],p=[x,r[k][1],z] as const,q=[x,r[k+1][1],z] as const
+    if(back)m.quad(p,r[k],r[k+1],q)
+    else m.quad(r[k],p,q,r[k+1])
   }
+}
+
+type Hole=[x0:number,x1:number,y0:number,y1:number]
+/** An upright wall looking towards +z at z=0, with openings from left to right. `deep`: reveals go that far back; `back`: what closes them. */
+function pierced(m:Mesher,x0:number,x1:number,y0:number,y1:number,holes:Hole[],look:Look,deep=0,back?:Look) {
+  const face=(a:number,b:number,c:number,d:number)=>{ if(b-a>.01&&d-c>.01)m.quad([a,c,0],[b,c,0],[b,d,0],[a,d,0]) }
+  let x=x0
+  m.look(look)
+  for(const [a,b,c,d] of holes) {
+    face(x,a,y0,y1); face(a,b,y0,c); face(a,b,d,y1)
+    x=b
+  }
+  face(x,x1,y0,y1)
+  if(deep)for(const [a,b,c,d] of holes) {
+    m.look(look).quad([a,c,0],[a,c,-deep],[a,d,-deep],[a,d,0]).quad([b,c,-deep],[b,c,0],[b,d,0],[b,d,-deep])
+    m.quad([a,c,0],[b,c,0],[b,c,-deep],[a,c,-deep]).quad([a,d,-deep],[b,d,-deep],[b,d,0],[a,d,0])
+    if(back){ m.look(back); m.quad([a,c,-deep],[b,c,-deep],[b,d,-deep],[a,d,-deep]) }
+  }
+}
+const facing=(m:Mesher,u:number,v:number,deg:number,draw:()=>void)=>{ m.push().move(u,0,v).turn(deg); draw(); m.pop() }
+
+// ---------------------------------------------------------------- the building
+/** The ridged roof ends short of the north wall: from the lane the photo shows only sky above the course. How far is a guess. */
+const EAVE=14.15,RIDGE=17.1,CREST=-1.1,WEST=-11,EAST=8.2,GABLE=19.7
+/** The three stepped floors, the hall above them and its ridged roof. */
+function mass(m:Mesher,far=false) {
+  // First floor: over the car park, one step higher along its middle, and out over the forecourt in the north.
+  m.look(render)
+  slab(m,-A,-13.4,-B,B,2.85,7.5,'bte')
+  slab(m,-13.4,14.5,-B,B,2.85,8.5,'bte')
+  m.quad([14.5,7.5,B],[14.5,7.5,-B],[14.5,8.5,-B],[14.5,8.5,B])
+  slab(m,NORTH,A,-B,B,6.3,7.5,'btw')
+  m.look(terrace)
+  for(const [a,b,y] of [[-A,-13.4,7.5],[-13.4,14.5,8.5],[14.5,A,7.5]])slab(m,a,b,-B,B,y-.02,y,'bnsew')
+  m.look(soffit).quad([NORTH,6.3,-B],[A,6.3,-B],[A,6.3,B],[NORTH,6.3,B])
+  m.look(shade).quad([-A,2.85,-B],[NORTH,2.85,-B],[NORTH,2.85,B],[-A,2.85,B])
+  m.look(brown)
+  course(m,[[-A,-B],[-A,B],[-12.9,B]],7.3)
+  course(m,[[-13.4,B],[14.5,B],[14.5,9]],8.3)
+  course(m,[[12.9,B],[A,B],[A,-B]],7.3)
+  // The hall. Its west wall runs down flush; on the east a gallery roof lies in front of it.
+  m.look(render)
+  slab(m,-21.2,21.7,WEST,EAST,7.4,EAVE,'bts'+(far?'':'e'))
+  m.quad([-21.2,7.4,EAST],[21.7,7.4,EAST],[21.7,EAVE,EAST],[-21.2,EAVE,EAST])
+  slab(m,-15.3,16.1,EAST,EAST+.75,13.2,EAVE-.05,'n')
+  for(const [a,b] of [[-21.2,-15.3],[16.1,21.7]])slab(m,a,b,EAST,EAST+.85,13.25,EAVE,'n')
+  m.look(brown)
+  course(m,[[16.1,EAST],[16.1,EAST+.85],[21.7,EAST+.85],[21.7,WEST],[19.5,WEST]],EAVE-.05)
+  course(m,[[-21.2,EAST],[-21.2,EAST+.85],[-15.3,EAST+.85],[-15.3,EAST]],EAVE-.05)
+  m.look(roofing)
+  const lo=WEST-.15,hi=EAST+.8
+  m.quad([-21,EAVE,hi],[GABLE,EAVE,hi],[GABLE,RIDGE,CREST],[-21,RIDGE,CREST])
+  m.quad([GABLE,EAVE,lo],[-21,EAVE,lo],[-21,RIDGE,CREST],[GABLE,RIDGE,CREST])
+  m.look(terrace); slab(m,GABLE,21.7,WEST,EAST+.8,EAVE-.02,EAVE,'bnsew')
+  // Gable walls stand a little above the sheets: straight in the north, a shallow arch in the south.
+  const roof=(v:number)=>v>CREST?RIDGE-(RIDGE-EAVE)*(v-CREST)/(hi-CREST):RIDGE-(RIDGE-EAVE)*(CREST-v)/(CREST-lo)
+  for(const [u,t,arch] of [[GABLE,.3,false],[-21.2,.35,true]] as const) {
+    const n=far?6:arch?16:2,top=(i:number):Point=>{
+      const v=lo+(hi-lo)*i/n,s=Math.abs(2*i/n-1)
+      return [v,arch?EAVE+.35+(RIDGE-EAVE+.05)*(1-s**1.8):roof(v)+.32]
+    }
+    m.look({...render,col:arch?0xcdbb99:0xd8d2c4})
+    for(let i=0;i<n;i++) {
+      const [v0,y0]=top(i),[v1,y1]=top(i+1),a=u-t/2,b=u+t/2
+      m.quad([b,EAVE-.1,v1],[b,EAVE-.1,v0],[b,y0,v0],[b,y1,v1]).quad([a,EAVE-.1,v0],[a,EAVE-.1,v1],[a,y1,v1],[a,y0,v0])
+      m.quad([a,y0,v0],[a,y1,v1],[b,y1,v1],[b,y0,v0])
+    }
+  }
+  // Second floor: the corner box in the north and the low gallery roofs along the lane.
+  m.look(render)
+  slab(m,17.4,22.1,-B,B,7.4,10.4,'bt'+(far?'':'e'))
+  slab(m,6.7,12.2,EAST,10.95,8.4,9.95,'btn')
+  slab(m,-11,3.4,EAST,10.75,8.4,9.35,'btn')
+  slab(m,3.3,15.7,EAST,11.1,9.75,9.95,'nt'); slab(m,-11,4.4,EAST,11.1,9.2,9.4,'nt')
+  m.look(terrace)
+  slab(m,3.3,15.7,EAST,11.1,9.9,9.95,'bnsew'); slab(m,-11,4.4,EAST,11.1,9.3,9.4,'bnsew'); slab(m,17.4,22.1,-B,B,10.3,10.4,'bnsew')
+  m.look(brown)
+  course(m,[[17.4,EAST],[17.4,B],[22.1,B],[22.1,-B],[19.5,-B]],10.2)
+  course(m,[[3.3,EAST],[3.3,11.1],[15.7,11.1],[15.7,EAST]],9.85)
+  course(m,[[-11,EAST],[-11,11.1],[4.4,11.1],[4.4,EAST]],9.25)
+  // What closes the ground floor: the wall below the stairs, the blind south wall.
+  m.look(render)
+  slab(m,-A,-A+.25,-B,B,-.7,2.85,'bt')
+  slab(m,NORTH-.25,NORTH,-B,B,-.7,6.3,'bt')
   if(far) {
-    m.look(iron).box(-3.191,5.5,11.093,34.353,2.278,.173)
-    m.look(chalk).box(1.439,14.479,11,10.292,2.497,.458)
-    m.look(rose).box(1.439,15.053,11.21,9.317,1.22,.106)
-    return
-  }
-  for(let i=-3;i<=3;i++)m.look(lintel).box(i*6.79,11.966,10.237,.297,4.031,.225)
-  for(let i=0;i<31;i++) {
-    const x=-22.644+i*1.227
-    m.look(iron).box(x,5.284,11.13,1.249,2.44,.124)
-    m.look(pane).box(x,5.346,11.199,1.164,2.288,.092)
-    m.look(lintel).box(x,6.859,11.254,1.182,.031,.037)
-  }
-  for(let i=0;i<9;i++)m.look(cream).box(-23.191+i*4.77,5.037,11.215,.137,2.981,.308)
-  m.look(cream).box(-4.394,7.749,11.129,39.028,.34,.875)
-  m.look(lintel).box(-3.439,10.674,11.12,40.07,.156,.516)
-  // Long rear and side walls. Air vents on the projection room.
-  for(const [x,z,d,w] of [[0,-B,180,A*2],[-A,-1.461,90,19.453],[A,-1.461,-90,19.453]]) {
-    m.push().move(x,0,z).turn(d)
-    m.look(lintel).box(0,.581,.032,w,.774,.172)
-    for(const y of [4.667,11.521])m.look(cream).box(0,y,.017,w+.146,.437,.467)
-    const n=Math.floor(w/5.1)
-    for(let i=0;i<n;i++){
-      const u=w*((i+.5)/n-.5)
-      m.look(lintel).box(u,11.917,.051,.242,4.012,.198)
-      if(i%3===0)m.look(iron).box(u,7.829,.164,1.651,.878,.37)
-    }
-    m.pop()
+    m.look(dark)
+    for(const s of [-1,1])for(const [a,b] of [[-A+.3,DRIVE-1.3],[DRIVE+1.3,NORTH-.3]])slab(m,a,b,s*8.9-.05,s*8.9+.05,-.6,2.85,'bt')
+    m.look(green)
+    for(const v of [10.3,3.5,-3.3,-10.1])slab(m,20.4,20.8,v-.2,v+.2,-.7,6.3,'bt')
+    m.look(white); board(m)
+    m.look(red).box(7.5,12.3,10.3,4.3,.8,.02,'')
+    m.look(white); slab(m,DRIVE-1.5,DRIVE+1.5,B+.02,B+.12,6.3,7.15,'n')
   }
 }
 
-function signs(m:Mesher){
-  m.push().move(1.504,14.038,11.292)
-  for(const x of [-4.321,-1.433,1.433,4.321]){
-    m.look(iron).bar([x,-2.079,0],[x,1.433,0],.072,.072,6)
-    m.bar([x,-2.058,0],[x,.403,-1.17],.04,.04,5)
+/** Cream piers on the grid, the walls between them, and a hall of pillars that can be driven through. */
+function carpark(m:Mesher) {
+  const ks=Array.from({length:12},(_,i)=>i-7),end=NORTH-.25
+  for(const k of ks) {
+    const u=k*BAY
+    m.look(render)
+    for(const v of [B-.2,-B+.2])slab(m,u-.2,u+.2,v-.2,v+.2,-.7,2.85,'bt')
+    m.look(shade)
+    slab(m,u-.14,u+.14,-B+.05,B-.05,2.5,2.85,'tns')
+    if(k===4)continue
+    m.look(inside)
+    for(const v of [3.4,-3.4])slab(m,u-.2,u+.2,v-.2,v+.2,-.7,2.6,'bt')
   }
-  m.look(green).box(0,-.114,0,11.978,2.945,.308,'').box(0,2.611,0,4.006,1.64,.303)
-  m.look(chalk).box(0,.059,.156,11.71,2.626,.08).box(0,2.7,.154,3.748,1.427,.066)
-  m.look(rose)
-  for(const [s,h,y] of [['SAI',.921,2.968],['RANGA',1.714,.548]] as const) {
-    const gap=s==='SAI'?.31:.42
-    const size=Math.min(h,(s==='SAI'?3.25:10.992)/textWidth(s,1,gap))
-    letters(m,s,0,y,.251,size,.114,.196,gap)
+  for(const s of [1,-1])facing(m,0,s*8.9,s>0?0:180,()=>{
+    // Beside the drive a raised floor between the piers, and a wall with open windows behind it.
+    const piece=(a:number,b:number)=>{
+      const holes:Hole[]=[]
+      for(const k of ks){ const u=(s>0?1:-1)*(k+.5)*BAY; if(u-1.2>a&&u+1.2<b)holes.push([u-1.15,u+1.15,.8,2.3]) }
+      holes.sort((p,q)=>p[0]-q[0])
+      pierced(m,a,b,-.7,2.85,holes,render,.2)
+      m.push().move((a+b)/2,0,-.1).turn(180)
+      pierced(m,(a-b)/2,(b-a)/2,-.7,2.85,holes.map(([p,q,c,d])=>[(a+b)/2-q,(a+b)/2-p,c,d] as Hole).reverse(),inside)
+      m.pop()
+      m.look(terrace); m.box((a+b)/2,-.7,1.1,b-a,1.12,2.2,'bn')
+      m.look({...dark,tex:PATTERN.bars,pitch:.14,fill:.14},BUCKET.CUT)
+      for(const [p,q,c,d] of holes){ panel(m,(p+q)/2,c,-.08,q-p,d-c) }
+    }
+    const lo=s>0?-A+.25:-end,hi=s>0?end:A-.25,c=s*DRIVE
+    piece(lo,c-1.45); piece(c+1.45,hi)
+  })
+  // The hall behind the walls is closed towards the yard's south end and towards the stairs.
+  m.look(inside)
+  m.quad([-A+.26,-.7,B],[-A+.26,-.7,-B],[-A+.26,2.85,-B],[-A+.26,2.85,B])
+  m.quad([end-.01,-.7,-B],[end-.01,-.7,B],[end-.01,2.85,B],[end-.01,2.85,-B])
+}
+
+/** The tall open forecourt in the north: green pillars, and the stair to the balcony. */
+function forecourt(m:Mesher) {
+  for(let i=0;i<7;i++) {
+    const v=10.3-3.4*i
+    m.look(green); slab(m,20.4,20.8,v-.2,v+.2,-.7,5.3,'bt')
+    m.look(render); slab(m,20.42,20.78,v-.18,v+.18,5.3,6.3,'bt')
   }
+  m.look(soffit)
+  for(const v of [6.9,.1,-6.7])slab(m,NORTH,A-.02,v-.15,v+.15,6.02,6.3,'tew')
+  // Open strip above the wall, and the door on the landing.
+  facing(m,NORTH+.01,0,-90,()=>{
+    m.look(dark)
+    for(const [a,b] of [[-6.6,-.2],[.2,6.6],[7,B-.4]])panel(m,(a+b)/2,5.2,.01,b-a,.8)
+    panel(m,-9.75,3.3,.01,1.9,2.2)
+    m.look(brown)
+    for(const s of [-1,1])m.box(-9.75+s*1,3.3,.03,.12,2.3,.06)
+  })
+  const n=20,h=3.3/n,d=.27
+  for(let i=0;i<n;i++) {
+    const u=14.2+(n-i)*d
+    m.look(step); slab(m,u-d-.02,u,8.7,10.8,i*h-(i?0:.6),(i+1)*h,'b')
+    m.look(steel); slab(m,u-.05,u+.005,8.72,10.78,(i+1)*h-.02,(i+1)*h+.006,'bw')
+  }
+  m.look(step); slab(m,NORTH,14.22,8.7,10.8,3.1,3.3,'w')
+  m.look(steel)
+  for(const v of [8.75,10.75]) {
+    const hi=(t:number)=>[14.2+n*d*(1-t),3.3*t,v] as const
+    for(const y of [.5,.95]){ const a=hi(.02),b=hi(1); m.bar([a[0],a[1]+y,v],[b[0],b[1]+y,v],.024,.024,6).bar([b[0],b[1]+y,v],[NORTH+.05,3.3+y,v],.024,.024,6) }
+    for(let i=0;i<=5;i++){ const p=hi(.02+i*.196); m.bar([p[0],p[1],v],[p[0],p[1]+.95,v],.022,.022,6) }
+  }
+  m.look(bulb)
+  for(const [u,v] of [[22.2,6],[22.2,-1],[17,3.4],[17,-5]])m.bar([u,6.3,v],[u,6.24,v],.13,.13,10,true)
+}
+
+/** Ribs, windows, ledges, recesses: what the plain walls do have. */
+function walls(m:Mesher) {
+  m.look(render)
+  for(let k=-6;k<=5;k++)slab(m,k*BAY-.17,k*BAY+.17,EAST-.02,EAST+.2,8.45,13.25,'bnt')
+  // North faces: a tall niche in the hall, three slots in the box below it.
+  facing(m,21.7,0,-90,()=>pierced(m,-EAST,-WEST,10.35,EAVE,[[-3.4,.1,10.45,13.6]],render,.9,{...render,col:0xc9b48d}))
+  facing(m,22.1,0,-90,()=>pierced(m,-B,B,7.4,10.4,[[-6.3,-4.3,9.3,9.95],[-1.6,2.6,9.3,9.95],[5.4,8,9.3,9.95]],render,.55,{...render,col:0xbca988}))
+  // Long flat ledge and the one sliding window on the lane.
+  m.look(render); slab(m,-6,12.7,B,B+.1,6.78,6.86,'n')
+  sash(m,9.35,B,5.4,1.35,1.3)
+  // Shallow recess of the washroom shaft: hood, fin and a small window.
+  m.look(render); slab(m,-9.3,-6.2,B,B+.3,7.05,7.14,'n'); slab(m,-9.35,-9.23,B,B+.3,5.2,7.05,'nb')
+  sash(m,-7.9,B,6.05,.85,.65)
+  // Glazed end of the gallery: a grid of thin grey bars round the corner.
+  m.look(dark); slab(m,12.3,15.35,EAST,10.6,8.5,9.8,'btn')
+  m.look(glass); slab(m,12.2,15.5,EAST,10.85,8.6,9.75,'btnw')
+  m.look(render); slab(m,12.2,15.55,EAST,10.92,8.45,8.72,'bn'); slab(m,15.3,15.55,EAST,8.95,8.5,9.8,'btn')
+  m.look(frameGrey)
+  for(let i=0;i<5;i++){ const u=12.25+i*.82; slab(m,u-.025,u+.025,10.84,10.91,8.72,9.76,'btn') }
+  for(const v of [9,9.9,10.8])slab(m,15.5,15.56,v-.025,v+.025,8.72,9.76,'btw')
+  for(const y of [8.72,9.22,9.72]){ slab(m,12.2,15.56,10.84,10.91,y,y+.045,'n'); slab(m,15.5,15.56,EAST,10.9,y,y+.045,'w') }
+  // Three strips of louvres under the lower gallery roof.
+  for(const [a,b,n] of [[.9,2.8,3],[-3.1,-1.1,3],[-8.1,-4.3,5]]) {
+    m.look(dark); slab(m,a,b,10.7,10.77,8.82,9.18,'n')
+    m.look(frameGrey)
+    for(let i=0;i<=n;i++){ const u=a+(b-a)*i/n; slab(m,u-.03,u+.03,10.72,10.82,8.8,9.2,'n') }
+    for(let j=0;j<4;j++)slab(m,a,b,10.74,10.8,8.86+j*.085,8.875+j*.085,'n')
+  }
+  // Water tanks behind the course, and the pipe that comes down beside them.
+  for(const u of [-7.1,-10]) {
+    m.look(tank).lathe(u,9.4,9.65,[[.54,0],[.56,.08],[.56,.84],[.5,.95],[.22,1.06],[.2,1.12],[0,1.13]],16)
+    for(const y of [.25,.5,.75])m.lathe(u,9.4+y,9.65,[[.56,-.025],[.585,0],[.56,.025]],16)
+  }
+  m.look(white).bar([-5.6,8.55,11.42],[-5.6,9.95,11.42],.05,.05,8).bar([-5.6,9.95,11.42],[-6.5,9.95,9.9],.05,.05,8)
+  // West side, towards the yard and its trees: a plain ledge and a few small windows below it.
+  m.look(render); slab(m,-A,17.4,-B-.18,-B,7.5,7.68,'s')
+  for(const u of [-20.1,-13.4,-6.7,0,6.7])facing(m,u,-B,180,()=>{ sash(m,0,0,5.2,1.1,.8) })
+  // Rainwater pipes at the far corners.
+  m.look(render)
+  for(const u of [-20.6,20.6])m.bar([u,0,-B-.09],[u,EAVE-.2,-B-.09],.06,.06,7)
+  // Battens over the joints of the roof sheets, and the ridge cap.
+  const run=(u:number,v:number)=>{ m.look(batten).bar([u,EAVE+.05,v],[u,RIDGE+.05,CREST],.07,.07,4) }
+  for(let k=-6;k*BAY<GABLE;k++){ run(k*BAY,EAST+.8); run(k*BAY,WEST-.15) }
+  m.look(roofing); m.bar([-20.9,RIDGE+.02,CREST],[GABLE,RIDGE+.02,CREST],.14,.14,6)
+}
+
+/** A sliding window in a dark frame, standing on a wall that looks towards +z. */
+function sash(m:Mesher,x:number,z:number,y:number,w:number,h:number) {
+  m.look(dark).box(x,y,z+.02,w,h,.08,'n')
+  m.look(glass)
+  panel(m,x+w*.235,y+.06,z+.075,w*.43,h-.12)
+  m.look(frameGrey)
+  for(const s of [-1,0,1])m.box(x+s*(w/2-.03),y,z+.06,.05,h,.07,'nb')
+  for(const k of [0,h-.05])m.box(x,y+k,z+.06,w,.05,.07,'n')
+}
+
+// ---------------------------------------------------------------- signs
+/** The white boards of the roof sign: a long one with a step for SAI, and the little box beside it. */
+function board(m:Mesher) {
+  m.box(7.5,12.12,10.2,5,1.12,.22,'')
+  m.box(7.55,13.24,10.2,1.75,.5,.22,'')
+  m.box(10.72,12.42,10.16,1.4,.62,.2,'')
+}
+function signs(m:Mesher) {
+  m.look(lit); board(m)
+  m.look({col:0x1f9a55,rough:.5,glow:.2,age:.15})
+  const edge=(a:Point,b:Point)=>m.bar([a[0],a[1],10.33],[b[0],b[1],10.33],.035,.035,6)
+  const pts:Point[]=[[5,12.12],[10,12.12],[10,13.24],[8.43,13.24],[8.43,13.74],[6.67,13.74],[6.67,13.24],[5,13.24]]
+  ring(pts,(p,q)=>edge(p,q))
+  m.look(red)
+  for(const [s,x,y,w,h,gap] of [['RANGA',7.5,12.27,4.5,.82,.4],['SAI',7.55,13.27,1.5,.4,.36]] as const) {
+    const size=Math.min(h,w/textWidth(s,1,gap))
+    letters(m,s,x,y,10.31,size,.09,.2,gap)
+  }
+  m.look({col:0x2a6fb4,rough:.45,glow:.3})
+  // Lower case, drawn with strokes: d, t, s.
+  m.push().move(10.72,12.52,10.27)
+  const bars:[number,number,number,number][]=[[-.24,.02,-.24,.42],[-.52,.02,-.24,.02],[-.52,.26,-.24,.26],[-.52,.02,-.52,.26],[0,.02,0,.38],[-.12,.27,.14,.27],[0,.02,.13,.02],
+    [.3,.26,.55,.26],[.3,.26,.3,.15],[.3,.15,.55,.15],[.55,.15,.55,.02],[.3,.02,.55,.02]]
+  for(const [a,b,c,d] of bars)m.box((a+c)/2,Math.min(b,d)-.035,0,Math.abs(c-a)+.07,Math.abs(d-b)+.07,.05,'b')
   m.pop()
-  m.look(chalk).box(9.301,14.23,11.327,3.257,1.375,.239,'')
-  m.look({...iron,col:0x3c7caa,glow:.247})
-  caps(m,'70 MM',9.298,14.908,11.459,2.763,.669,.247)
-  m.look(chalk).box(19.512,6.124,11.293,6.687,1.69,.183,'')
-  m.look(rose)
-  label(m,'ranga_te',19.528,6.982,11.404,5.741,1.13)
-  // Cropped marquee and poster cases along the upper walkway.
-  for(const s of [-1,1]) {
-    const x=s<0?-10.269:14.496
-    m.look(iron).box(x,8.201,11.237,7.144,2.237,.303,'')
-    m.look(rose).box(x,8.282,11.432,6.939,2.059,.111)
-    m.look(chalk)
-    caps(m,s<0?'MATINEE':'FIRST SHOW',x,9.373,11.501,5.952,.571)
-    caps(m,s<0?'2 PM':'6 PM',x,8.677,11.502,3.642,.323)
+  // Five posts with braces on the gallery roof.
+  m.look(steel)
+  for(const u of [5.3,6.6,7.9,9.3,11.2]) {
+    m.bar([u,9.9,10.2],[u,12.3,10.2],.045,.045,7)
+    m.bar([u,12.2,10.1],[u,9.95,8.75],.028,.028,5)
   }
+  m.bar([5.3,11.2,10.2],[11.2,11.2,10.2],.03,.03,6)
+  // Over the car park.
+  m.look(white); slab(m,DRIVE-1.52,DRIVE+1.52,B+.02,B+.14,6.3,7.16,'n')
+  m.look(frameGrey)
+  for(const y of [6.3,7.13])slab(m,DRIVE-1.54,DRIVE+1.54,B+.1,B+.16,y,y+.035,'n')
+  m.look(red); for(const sides of [false,true])label(m,'ranga_te',DRIVE,6.72,B+.145,2.75,.56,.035,sides)
+  m.look({...red,glow:.12}); slab(m,DRIVE-.62,DRIVE+.62,10.98,11.03,2.18,2.42,'')
+  m.look(steel)
+  for(const s of [-1,1])m.bar([DRIVE+s*.5,2.42,11],[DRIVE+s*.5,2.85,11],.012,.012,5)
+  m.look(white)
+  caps(m,'CAR PARKING',DRIVE,2.3,11.035,.86,.12)
+  for(const s of [-1,1])arrow(m,DRIVE+s*.53,2.3,11.035,.15,90)
+  // Hanging from the forecourt's ceiling, read from the lane.
+  m.look({...red,glow:.14}).box(21.85,5.02,10,1.9,.86,.05,'')
+  m.look(white)
+  for(const y of [5.02,5.855])m.box(21.85,y,10,1.92,.025,.06,'')
+  caps(m,'WAY TO',21.85,5.71,10.03,.7,.15)
+  caps(m,'BALCONY & DRESS CIRCLE',21.85,5.49,10.03,1.72,.15,.28)
+  arrow(m,21.85,5.17,10.035,.78,180)
+  m.look(brown)
+  for(const s of [-1,1])m.bar([21.85+s*.85,5.88,10],[21.85+s*.85,6.3,10],.014,.014,5)
 }
 
-function lobby(m:Mesher) {
-  m.look(lintel).box(0,.594,9.673,47.68,.101,3.341)
-  for(let i=0;i<3;i++)m.look(cream).box(0,-.177,11.966-i*.289,47.252,.581+i*.139,.37)
-  m.look(ink).box(0,.643,8.292,47.238,3.777,.153)
-  for(let i=0;i<25;i++){
-    const x=(i-12)*1.845
-    m.look({col:i%4===0?0x9f7151:0x583a2f,glow:.326,rough:.26,metal:.242})
-    m.box(x,.76,8.389,1.707,3.001,.173)
-    m.look(iron).box(x,1.93,8.515,1.736,.144,.129)
-    if(i%2===0)m.look(gold).box(x+.698,1.536,8.574,.073,.726,.085)
-  }
-  for(let i=0;i<7;i++)m.look(bulb).box(-20.38+6.76*i,4.169,9.718,3.67,.111,.162,'')
-  m.look(ink).box(18.293,3.376,11.426,6.448,.998,.172,'')
-  m.look(chalk)
-  caps(m,'TICKETS',18.293,3.91,11.52,3.361,.361)
-  for(const x of [16.729,19.832]){
-    m.look(stone).box(x,.591,10.312,2.978,1.316,.717)
-    m.look(glass).box(x,1.841,10.484,2.893,1.634,.242)
-    m.look(gold).box(x,1.78,10.411,3.034,.09,1.044)
-    m.look(ink).bar([x,2.157,10.479],[x,2.157,10.651],.229,.231,12,true)
-  }
+// ---------------------------------------------------------------- along the lane
+const cap=(m:Mesher,x:number,y:number,w:number,d:number)=>{
+  m.look(brown).box(x,y,FENCE,w+.14,.08,d+.14).box(x,y+.08,FENCE,w+.26,.1,d+.26,'')
 }
-const glass={col:0x413947,metal:.21,rough:.31,glow:.121}
-
-const screenings=[[-1.418,7.971,7.92,5.344],[6.522,7.941,7.466,5.279],[-18.371,7.991,6.913,4.632]]
-const bills=screenings.map(([x,y,w,h],i)=>align(m=>poster(m,i,x,y,11.719,w,h)))
+/** Blue square bars between two rails; the tips stand above the upper one. */
+function bars(m:Mesher,a:number,b:number,z:number,y0:number,y1:number,tips:boolean) {
+  m.look({...blue,tex:PATTERN.bars,pitch:.15,fill:.2},BUCKET.CUT)
+  const w=b-a,c=(a+b)/2
+  panel(m,c,y0,z,w,y1-y0)
+  m.push().turn(180); panel(m,-c,y0,-z,w,y1-y0); m.pop()
+  if(!tips)return
+  m.look({...blue,tex:PATTERN.bars,pitch:.15,fill:.13},BUCKET.CUT)
+  panel(m,c,y1,z,w,.17)
+  m.push().turn(180); panel(m,-c,y1,-z,w,.17); m.pop()
+}
 function gates(m:Mesher) {
-  for(const [a,b] of fence) {
-    const w=b-a,n=Math.ceil(w/4.131)
-    m.look(stone).box((a+b)*.5,-.409,15.617,w,1.026,.26)
-    for(let i=0;i<=n;i++){
-      const u=a+i*w/n
-      m.look(lintel).box(u,-.32,15.616,.47,2.61,.462)
-      m.look(stone).box(u,2.137,15.613,.59,.221,.635)
+  for(const [kind,a,b] of fence) {
+    const c=(a+b)/2,w=b-a
+    if(kind==='wall') {
+      m.look(render).box(c,-.6,FENCE,w,2.85,.23)
+      m.look(brown).box(c,2.25,FENCE,w,.07,.31)
+    } else if(kind==='pier') {
+      m.look(render).box(c,-.6,FENCE,w,2.95,.46)
+      cap(m,c,2.35,w,.46)
+    } else if(kind==='stone') {
+      // Clad in courses of brown and dark green stone, and taller than its neighbours.
+      const n=17,h=3/n
+      for(let i=0;i<n;i++) {
+        m.look({...green,col:[0x3f2f28,0x2b302b,0x37332c,0x4a362d,0x1e2a24][(i*7+i*i)%5],age:.2})
+        m.box(c,-.02+i*h,FENCE,w,h-.012,.6,'bt')
+      }
+      m.look({col:0x9a8a72,rough:.9}).box(c,-.6,FENCE,w-.02,3.58,.58)
+      cap(m,c,2.98,w,.6)
+    } else if(kind==='bars') {
+      m.look(render).box(c,-.6,FENCE,w,1.05,.23)
+      m.look(blue)
+      for(const y of [.5,1.95])m.box(c,y,FENCE,w,.05,.05,'')
+      const n=Math.max(1,Math.round(w/3.2))
+      for(let i=0;i<=n;i++)m.box(a+.04+(w-.08)*i/n,.45,FENCE,.08,1.72,.08)
+      bars(m,a,b,FENCE,.5,1.98,true)
+    } else {
+      // A leaf on small wheels. The long one closes the forecourt, the two short ones stand open at the car park.
+      const z=FENCE+(a<0?.16:0),long=w>5,rail=(y:number,t:number)=>m.box(c,y,z,w,t,.06,'')
+      m.look(blue)
+      rail(.17,.09); rail(2.27,.08)
+      if(long)rail(1.42,.06)
+      const n=long?3:1
+      for(let i=0;i<=n;i++)m.box(a+.05+(w-.1)*i/n,.17,z,.09,2.14,.08)
+      bars(m,a,b,z,.2,2.3,false)
+      m.look(dark)
+      for(let i=0;i<=n;i++){ const u=a+.5+(w-1)*i/n; m.bar([u,.09,z-.03],[u,.09,z+.03],.085,.085,10,true) }
     }
-    m.look(iron).box((a+b)*.5,1.882,15.62,w,.113,.102)
-    m.look({...iron,tex:PATTERN.bars,pitch:.137,fill:.229},BUCKET.CUT)
-    panel(m,(a+b)*.5,.618,15.69,w,1.31)
-    m.push().turn(180)
-    panel(m,-(a+b)*.5,.618,-15.677,w,1.31)
-    m.pop()
   }
 }
 
-function details(m:Mesher){
-  for(const x of [-17.67,6.13,18.899]){
-    m.look(ink).bar([x,4.121,11.73],[x,4.662,11.526],.047,.047,5)
-    m.look(rose).box(x,3.118,11.76,2.859,1.181,.141,'')
-    m.look(chalk)
-    caps(m,x<0?'EXIT':x>15?'TICKETS':'ENTRY',x,3.681,11.845,2.464,.347)
-  }
-  // Rows of blue-grey rails at the two box-office counters.
-  for(let i=0;i<5;i++){
-    const x=16.081+i*1.147
-    for(const z of [11.344,14.923])m.look(iron).bar([x,.187,z],[x,1.311,z],.048)
-    for(const y of [.714,1.244])m.look(iron).bar([x,y,11.288],[x,y,14.968],.037)
-  }
-  for(const x of [-16.331,-5.885,6.348,16.319]) {
-    m.look(iron).bar([x,12.023,11.373],[x,12.679,12.323],.038)
-    m.look(ink).box(x,12.481,12.272,.688,.217,.383)
-    m.look(bulb).box(x,12.393,12.269,.58,.123,.241,'')
+/** What is left of the red paving in front of the long gate: slabs that have sunk and cracked. */
+function rubble(m:Mesher) {
+  const at=(n:number)=>{ const v=Math.sin(n*91.7+3.1)*43758.5453; return v-Math.floor(v) }
+  for(let i=0;i<9;i++) {
+    const w=.45+.35*at(i),d=.4+.22*at(i+20)
+    m.push().move(23.2+i*.46+.2*at(i+40),0,16.05+.42*(i%2)+.12*at(i+60)).turn(-6+12*at(i+80)).tilt(-3+6*at(i+90))
+    m.look({tex:TEX.concrete,col:i%4===3?0x9c9284:0xa8604a,rough:.9,age:.6}).box(0,-.05,0,w,.085,d,'b')
+    m.pop()
   }
 }
 
 const landmark:Landmark={
-  id:'sai-ranga',name:'Sai Ranga',at:AT,r:31,reach:288,closeReach:68,
-  far:align(m=>block(m,true)),near:align(block),
-  parts:[align(signs),align(lobby),...bills,align(gates)],close:align(details),
+  id:'sai-ranga',name:'Sai Ranga',at:AT,r:38,reach:288,closeReach:90,
+  far:align(m=>mass(m,true)),near:align(mass),
+  parts:[align(walls),align(carpark),align(forecourt),align(signs),align(m=>{ gates(m); rubble(m) })],
   solids(s,_,y) {
-    ring(footprint,(p,q)=>s.addWall(...world(p),...world(q),y-1,y+16.52))
-    for(const [a,b] of fence)s.addWall(...world([a,15.616]),...world([b,15.616]),y-.526,y+2.362)
-    for(const x of [16.081,20.669])s.addWall(...world([x,11.28]),...world([x,14.98]),y,y+1.298)
+    const wall=(p:Point,q:Point,y0:number,y1:number)=>s.addWall(...world(p),...world(q),y+y0,y+y1)
+    // Upper floors all round; below them only what is drawn: the walls of the car park, its piers, the stair.
+    ring(footprint,(p,q)=>wall(p,q,2.85,15))
+    for(const v of [B,8.9,-8.9,-B])for(const [a,b] of [[-A,DRIVE-1.45],[DRIVE+1.45,NORTH]])wall([a,v],[b,v],-1,2.85)
+    for(const d of [-1.45,1.45])for(const v of [8.9,-B])wall([DRIVE+d,v],[DRIVE+d,v+B-8.9],-1,2.85)
+    wall([-A,-B],[-A,B],-1,2.85); wall([NORTH,-B],[NORTH,B],-1,6.3)
+    for(let k=-6;k<=3;k++)for(const v of [3.4,-3.4])s.addCircle(...world([k*BAY,v]),.24,y-1,y+2.6)
+    for(let i=0;i<7;i++)s.addCircle(...world([20.6,10.3-3.4*i]),.25,y-1,y+5.3)
+    ring([[NORTH,8.7],[19.6,8.7],[19.6,10.8],[NORTH,10.8]],(p,q)=>wall(p,q,-1,2.2))
+    for(const [kind,a,b] of fence) {
+      const v=kind==='gate'&&a<0?FENCE+.16:FENCE,top=kind==='stone'?3.1:2.4,t=kind==='bars'||kind==='gate'?.05:kind==='stone'?.3:kind==='pier'?.23:.115
+      ring([[a,v-t],[b,v-t],[b,v+t],[a,v+t]],(p,q)=>wall(p,q,-1,top))
+    }
   }
 }
 export default landmark

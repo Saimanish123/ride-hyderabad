@@ -1,11 +1,11 @@
 import type { Lamp } from '../../../../props/lightgrid.ts'
 import type { Ground } from '../../../../core/ground.ts'
-import { AT, world } from './site.ts'
+import { before } from './site.ts'
 
+/** Plain lights under the edge of the front, over the ramp and the forecourt. */
 export function lamps(g:Ground):Lamp[] {
-  return [-17,-12,-7,-2,2,7,12,17].map(u=>{
-    const [x,z]=world([u,3.66])
-    const y=g.base(...AT)+5.661
-    return {x,z,y,h:y-g.base(x,z),p:.59,long:1.238,along:-.94,rgb:[1,.709,.436]}
+  return [6,13,20,27].map(s=>{
+    const [x,z]=before(s,.9), y=g.base(x,z)+4.6
+    return {x,z,y,h:4.6,p:.5,long:1.1,along:-1.1,rgb:[1,.84,.62]}
   })
 }

@@ -18,8 +18,8 @@ def world(u, v):
 
 
 def reserved(x,z):
-    # The civic arch, the lane it spans, the community centre and the shrine.
-    return (580 < x < 599 and -141 < z < -128) or (598 < x < 656 and -53.3 < z < -5)
+    # The gateway of Road No 2, the lane it spans, the community centre and the shrine.
+    return (580 < x < 599 and -160 < z < -145) or (598 < x < 656 and -53.3 < z < -5)
 
 
 def grounds(layer):

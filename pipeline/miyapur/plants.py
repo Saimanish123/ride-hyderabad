@@ -78,32 +78,9 @@ class Garden(Town):
             if 536<x<549 or 559<x<570 or 520<x<528: continue
             self.plant(rng.choice(['potareca','potcroton']),x,z,.86,hand=True)
 
-    def colony_park(self):
-        rng = self.rng
-        def put(name,u,v,scale):
-            self.plant(name,*park.world(u,v),scale,hand=True)
-        # Canopy at both ends. Preserve a view across the oval to the school.
-        for x,z,t,s in [(-40,-6,'raintree',.92),(-39,5,'peepal',.86),(-32,21,'neem',1.1),
-                        (-18,-24,'gulmohar',1.04),(-21,17,'pongamia',.91),(-36,-20,'fig',.94),
-                        (33,-10,'gulmohar',1.07),(26,-19,'copperpod',1),(35,15,'neem',1.04),
-                        (43,20,'frangipani',1.05),(42,-20,'bismarck',.91),(35,-23,'ashoka',.91),
-                        (22,21,'datepalm',1),(32,7,'foxtail',1.02),(32,-4,'foxtail',1.14),
-                        (8,-23,'copperpod',.92),(-32,-24,'areca',1.15),(32,21,'frangipani',1.12),
-                        (-10,22,'frangipani',1.03),(-24,-5,'frangipani',1.16),(-41,16,'areca',1.16)]:
-            put(t,x,z,s)
-        for x in np.arange(-48,49,.81):
-            put('ixora' if (x//9)%2 else 'duranta',x,30.1,.86)
-            if abs(x+23)>2.1: put('duranta' if (x//9)%2 else 'ixora',x,-30,.91)
-        for z in np.arange(-28,29,2.1):
-            if abs(z-1.5)>4.25: put(rng.choice(['bougpink','oleander','bougwhite']),48.96,z,rng.uniform(.64,.92))
-            put('hedge',-49,z,.83)
-        for x in np.arange(27,45,1.04):
-            for z in (-.61,3.63):
-                put('ixora' if x%3<2 else 'duranta',x,z,1.07)
-        for u,v,r in [(36.8,-14.3,4.1),(37.5,12.9,3.87),(-29.7,9,6.9)]:
-            for a in np.arange(.3,2*math.pi-.2,.98/r):
-                if abs(math.sin(a)) < .24: continue
-                put('ixora' if math.sin(a*4)>0 else 'duranta',u+r*math.cos(a),v+r*math.sin(a),.89)
+    def matrusri_park(self):
+        # Only the trees along the edges: the ground itself is bare.
+        for kind,x,z,scale in park.trees(): self.plant(kind,x,z,scale,hand=True)
 
     def station_gardens(self):
         # Maintained beds and palm trees in the two forecourts. Each gap
@@ -201,7 +178,7 @@ def main():
     g.curbs()
     g.wild()
     g.station_gardens()
-    g.colony_park()
+    g.matrusri_park()
     civic.plants(g)
     junction.plants(g)
     cinemas.plants(g)

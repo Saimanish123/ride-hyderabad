@@ -19,6 +19,10 @@ EXTENT = box(TX0, TZ0, TX1, TZ1)
 SCHOOL = 883215528
 PARK = 883215530
 DEPO = 230593448
+HIGHWAY = 13.4, 4  # metres and lanes of one carriageway of NH 65
+# The flyover works dug up the median in December 2026 (docs/research/landmarks/highway.json). guess: their sheets take the inner lane on both sides,
+# between these crossings of the map; by direction, x from and to. The outer kerbs stay where they are.
+WORKS, WORKS_X = (10.2, 3), {1: (-916, -427), -1: (-960, -384)}
 MAIN = ('trunk', 'primary', 'secondary', 'tertiary', 'link')
 
 
@@ -43,6 +47,7 @@ def dem():
 
 
 def hydro(ways):
+    basins = []
     x, z = np.meshgrid(TX0 + STEP * np.arange(NX), TZ0 + STEP * np.arange(NZ))
     h = dem()(x, z)
     # Some OSM shorelines just graze the road centre. Keep the whole lane dry.
@@ -76,7 +81,7 @@ def hydro(ways):
         bed = np.clip(.135 * d, -2.6, .44)
         h[m] = (y + bed) * (1 - t) + np.maximum(y + .25, h[m]) * t
         water.append(dict(poly=p, name=w['tags'].get('name', ''), osm=w['id'], y=y))
-    water.sort(key=lambda w: w['osm'] != 271680421)
+        if w['id'] in lakes.BY_WAY: basins.append((len(water)-1, m, d))
 
     # Campus grading. The galleries stand on a common plinth. Change grade
     # outside the four streets so that crosswalks and the boundary have no steps.
@@ -90,11 +95,18 @@ def hydro(ways):
     for _ in range(14):
         steep = np.hypot(*np.gradient(h)) / STEP
         h = h + smooth((steep - .084) / .04) * (gaussian_filter(h, 1.35) - h)
-    lakes.grade(x, z, h)
+    # Two lakes are drawn from pictures: a dug-out basin and a marsh, see lakes.py. What is left of their water replaces the outline of the map.
+    for k, (i, m, d) in enumerate(basins):
+        p, way, y = (water[i][f] for f in ('poly', 'osm', 'y'))
+        shaped, water[i] = lakes.bed(way, p, x[m], z[m], d, y)
+        t = smooth((d - 4) / 9)
+        h[m] = (y + shaped) * (1 - t) + h[m] * t
+        basins[k] = dict(poly=p, osm=way, y=y)
+    water.sort(key=lambda w: w['osm'] != 271680421)
     calvary.grade(x,z,h)
     depot.grade(x,z,h)
     h = np.rint(h * 100).astype('<i2')
-    return h, water
+    return h, water, basins
 
 
 def way_info(w):
@@ -119,6 +131,7 @@ def way_info(w):
               'link': 5.6, 'residential': 5.6, 'service': 4.4, 'foot': 1.8}
     width = num(t.get('width')) or widths[cls]
     if cls == 'trunk' and not one: width = max(width, 12)
+    if cls == 'trunk' and one: width, lanes = HIGHWAY
     if hw == 'track': width = 3.6
     if w['id'] in (213155348, 213155383): width = 6.6
     name = norm_name(t.get('name'))
@@ -132,6 +145,35 @@ def way_info(w):
                 kmh=int(num(t.get('maxspeed')) or KMH[cls]), ways=[w['id']])
 
 
+def highway(ways):
+    """NH 65 as measured in two pictures whose cameras were solved at Cine Town (aerial pictures, December 2026): about
+    13.5 m of tar and four lanes on each side of a kerbed divider of 1.5 m, wider and planted where the metro's piers stand in it. The two lines on
+    the map lie some 19 m apart, so each is moved towards the divider; the outer edges stay where they were. Returns the new place of each vertex."""
+    trunk = [way_xz(w) for w in ways if w['tags'].get('highway') == 'trunk' and w['tags'].get('oneway') in ('yes', '1')]
+    new = {}
+    for k, p in enumerate(trunk):
+        other = shapely.union_all([LineString(q) for i, q in enumerate(trunk) if i != k])
+        across = np.gradient(p, axis=0)
+        across = np.stack([-across[:, 1], across[:, 0]], 1) / np.hypot(*across.T)[:, None]
+        gap = []
+        for q, n in zip(p, across):
+            hit = LineString([q + 8*n, q + 30*n]).intersection(other)
+            gap.append(np.nan if hit.is_empty else Point(q).distance(hit))
+        gap = np.array(gap)
+        ok = np.flatnonzero(~np.isnan(gap))
+        if not len(ok): continue
+        gap = np.interp(np.arange(len(p)), ok, gap[ok])
+        divider = np.interp(p[:, 0], [360, 395], [1.6, 3.4])
+        shift = np.clip(gap/2 - divider/2 - HIGHWAY[0]/2, -1, 3)
+        lo, hi = WORKS_X[1 if p[-1, 0] > p[0, 0] else -1]
+        shift -= np.where((p[:, 0] > lo + 2) & (p[:, 0] < hi - 2), (HIGHWAY[0] - WORKS[0])/2, 0)
+        for q, n, s in zip(p, across, shift): new.setdefault(place(q), []).append(n*s)
+    return {k: np.mean(v, 0) for k, v in new.items()}
+
+
+def place(q): return round(float(q[0]), 2), round(float(q[1]), 2)
+
+
 def roads(ways, g):
     nodes = load_osm('nodes')
     coords = lambda e: tuple(float(i) for i in ll2xz(e['lat'], e['lon']))
@@ -140,10 +182,11 @@ def roads(ways, g):
     # Clip first, retaining junction vertices. Split only at junctions and way
     # ends, not at each bend. Endpoints are keyed on matching map coordinates.
     lines, shared = [], Counter()
+    moved = highway(ways)
     for w in ways:
         info = way_info(w)
         if not info: continue
-        p = way_xz(w)
+        p = np.array([q + moved.get(place(q), 0) for q in way_xz(w)])
         if w['tags'].get('oneway') == '-1': p = p[::-1]
         shape = LineString(p)
         if not shape.intersects(EXTENT): continue
@@ -177,6 +220,9 @@ def roads(ways, g):
             if key in seen: continue
             seen.add(key)
             p = spaced(fillet(p, 11 if info['cls'] in MAIN else 5, .65), .55, 7)
+            if info['cls'] == 'trunk' and info['oneway']:
+                lo, hi = WORKS_X[1 if p[-1][0] > p[0][0] else -1]
+                if min(p[0][0], p[-1][0]) > lo and max(p[0][0], p[-1][0]) < hi: info = dict(info, w=WORKS[0], lanes=WORKS[1])
             edges.append(dict(**info, p=p, y=g.at(*p.T), a=a, b=b))
             degrees.update((a,b))
             if info['rab']: graph[a][2] |= 2; graph[b][2] |= 2
@@ -226,7 +272,7 @@ def rail(ways, g):
 def main():
     clock = Clock()
     ways = load_osm('roads')
-    h, water = hydro(ways)
+    h, water, basins = hydro(ways)
     g = Grid(h / 100)
     clock(f'{len(water)} lakes, relief {h.min()/100} to {h.max()/100} m')
     network = roads(ways,g)
@@ -234,4 +280,4 @@ def main():
     km = sum(cum(e['p'])[-1] for e in edges if e['cls'] != 'foot') / 1000
     clock(f"{len(network['nodes'])} nodes, {len(edges)} edges, {km:.1f} road km")
     main_track = rail(ways,g)
-    save('level', dict(**network,h=h,water=water,decks=[main_track,depot.fit(ways,g,main_track)]))
+    save('level', dict(**network,h=h,water=water,basins=basins,decks=[main_track,depot.fit(ways,g,main_track)]))

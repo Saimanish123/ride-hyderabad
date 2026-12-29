@@ -257,16 +257,7 @@ export class Bike {
   private readInput(dt: number) {
     const I = this.input, v = Math.abs(this.out.speed); let s = clamp(I.steer || 0, -1, 1); const t = clamp(I.throttle || 0, 0, 1), b = clamp(I.brake || 0, 0, 1)
     const ag = clamp(I.agile, 0.25, 3), bi = clamp(I.bite, 0.25, 3)
-    if (I.analogue) {
-      s = clamp(s * (0.65 + 0.35 * Math.abs(s)) * ag, -1, 1)
-      // At speed a small correction can reverse before the rider has finished leaning.
-      // Ease the centre of the stick on the two most responsive bikes. Preserve full lock.
-      const soften = this.P.id === 'bullet' ? 0.25 * smooth(8, 12, v) : this.P.id === 'cycle' ? 0.38 * smooth(4, 6, v) : 0
-      s *= 1 - soften * clamp(I.assist, 0, 1) * (1 - s * s)
-      this.wish = to(this.wish, s, 14 * ag * dt, 14 * ag * dt)
-      this.thr = to(this.thr, t, 9 * dt, 14 * dt)
-      this.brk = to(this.brk, Math.min(1, b * bi), 16 * bi * dt, 16 * dt)
-    } else {
+    if (I.analogue) { s = clamp(s * (0.65 + 0.35 * Math.abs(s)) * ag, -1, 1); this.wish = to(this.wish, s, 14 * ag * dt, 14 * ag * dt); this.thr = to(this.thr, t, 9 * dt, 14 * dt); this.brk = to(this.brk, Math.min(1, b * bi), 16 * bi * dt, 16 * dt) } else {
       // A key is all or nothing. The faster you go the longer it takes to reach full lean, so a tap stays a small correction.
       const back = s === 0 || s * this.wish < 0, k = dt * ag / (back ? 0.06 + 0.004 * v : 0.06 + 0.008 * v)
       this.wish = to(this.wish, s * Math.min(1, 0.5 + 0.5 * ag), k, k); this.thr = to(this.thr, t, 5 * dt, 9 * dt); this.brk = to(this.brk, b * Math.min(1, 0.3 + 0.7 * bi), 16 * bi * dt, 14 * dt)
@@ -469,13 +460,7 @@ export class Bike {
     if (help > 0) { bf *= clamp(1 + ((F.w * F.R - uF) / vd + 0.1) / 0.06, 0.05, 1); br *= clamp(1 + ((R.w * R.R - u) / vd + 0.1) / 0.06, 0.05, 1); this.rl = this.brk > 0.05 ? clamp(this.rl + (R.N / R.ns - 0.1) * (R.N < 0.1 * R.ns ? 30 : 5) * h, 0.3, 1) : 1; bf *= this.rl }
     bf += clamp(I.brakeF, 0, 1) * P.brakeF; br += clamp(I.brakeR, 0, 1) * P.brakeR
     if (this.hold) { bf = Math.max(bf, 0.5 * m * G * F.R); br = Math.max(br, 0.5 * m * G * R.R) }
-    let push = 0
-    if (I.reverse || this.rev) {
-      // Walking back with the bars turned scrubs the front tyre. Push a
-      // little harder at full lock and on an uphill reverse, at the same pace.
-      const extra = help * (0.48 * Math.abs(sd) + clamp(-G * sT, 0, 0.7))
-      push = m * clamp((-BACK - u) * 3, -1.3 - extra, 2.4)
-    }
+    let push = 0; if (I.reverse || this.rev) push = m * clamp((-BACK - u) * 3, -1.3, 2.4)
     // in shallow water the wheels find no hold: the rider wades and pushes
     else if ((F.surf === WATER || R.surf === WATER) && this.thr > 0.05 && !flying) push = m * clamp((1.1 - u) * 5, 0, 3.4) * this.thr
     // a bank too steep or too soft to pedal up from standstill: get off and push, at walking pace

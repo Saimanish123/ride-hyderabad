@@ -16,7 +16,7 @@ export const designs:Record<string,Mark>={
     line:'M-29 2V17L-6 21L-1 25H1L6 21L29 17V2M0 -21V-28M-8 -19L-12 -26M8 -19L12 -26M-15 -14L-21 -19M15 -14L21 -19M-18 -8L-25 -10M18 -8L25 -10',
   },
   'matrusri-park':{
-    name:'Colony Park',subject:'Six balls of cricket',ink:'#306948',
+    name:'Matrusri Park',subject:'Six balls of cricket',ink:'#306948',
     block:'M-24 13L1 -12L11 -2L-14 23Q-19 24 -24 13ZM5 -13L17 -25L24 -18L12 -6ZM6 16A9 9 0 1 0 24 16A9 9 0 1 0 6 16M10 8Q13 17 22 19L21 22Q11 20 8 11Z',
     line:'M-24 3L-11 -10M-27 -4L-17 -14M-25 -15L-18 -22',
   },
@@ -51,14 +51,15 @@ export const designs:Record<string,Mark>={
     line:'M-4 9V15M1 9V15M-24 16Q-13 19 6 15L22 9M-10 24Q-4 21 2 24T16 23',
   },
   'miyapur-cheruvu':{
-    name:'Miyapur Cheruvu',subject:'The lotus pond',ink:'#176961',
-    block:'M0 -27Q-15 -9 0 6Q15 -9 0 -27M-20 -18Q-9 -13 -4 7Q-19 1 -20 -18ZM20 -18Q9 -13 4 7Q19 1 20 -18ZM-28 -7Q-13 3 -4 12Q-23 14 -28 -7M28 -7Q13 3 4 12Q23 14 28 -7',
-    line:'M-25 17Q-19 14 -13 17T0 17T13 17T25 17M-14 24Q-7 21 0 24T14 24',
+    name:'Miyapur Cheruvu',subject:'The immersion tank',ink:'#176961',
+    block:'M-27 -22H27V24H-27ZM-22 -17V19H22V-17ZM-17 -13H17V15H-17ZM-12 -8V10H12V-8ZM-4 -22H4V-2H-4Z',
+    line:'M-8 5Q-4 2 0 5T8 5M-25 29H25',
   },
   calvary:{
-    name:'Calvary Temple',subject:'The red arch',ink:'#9d3a35',
-    block:'M-25 17V-7L0 -21L25 -7V17H15V4A15 15 0 0 0 -15 4V17ZM-27 19H-13V23H-24ZM27 19H13V23H24Z',
-    line:'M-26 -12L0 -27L26 -12M0 18V-3M-6 3H6',
+    name:'Calvary Temple',subject:'The white gable',ink:'#9d3a35',
+    // The A-shaped gable with its opening, the two folded wings and the cross on the tip.
+    block:'M0 -21L13 19H5L0 7L-5 19H-13ZM6.4 -6L26 -12L13.6 15ZM-6.4 -6L-26 -12L-13.6 15Z',
+    line:'M0 -22V-31M-3.6 -27.6H3.6M-15 23Q0 28 15 23M19 19L28 18L25 5M-19 19L-28 18L-25 5',
   },
 }
 

@@ -1,4 +1,5 @@
 // Builds towers away from the frame loop. One message in, finished buffers out.
+import { openJson } from '../core/pack.ts'
 import { Mesher, transfer, type Built } from '../core/mesh.ts'
 import { BASE, build, CLOSE, FAR, HULL, INFO, NEAR, newExtra, plan, walls, type Plan } from './kit.ts'
 import { craneJib } from './under.ts'
@@ -19,7 +20,7 @@ const gy = (x: number, z: number) => {
 }
 const group = (size: number, info: Info[]) => { const m = new Map<string, number[]>(); info.forEach((q, i) => { const k = `${Math.floor(q.x / size)}_${Math.floor(q.z / size)}`; const l = m.get(k); if (l) l.push(i); else m.set(k, [i]) }); return [...m].map(([key, list]) => ({ key, list })) }
 async function start(a: Start) {
-  const t0 = performance.now(); tex = a.tex; H = a.h; const type = loadType(a.fonts ?? new URL('../assets/props/', a.url).href), { stay: list, gone, note } = handOver<Tower>(a.towers ?? ((await (await fetch(a.url)).json()).towers ?? []), a.claims), bad: string[] = [], info: Info[] = []; P = []; await type
+  const t0 = performance.now(); tex = a.tex; H = a.h; const type = loadType(a.fonts ?? new URL('../assets/props/', a.url).href), { stay: list, gone, note } = handOver<Tower>(a.towers ?? ((await openJson(await (await fetch(a.url)).arrayBuffer())).towers ?? []), a.claims), bad: string[] = [], info: Info[] = []; P = []; await type
   for (const t of list) try { const p = plan(t, gy), c = centre(p.poly), w = walls(p, gy); P.push(p); info.push({ id: t.id, x: c[0], z: c[1], r: Math.max(...p.podPoly.map(q => Math.hypot(q[0] - c[0], q[1] - c[1]))), y: t.y, top: p.topY, walls: new Float32Array(w), note: p.note }) } catch (e) { bad.push(`${t.id}: ${(e as Error).message}`) }
   const blocks = group(a.block, info), cells = group(a.cell, info), far = new Mesher(), hull = new Mesher(), dry = new Mesher(), jib = new Mesher(), out = newExtra(), cell: number[][] = [[], [], []]
   blocks.forEach((b, bi) => { for (const i of b.list) { try { build(far, P[i], FAR, gy, tex); build(hull, P[i], HULL, gy, tex); build(dry, P[i], INFO, gy, tex, out) } catch (e) { bad.push(`${P[i].t.id} far: ${(e as Error).message}`) } } far.b.forEach((q, k) => { const c = cell[k]; while (c.length < q.nv) c.push(bi) }) })

@@ -328,10 +328,11 @@ export interface ShopSpan {
   side: number; from: number; to: number; trade: Trade
   name?: string              // a real business, exactly as OpenStreetMap has it: one front, one board
   te?: string                // its Telugu name, only where it is mapped
+  bc?: number                // colours of the board as seen on the place: index into BOARD (signs.ts)
 }
 
 /** A small board beside the entrance for a business upstairs. Entries with the same `side` and `at` are lines of one tenant board. */
-export interface Board { side: number; at: number; trade: Trade; name: string; te?: string }
+export interface Board { side: number; at: number; trade: Trade; name: string; te?: string; /** a large board of its own on this storey (1: first floor), `w` metres wide, in the colours `bc` */ up?: number; w?: number; bc?: number }
 
 /** One entry of public/world/buildings/t_i_j.json. */
 export interface BuildingRec {
