@@ -2,18 +2,17 @@
 
 The boundary is from OSM. A picture from above (aerial pictures, December 2026)
 shows no lawn, no paths, no beds and no benches, only trees along the edges.
-All dimensions in metres, using the same local frame as the 3D wall.
+All dimensions in metres, in the park's own frame like the 3D wall.
 """
 import math
 import json
-from pathlib import Path
 
 from shapely import Point, box
 from shapely.affinity import rotate, scale, translate
 
-from geo import ROOT
+from .frame import MODELS
 
-SITE = json.loads(Path(ROOT,'src/districts/miyapur/landmarks/matrusri-park/site.json').read_text())
+SITE = json.loads((MODELS/'matrusri-park/site.json').read_text())
 CX, CZ = SITE['origin']
 
 # Trees seen along the edges, read off that picture to about three metres. The kinds are a
@@ -24,7 +23,7 @@ TREES = [('raintree',48.6,5.4,.95), ('neem',48.4,-24,.8), ('neem',41.5,-26,.85),
          ('neem',-48,13.6,1), ('neem',-48.3,1.7,1), ('neem',-48,-9,.9)]
 
 
-def local(p):
+def placed(p):
     return translate(rotate(p, SITE['angle'], (0,0)), CX, CZ)
 
 
@@ -45,12 +44,12 @@ def walks():
     x, z = SITE['field']
     rx, rz = SITE['radius']
     track = scale(Point(x,z).buffer(1,quad_segs=14),rx+2.15,rz+2.15).exterior
-    return local(loop), local(track)
+    return placed(loop), placed(track)
 
 
 def grounds(layer):
     a, b = SITE['half']
-    layer('soil',local(box(-a,-b,a,b)))
+    layer('soil',placed(box(-a,-b,a,b)))
 
 
 def crowd_paths():

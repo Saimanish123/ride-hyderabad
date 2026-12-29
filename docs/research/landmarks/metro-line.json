@@ -1,0 +1,92 @@
+{
+ "id": "metro-line",
+ "osm": [
+  "way/436410992",
+  "way/1178126723"
+ ],
+ "parts": [],
+ "facts": [
+  {
+   "what": "End of the Red Line",
+   "value": "The deck ends about 700 m west of the platforms of Miyapur station, at (393.5,-169.0) in metres of the district.",
+   "evidence": "measured",
+   "source": "https://www.openstreetmap.org/way/436410992"
+  },
+  {
+   "what": "Piers at the end",
+   "value": "0.9, 18.3, 40.2 and 71.1 m from the end of the deck, +-1 m; the last stands right under the end.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "what": "Buffer stops",
+   "value": "One on each track, 22.7 to 27.2 m from the end. No train passes them.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "what": "Masts at the end",
+   "value": "15, 45 and 78 m from the end, one on each parapet opposite each other, on small brackets outside it. Tops 6.5 m over the parapet, +-0.5 m. Empty brackets of the same kind about 7 m either side of them.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "what": "Hoarding",
+   "value": "Covers the whole end of the deck, 9.2 m wide and 4.2 m high, its top level with the parapet. A tall narrow red poster hangs on the last pier; a small board stands in the planted nose of the median.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "what": "What the hoarding, the poster and the board say",
+   "value": "Invented: KOTHA ILLU TOWERS, PATTU SAREES, KEEP THE MEDIAN CLEAN. The real advertisers are not shown.",
+   "evidence": "guess"
+  },
+  {
+   "what": "Contact wire",
+   "value": "5.0 m over the rail, where the head of the pantograph of the game's trains is, in the stations as well (they had 5.9 m before).",
+   "evidence": "estimated"
+  },
+  {
+   "what": "Shape of masts, arms, insulators and wires",
+   "value": "H-section posts of galvanised steel, a hinged arm with two brown insulators and a steady arm, one carrying wire with droppers over the contact wire, an earth wire along the heads.",
+   "evidence": "counted",
+   "source": "photographs of the metro in data/raw/photos/metro"
+  },
+  {
+   "what": "Masts elsewhere",
+   "value": "The spacing of the first three pairs, at most 31 m, closer in bends so that the straight wire stays within 0.3 m of the middle of the track.",
+   "evidence": "guess"
+  },
+  {
+   "what": "Turnout to the depot",
+   "value": "Two portals over four tracks where one mast on each side cannot reach.",
+   "evidence": "guess"
+  },
+  {
+   "what": "Sizes of sections, sag, number plates, tension weights",
+   "value": "Usual for a 25 kV line of a metro; not measured.",
+   "evidence": "guess"
+  },
+  {
+   "what": "Height of the deck at the end",
+   "value": "The pictures show the top of the parapet 10.3 m (+-0.5) over the road for the first 130 m; the baked deck lies about 5 m higher. The model follows the deck and will come down with it.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  }
+ ],
+ "viewpoints": [
+  {
+   "photo": "aerial pictures, December 2026 (not in the repository)",
+   "ll": "17.497204,78.365029,131.5",
+   "alt": 56.4,
+   "pitch": -18.9,
+   "fov": 29.1
+  }
+ ],
+ "unknown": [
+  "real height of the deck between the end and the station",
+  "where the masts stand along the Blue Line",
+  "height and stagger of the real wires",
+  "back of the hoarding"
+ ]
+}

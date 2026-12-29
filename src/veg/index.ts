@@ -6,7 +6,7 @@ import { BufferAttribute, DynamicDrawUsage, InstancedBufferGeometry, InstancedIn
 import { LAYER, type Ctx, type System, type TileKey } from '../core/types'
 import { PLANTS } from '../core/kinds'
 import { CHUNK } from './expand'
-import { Grass, type Ring } from './grass'
+import { Grass, lawn, type Ring } from './grass'
 import { LESS, PICTURED, has, inCascade, limits, sunAxes } from './limits'
 import { shrubMark, shrubsReset } from './shrubs'
 import type { VegData } from './load.worker'
@@ -62,11 +62,11 @@ class Veg implements System {
   private read(raw: ArrayBuffer, k: number) {
     // PLT3, written by pack() in pipeline/scatter_plants.py: counts per 32 m cell, then one plane per byte: x and z inside the cell, height difference (2 cm, zigzag), kind, turn, scale (128 more: half bare)
     const v = new DataView(raw); if (v.getUint32(0, true) !== 0x33544c50) throw new Error('plants_all.bin is of another format')
-    const n = this.n = v.getUint32(4, true), x0 = this.x0 = v.getFloat32(8, true), z0 = this.z0 = v.getFloat32(12, true), w = v.getFloat32(16, true), h = v.getFloat32(20, true), cells = Math.round(w / CELL) * Math.round(h / CELL), many32 = new Uint16Array(raw, 24, cells), B = 24 + 2 * cells, P = (k: number) => new Uint8Array(raw, B + k * n, n), px = P(0), pz = P(1), lo = P(2), hi = P(3), kd = this.k = P(4), hd = P(5), sc = P(6); const G = B + 7 * n, R = G + 288 * 320; if (raw.byteLength >= R) this.green = new Uint8Array(raw, G, 288 * 320)
+    const n = this.n = v.getUint32(4, true), x0 = this.x0 = v.getFloat32(8, true), z0 = this.z0 = v.getFloat32(12, true), w = v.getFloat32(16, true), h = v.getFloat32(20, true), cells = Math.round(w / CELL) * Math.round(h / CELL), many32 = new Uint16Array(raw, 24, cells), B = 24 + 2 * cells, P = (k: number) => new Uint8Array(raw, B + k * n, n), px = P(0), pz = P(1), lo = P(2), hi = P(3), kd = this.k = P(4), hd = P(5), sc = P(6); const G = B + 7 * n, gx = Math.round(w / 16), gz = Math.round(h / 16), R = G + gx * gz; if (raw.byteLength >= R) { this.green = new Uint8Array(raw, G, gx * gz); lawn.x0 = x0; lawn.z0 = z0; lawn.nx = gx; lawn.nz = gz }
     const lop = this.lop = new Uint16Array(n)
     // Rings that landmarks keep clear: no weeds in them, and in paved ones no grass either.
     if (raw.byteLength > R + 2) { let o = R + 2; for (let k = v.getUint16(R, true); k > 0; k--) { const m = v.getUint16(o, true), paved = v.getUint16(o + 2, true) > 0, p = new Float32Array(m * 2); o += 4; for (let i = 0; i < m * 2; i++, o += 4) p[i] = v.getFloat32(o, true); this.rings.push({ p, paved }) }
-      if (raw.byteLength >= o + 8 && v.getUint32(o, true) === 0x31504f4c) { const m = v.getUint32(o + 4, true), b = new Uint8Array(raw, o + 8); for (let i = 0, at = 0; i < m; i++) { at += b[i] | b[m + i] << 8; if (at < n) lop[at] = 16384 | b[2 * m + i] | b[3 * m + i] << 8 } o += 8 + 4 * m }
+      const lops = raw.byteLength >= o + 8 ? v.getUint32(o, true) : 0, far = lops === 0x33504f4c /* the joined list: src/core/join.ts */; if (far || lops === 0x31504f4c) { const m = v.getUint32(o + 4, true), b = new Uint8Array(raw, o + 8); for (let i = 0, at = 0; i < m; i++) { at += b[i] | b[m + i] << 8 | (far ? b[4 * m + i] << 16 : 0); if (at < n) lop[at] = 16384 | b[2 * m + i] | b[3 * m + i] << 8 } o += 8 + (far ? 5 : 4) * m }
       if (raw.byteLength >= o + 8 && v.getUint32(o, true) === 0x31564150) { const m = v.getUint32(o + 4, true); this.floors = v; for (let i = 0, a = o + 8; i < m; i++, a += 36) this.floor.set((v.getInt16(a, true) + 2048) * 4096 + v.getInt16(a + 2, true) + 2048, a + 4) } }
     const F = () => new Float32Array(n), first: number[] = [], many: number[] = [], M = this.d.meta.plants; for (const p of PLANTS) { first[p.id] = M.findIndex(m => m.key === p.key); many[p.id] = M.filter(m => m.key === p.key).length }
     this.x = F(); this.y = F(); this.z = F(); this.yaw = F(); this.sc = F(); this.own = F(); this.near = F(); this.mid = F(); this.farD = F(); this.gone = F(); this.hh = F(); this.vr = new Uint8Array(n); const nx = this.nx = Math.round(w / CELL), nz = this.nz = Math.round(h / CELL); this.start = new Uint32Array(nx * nz + 1); this.cTop = new Float32Array(nx * nz); this.cGone = new Float32Array(nx * nz); this.cY = new Float32Array(nx * nz); let i = 0, yq = 0

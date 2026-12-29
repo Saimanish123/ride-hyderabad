@@ -1,0 +1,32 @@
+// The overhead line along the metro viaducts in pieces of about 250 m, and the end of the Red Line west of Miyapur station.
+// Stations have their own wires (src/landmarks/metro-stations/roof.ts); these begin where those stop. Facts: docs/research/landmarks/metro-line.json.
+import { Group } from 'three/webgpu'
+import type { Landmark } from '../index.ts'
+import type { Mesher } from '../../core/mesh.ts'
+import type { Ctx } from '../../core/types.ts'
+import { LEAD, MAIN } from '../../areas/miyapur/depot-lead.ts'
+import { close, near, place } from './mast.ts'
+import { end } from './end.ts'
+import { BLUE, HEAD, nets, PARAPET } from './way.ts'
+import { sharpen, wires } from './wires.ts'
+
+/** Pieces of the lines: metres from and to, the place in the middle, radius. From the decks; a deck that moves by some metres still finds its masts. */
+const CUTS: [line: string, id: string, rows: [number, number, number, number, number][]][] = [
+  [BLUE, 'blue', [[0, 41, -616, -377, 33], [180, 451.5, -622, -672, 148], [451.5, 723.1, -577, -938, 148], [723.1, 994.6, -428, -1164, 148], [994.6, 1266.1, -327, -1409, 145], [1266.1, 1537.6, -98, -1377, 148], [1675.8, 1904.3, 128, -1062, 127], [1904.3, 2132.9, 259, -876, 127], [2132.9, 2361.4, 406, -701, 127], [2500.7, 2743.4, 588, -381, 133], [2743.4, 2986, 827, -354, 134], [2986, 3228.6, 1066, -312, 134], [3228.6, 3471.3, 1295, -233, 134], [3471.3, 3713.9, 1494, -98, 133], [3713.9, 3956.5, 1729, -79, 132], [4094.4, 4383.5, 1957, 249, 157], [4383.5, 4680, 2201, 404, 157]]],
+  [MAIN, 'red', [[0, 235.5, -1719, -6482, 130], [235.5, 471, -1484, -6482, 130], [471, 706.4, -1248, -6480, 130], [847.8, 1100.3, -866, -6500, 139], [1100.3, 1352.8, -622, -6561, 139], [1352.8, 1605.2, -395, -6671, 139], [1605.2, 1865, -165, -6774, 139]]],
+  [LEAD, 'depot', [[0, 290.2, -1324, -6524, 158], [290.2, 590, -1038, -6545, 154]]],
+]
+/** A mast from 150 m on, one or two pixels wide: three triangles that run to a point. All of them together count against the limit of src/landmarks/plan.ts wherever one rides, so they have to be few. */
+const spike = (m: Mesher) => { m.look({ col: 0x8b8f8d, rough: 0.6, metal: 0.2 }); const c = [0, 1, 2].map(i => [Math.cos(i * 2.0944) * 0.2, Math.sin(i * 2.0944) * 0.2]); for (let i = 0; i < 3; i++) { const a = c[i], b = c[(i + 1) % 3], x = a[0] + b[0], z = a[1] + b[1]; m.tri(m.v(b[0], PARAPET, b[1], x, 0, z, 0, 0), m.v(a[0], PARAPET, a[1], x, 0, z, 0.3, 0), m.v(0, HEAD + 0.6, 0, x, 0, z, 0.15, 6)) } }
+const piece = (line: string, id: string, a: number, b: number, x: number, z: number, r: number): Landmark => {
+  const at: [number, number] = [x, z], net = (c: Ctx) => nets(c)[line], masts = (c: Ctx) => net(c)?.masts.filter(q => q.s >= a && q.s < b) ?? []
+  return {
+    id: `metro-line-${id}-${Math.round(a)}`, name: 'Overhead line of the metro', at, r, reach: 150, closeReach: 5,
+    far(m, c, y) { for (const q of masts(c)) { place(m, q, at, y); spike(m); m.pop() } },
+    near(m, c, y) { for (const q of masts(c)) { place(m, q, at, y); near(m, q); m.pop() } },
+    close(m, c, y) { for (const q of masts(c)) { place(m, q, at, y); close(m, q); m.pop() } },
+    extra(c, y) { const g = new Group(), l = net(c)?.wires.filter(q => q.s >= a && q.s < b) ?? []; if (l.length) g.add(wires(c, l, at, y)); return g },
+    update(_dt, c) { sharpen(c) },
+  }
+}
+export const each: Landmark[] = [end, ...CUTS.flatMap(([line, id, rows]) => rows.map(q => piece(line, id, ...q)))]

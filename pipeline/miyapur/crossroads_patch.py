@@ -12,26 +12,22 @@ took these files from another branch, and after nh65_works.py.
     data/.venv/bin/python pipeline/miyapur/crossroads_patch.py
 """
 import gzip
-import hashlib
 import json
 import math
-import os
 import re
 import struct
 import sys
 from pathlib import Path
 
-os.environ['HYD_DISTRICT'] = 'miyapur'
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
-from shapely import LineString, Polygon, box, contains_xy
+from shapely import LineString, Polygon, contains_xy
 from shapely.ops import unary_union
 
 from miyapur import junction
+from miyapur.frame import MODELS as SRC, OX, TILES, WORLD as W, area, here, local, ring
 
 ROOT = Path(__file__).resolve().parents[2]
-W = ROOT / 'public/miyapur/world'
-SRC = ROOT / 'src/districts/miyapur/landmarks'
 KINDS = (ROOT / 'src/core/kinds.ts').read_text()
 PLANT = {k: (int(i), float(h)) for i, k, h in re.findall(r"id: (\d+), key: '(\w+)', h: ([\d.]+)", KINDS)}
 PROP = {k: 100 + i for i, k in enumerate(re.findall(r"'(\w+)'", KINDS[KINDS.index('export const PROPS = ['):KINDS.index('] as const')]))}
@@ -40,8 +36,13 @@ VERT = np.dtype([('x', '<u2'), ('z', '<u2'), ('y', '<u2'), ('s', 'u1'), ('rest',
 touched = set()
 
 
+def file(path):
+    """The tiles of all areas lie together, the tables of this one in its own folder."""
+    return (TILES if path.split('/')[0] in ('ground', 'paint', 'surf') else W)/path
+
+
 def unzip(path):
-    b = (W/path).read_bytes()
+    b = file(path).read_bytes()
     return gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b
 
 
@@ -49,8 +50,8 @@ def save(path, raw):
     """Writes only what really differs, so that a file that is right keeps its bytes."""
     if unzip(path) == raw:
         return False
-    packed = (W/path).read_bytes()[:2] == b'\x1f\x8b'
-    (W/path).write_bytes(gzip.compress(raw, 9, mtime=0) if packed else raw)
+    packed = file(path).read_bytes()[:2] == b'\x1f\x8b'
+    file(path).write_bytes(gzip.compress(raw, 9, mtime=0) if packed else raw)
     touched.add(path)
     return True
 
@@ -186,7 +187,7 @@ def bare(rings):
     d = unzip('scatter/plants_all.bin')
     n = struct.unpack_from('<I', d, 4)[0]
     w, h = struct.unpack_from('<2f', d, 16)
-    o = 24+2*round(w/32)*round(h/32)+7*n+288*320
+    o = 24+2*round(w/32)*round(h/32)+7*n+round(w/16)*round(h/16)
     k = struct.unpack_from('<H', d, o)[0]
     p, kept = o+2, []
     mine = unary_union(rings).buffer(30)
@@ -220,46 +221,39 @@ def houses(ids):
 
 
 def manifest():
-    f = W/'manifest.json'
-    text = f.read_text()
-    files = json.loads(text)['files']
-    for path in files:
-        b = (W/path).read_bytes()
-        now = [len(b), hashlib.sha1(b).hexdigest()[:12]]
-        if files[path] != now:
-            old = re.compile(r'("'+re.escape(path)+r'":\s*\[\s*)\d+(\s*,\s*)"[0-9a-f]+"')
-            text, k = old.subn(lambda m: f'{m[1]}{now[0]}{m[2]}"{now[1]}"', text)
-            assert k == 1, path
-    f.write_text(text)
+    import bake_ground
+    bake_ground.manifest()
 
 
 def main():
     g = Ground()
-    stations = json.loads((SRC/'highway/median.json').read_text())
-    # Stretches of the works, as SITES in highway/works.ts has them.
-    sites = [(float(a), float(b)) for a, b in re.findall(r'from:(-\d+),to:(-\d+)', (SRC/'highway/works.ts').read_text())]
+    stations = json.loads((SRC/'nh65-works/median.json').read_text())
+    # Stretches of the works, as SITES in nh65-works/works.ts has them.
+    sites = [(float(a)+OX, float(b)+OX) for a, b in re.findall(r'from:(-\d+),to:(-\d+)', (SRC/'nh65-works/works.ts').read_text())]
     assert len(sites) == 6
     def strip(a, b, more=.3):
         q = [s for s in stations if a <= s[0] <= b]
         return Polygon([(s[0]+s[2]*(s[4]+more), s[1]+s[3]*(s[4]+more)) for s in q]
                        + [(s[0]-s[2]*(s[4]+more), s[1]-s[3]*(s[4]+more)) for s in q[::-1]])
     works = [strip(a, b) for a, b in sites]
-    dug, median = unary_union(works), strip(-224, -70)
-    # Decks and stairs of the two footbridges (highway/footbridge.ts).
-    west = unary_union([LineString(p).buffer(1.6) for p in ([(-1216.3, 125.5), (-1222, 84.2)], [(-1216.3, 125.5), (-1201.8, 124)], [(-1222, 84.2), (-1204.9, 80.5)])])
+    dug, median = unary_union(works), strip(-224+OX, -70+OX)
+    # Decks and stairs of the two footbridges (nh65-works/footbridge.ts).
+    west = unary_union([LineString(ring(p)).buffer(1.6) for p in ([(-1216.3, 125.5), (-1222, 84.2)], [(-1216.3, 125.5), (-1201.8, 124)], [(-1222, 84.2), (-1204.9, 80.5)])])
     spans = unary_union([junction.BRIDGE, west])
     a = math.radians(-105.813)
     c, s = math.cos(a), math.sin(a)
-    front = Polygon([(-240.30+c*u-s*v, -46.45+s*u+c*v) for u, v in ((-26, 11), (32.5, 11), (32.5, 17), (-26, 17))])
-    around = Polygon([(-240.30+c*u-s*v, -46.45+s*u+c*v) for u, v in ((-23, -17), (12, -17), (12, -11.5), (-23, -11.5))])
-    plot = junction.PLOT.difference(box(-45.5, -200, 0, 0))
+    X, Z = here(-240.30, -46.45)
+    front = Polygon([(X+c*u-s*v, Z+s*u+c*v) for u, v in ((-26, 11), (32.5, 11), (32.5, 17), (-26, 17))])
+    around = Polygon([(X+c*u-s*v, Z+s*u+c*v) for u, v in ((-23, -17), (12, -17), (12, -11.5), (-23, -11.5))])
+    plot = junction.PLOT.difference(area(-45.5, -200, 0, 0))
 
     soften(plot)
     # The theatre's yard is stained concrete, not paving blocks (its own photo).
-    soften(Polygon([(-238.6, -77.6), (-216.4, -23.6), (-250.2, -16.4), (-265.8, -68.2)]).buffer(.4), 'concrete', ('plaza',))
+    soften(Polygon(ring([(-238.6, -77.6), (-216.4, -23.6), (-250.2, -16.4), (-265.8, -68.2)])).buffer(.4), 'concrete', ('plaza',))
     lamps = {'lamp_bow2', 'lamp_twin', 'wire', 'manhole', 'manhole_sq'}
     street = {'lamp_single', 'sign_nopark', 'wire', 'manhole', 'manhole_sq', 'pole_psc', 'pole_tube'}
     def odd(kind, x, z):
+        a, b = local(x, z)
         if contains_xy(plot, x, z) and kind not in street:
             return True
         if contains_xy(dug, x, z) and kind not in lamps:
@@ -268,9 +262,9 @@ def main():
             return True
         if contains_xy(spans, x, z) and kind not in ('wire', 'manhole', 'manhole_sq'):
             return True
-        if kind in ('tea_stall', 'mirchi_cart', 'banana_table', 'bin_pair', 'stool', 'crate', 'lamp_lane') and -148 < x < -132 and -139 < z < -130:
+        if kind in ('tea_stall', 'mirchi_cart', 'banana_table', 'bin_pair', 'stool', 'crate', 'lamp_lane') and -148 < a < -132 and -139 < b < -130:
             return True
-        if kind == 'juice_stand' and math.hypot(x+240.3, z+46.45) < 40:
+        if kind == 'juice_stand' and math.hypot(x-X, z-Z) < 40:
             return True
         return bool(contains_xy(front, x, z)) and kind in ('bin_pair', 'bin_wet', 'lamp_lane')
     props(odd)
@@ -285,7 +279,7 @@ def main():
     bare(works)
     houses(['v080473aaf0'])
     manifest()
-    print('files written:', *(f'{p} {(W/p).stat().st_size}' for p in sorted(touched)) if touched else ['none, all right already'])
+    print('files written:', *(f'{p} {file(p).stat().st_size}' for p in sorted(touched)) if touched else ['none, all right already'])
 
 
 if __name__ == '__main__':

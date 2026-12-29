@@ -220,6 +220,7 @@ def main():
     for e in out: e['out'] = False
     for e in beyond: e['out'] = True
     E = out + beyond; c('clipped:', len(out), 'edges inside the play area,', len(beyond), 'stubs beyond it')
+    OWN = own('roads')
 
     # lanes and widths
     for e in E:
@@ -243,20 +244,27 @@ def main():
         e['fix'] = False
         for n, w in PUB:
             if e['name'].startswith(n) and (e['bridge'] or e['emb'] or e['tunnel']): e['w'], e['fix'] = w, True
-    make_room(E, pos, c); podium_lane(E)
-    import roads_local; roads_local.fix(E, pos, c)
-    roads_local.stations(E, pos, c)
-    from ground_sattva import mall_lanes; c('lane points moved clear of Inorbit:', mall_lanes(E))
-    import ground_mindspace; c('Mindspace gate: edges moved', ground_mindspace.roads(E, pos))
-    import ground_kcroad; c('Knowledge City Road: edges moved', ground_kcroad.roads(E, pos))
-    import ground_sattva; ground_sattva.carriageways(E, pos); c('mouth of the side lane before Octave, metres across:', ground_sattva.mouth(E, pos)); ground_sattva.lanes(E, pos); beside_ramps(E, pos, c)
+    import roads_local
+    if HITEC:
+        make_room(E, pos, c); podium_lane(E)
+        roads_local.fix(E, pos, c)
+        roads_local.stations(E, pos, c)
+        from ground_sattva import mall_lanes; c('lane points moved clear of Inorbit:', mall_lanes(E))
+        import ground_mindspace; c('Mindspace gate: edges moved', ground_mindspace.roads(E, pos))
+        import ground_kcroad; c('Knowledge City Road: edges moved', ground_kcroad.roads(E, pos))
+        import ground_sattva; ground_sattva.carriageways(E, pos); c('mouth of the side lane before Octave, metres across:', ground_sattva.mouth(E, pos)); ground_sattva.lanes(E, pos)
+    if OWN: E = OWN.fix(E, pos, edge_nodes, c)
+    beside_ramps(E, pos, c)
     E = squeeze(E, c)
-    roads_local.after(E, c)
-    c('Knowledge City Road: gate lanes', ground_kcroad.after(E))
+    if HITEC:
+        roads_local.after(E, c)
+        c('Knowledge City Road: gate lanes', ground_kcroad.after(E))
+    if OWN: E = OWN.after(E, pos, c)
 
     # geometry: rounded corners, even spacing
     for e in E:
         big = e['cls'] in ('trunk', 'primary', 'secondary', 'link', 'tertiary')
+        if e.get('given'): continue      # a neighbouring area's road, taken over as it is
         p = fillet(e['p'], 90 if big else 14, 1.6 if e['bridge'] else 1.0 if big else .7); e['p'] = spaced(p, 3.0, 8.0)
 
     ids = {}; nodes = []
@@ -280,7 +288,7 @@ def main():
     for s in signals:                             # a signal is mapped on the approach; the junction nodes next to it carry the flag too
         for i in np.flatnonzero(np.hypot(*(XY - np.array(s)).T) < 26):
             if dg[int(i)] >= 3 and int(i) in big: nodes[int(i)][2] |= 1
-    for q, r, why in roads_local.SIGNALS:
+    for q, r, why in roads_local.SIGNALS if HITEC else OWN.SIGNALS if OWN else ():
         k = [int(i) for i in np.flatnonzero(np.hypot(*(XY - np.array(q)).T) < r) if dg[int(i)] >= 3 and int(i) in big]; c('signal', why, 'nodes', k)
         for i in k: nodes[i][2] |= 1
         signals += [tuple(XY[i]) for i in k]
@@ -398,6 +406,7 @@ def squeeze(E, c):
             s = np.arange(8, L - 8, 8.0); P = shapely.line_interpolate_point(lines[i], s); Q = shapely.line_interpolate_point(lines[i], s + .5); d = shapely.get_coordinates(Q) - shapely.get_coordinates(P); d /= np.hypot(*d.T)[:, None]
             for j in tr.query(lines[i], predicate='dwithin', distance=16):
                 f = E[j]
+                if e.get('over') or f.get('over'): continue      # a flyover high above the road beside it takes no room from it
                 if j == i or f['cls'] == 'foot' or lines[j].length < 25 or (e['layer'] >= 1 and f['layer'] >= 1 and e['layer'] != f['layer']): continue
                 deck = (e['bridge'] or f['bridge']) and e['layer'] != f['layer']
                 D = shapely.distance(P, lines[j]); t = shapely.line_locate_point(lines[j], P); u = shapely.get_coordinates(shapely.line_interpolate_point(lines[j], np.minimum(t + .5, lines[j].length))) - shapely.get_coordinates(shapely.line_interpolate_point(lines[j], np.maximum(t - .5, 0)))
@@ -414,7 +423,7 @@ def squeeze(E, c):
                     for q in ((e, f) if not deck else ((f,) if e['bridge'] else (e,)) if have - (e['w'] if e['bridge'] else f['w']) / 2 > 2.2 else (e, f)):
                         q['w'] = max(q['w'] * r, min(lo(q), q['w'])); nc += 1
     for i, e in enumerate(E):
-        if e['cls'] == 'foot' or e['bridge'] or e['tunnel'] or e['passage']: continue
+        if e['cls'] == 'foot' or e['bridge'] or e['tunnel'] or e['passage'] or e.get('given'): continue
         L = lines[i].length; s = np.arange(min(6, L / 2), max(L - 6, L / 2 + .1), 4.0); P = shapely.line_interpolate_point(lines[i], s); D = np.full(len(s), 99.0)
         for j in bt.query(lines[i], predicate='dwithin', distance=e['w'] / 2 + 1): D = np.minimum(D, shapely.distance(P, B[j]))
         q = np.percentile(D, 12) * 2 - .6

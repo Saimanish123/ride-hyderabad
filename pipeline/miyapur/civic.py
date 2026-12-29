@@ -1,14 +1,13 @@
 """Public square on the opening ride. The courtyard decoration is original."""
 import json
 import math
-from pathlib import Path
 
 from shapely import box
 from shapely.affinity import rotate, translate
 
-from geo import ROOT
+from .frame import MODELS, local, rows
 
-SITE = json.loads(Path(ROOT,'src/districts/miyapur/landmarks/mrwa/site.json').read_text())
+SITE = json.loads((MODELS/'mrwa/site.json').read_text())
 X, Z = SITE['origin']
 C, S = math.cos(math.radians(SITE['angle'])), math.sin(math.radians(SITE['angle']))
 
@@ -19,6 +18,7 @@ def world(u, v):
 
 def reserved(x,z):
     # The gateway of Road No 2, the lane it spans, the community centre and the shrine.
+    x, z = local(x, z)
     return (580 < x < 599 and -160 < z < -145) or (598 < x < 656 and -53.3 < z < -5)
 
 
@@ -41,8 +41,8 @@ def furniture(t):
                          ('flower_stall',-15,-22,87,1.35), ('coconut_cart',-7.1,-13,87,1.38),
                          ('cycle_stand',22,-10.9,357,1.6)]:
         t.add(kind,*world(x,z),h,r,hand=True)
-    for kind,x,z,h,r in [('auto_stand',580.2,-139,0,.4),('tea_kiosk',576.2,-135.6,87,2.05),
-                         ('stool',578.1,-133.8,19,.22),('stool',578.4,-134.4,19,.22)]:
+    for x,z,kind,h,r in rows([(580.2,-139,'auto_stand',0,.4),(576.2,-135.6,'tea_kiosk',87,2.05),
+                              (578.1,-133.8,'stool',19,.22),(578.4,-134.4,'stool',19,.22)]):
         t.add(kind,x,z,h,r,hand=True)
 
 
@@ -54,5 +54,5 @@ def plants(g):
         g.plant(k,*world(u,v),s,hand=True)
     for x in [*range(-16,-6), *range(8,29)]:
         g.plant('ixora' if x%8<4 else 'duranta', *world(x,-34.7),.82,hand=True)
-    for x,z in [(583.4,-135.3),(595.7,-136.7),(583.5,-133),(596,-134.6)]:
+    for x,z in rows([(583.4,-135.3),(595.7,-136.7),(583.5,-133),(596,-134.6)]):
         g.plant('potareca',x,z,.94,hand=True)

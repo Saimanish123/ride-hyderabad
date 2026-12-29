@@ -3,16 +3,16 @@ under the elevated portion and simplify the ground tracks for the game.
 """
 import json
 import math
-from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from shapely import LineString, Point, Polygon
 from shapely.ops import unary_union
-from geo import ROOT, way_xz, cum
+from geo import way_xz, cum
 from roads_graph import fillet, spaced
+from .frame import MODELS, OX, OZ, ring
 
-DIR = Path(ROOT,'src/districts/miyapur/landmarks/metro-yard')
+DIR = MODELS/'metro-yard'
 SITE = json.loads((DIR/'site.json').read_text())
 X,Z = SITE['at']
 C,D = math.cos(math.radians(SITE['angle'])),math.sin(math.radians(SITE['angle']))
@@ -48,43 +48,80 @@ def uv(x,z):
 def yard():
     """The land inside the boundary walls, up to the gate on the highway side."""
     a,b,c = (LAYOUT['walls'][k] for k in range(3))
-    return Polygon(a+[[1240,-300],[1246,-240]]+c+b).buffer(0)
+    return Polygon(a+ring([(1240,-300),(1246,-240)])+c+b).buffer(0)
 
 
 def rect(u,w,v,d):
     return Polygon([pos(u,v),pos(w,v),pos(w,d),pos(u,d)])
 
 
+def shape(p):
+    return Polygon([pos(u,v) for u,v in p])
+
+
+def beds():
+    """Ballast below the tracks; between tracks a few metres apart it is one field."""
+    lines = unary_union([LineString(t['p']).buffer(2,cap_style='flat',quad_segs=2) for t in TRACKS])
+    return lines.buffer(1.7,quad_segs=2).buffer(-1.7,quad_segs=2).simplify(.1)
+
+
+KERB = .22      # width of a kerb stone; painted black and white, STRIPE metres for one of each
+STRIPE = .92
+def tarmac():
+    """All that is paved for cars."""
+    isles = unary_union([shape(y['island']) for y in LAYOUT['yards'] if y['island']])
+    roads = [LineString(r['p']).buffer(r['w']/2,cap_style='flat',join_style='round',quad_segs=6) for r in LAYOUT['roads']]
+    return unary_union(roads+[shape(y['p']) for y in LAYOUT['yards']]).buffer(.3).buffer(-.3).difference(isles)
+
+
+def kerbs(open_):
+    """The band of kerb stones round the tarmac in pieces, each with the line along its foot. None where tracks, floors or the open land without a kerb join."""
+    out = []
+    t = tarmac()
+    for g in getattr(t,'geoms',[t]):
+        for hole,r in [(False,g.exterior)]+[(True,h) for h in g.interiors]:
+            c = np.asarray(r.coords)
+            line = LineString(c)
+            n = max(1,math.ceil(line.length/18))
+            for k in range(n):
+                a,b = line.length*k/n,line.length*(k+1)/n
+                q = [line.interpolate(a)]+[Point(p) for p in c if a+.05<line.project(Point(p))<b-.05]+[line.interpolate(b)]
+                foot = LineString(q)
+                band = foot.buffer(KERB,cap_style='flat',join_style='mitre',quad_segs=2).difference(t).difference(open_)
+                for p in getattr(band,'geoms',[band]):
+                    if p.geom_type=='Polygon' and p.area>.02: out.append((p,foot))
+    return out
+
+
 def areas():
-    """Disjoint surfaces by rank: (key, polygon, centre line of a road or None)."""
+    """Disjoint surfaces by rank: (key, polygon, centre line of a road, foot of a kerb or None)."""
     out,done = [],Polygon()
     def add(key,geom,line=None):
         nonlocal done
         g = geom.difference(done)
-        parts = [p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon' and p.area>.05]
+        parts = [p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon' and p.area>(.02 if key=='kerb_bw' else .05)]
         out.extend((key,p,line) for p in parts)
         done = done.union(geom)
     land = yard()
     sheds = [rect(*s) for s in SITE['sheds']]
-    for s in LAYOUT['slabs']: add('concrete',rect(*s))
+    floors = [rect(*s) for s in LAYOUT['slabs']]
+    for s in floors: add('concrete',s)
     for y in LAYOUT['yards']:
-        isle = Polygon([pos(u,v) for u,v in y['island']] or None)
-        if y['island']: add('soil',isle)
-        add('asphalt',Polygon([pos(u,v) for u,v in y['p']]).difference(isle))
+        if y['island']: add('soil',shape(y['island']).buffer(-KERB))
+        add('asphalt',shape(y['p']).difference(shape(y['island']) if y['island'] else Polygon()))
     for r in LAYOUT['roads']:
         line = LineString(r['p'])
         add('asphalt',line.buffer(r['w']/2,cap_style='flat',join_style='round',quad_segs=4),(line,r['w']))
     for s in sheds: add('concrete',s)
-    beds = unary_union([LineString(t['p']).buffer(1.9,cap_style='flat',quad_segs=2) for t in TRACKS])
-    add('ballast',beds.buffer(1.1,quad_segs=2).buffer(-1.1,quad_segs=2).simplify(.1))
-    # Red paving along both long walls of the workshop.
-    add('path',rect(-119,61,54,57)); add('path',rect(-119,61,1,6.2))
-    # Garden: pale paths in red soil, as measured only roughly.
-    u0,u1,v0,v1 = LAYOUT['garden']
-    walk = [LineString([pos(u,v) for u,v in p]) for p in (
-        [(u0,96),(18,99),(34,93),(52,99),(u1,95)],[(18,99),(24,v1)],[(52,99),(48,v0)],[(34,93),(30,v0)])]
-    add('path',unary_union([w.buffer(.8,quad_segs=2) for w in walk]))
-    add('soil',rect(u0,u1,v0,v1))
+    rails = unary_union([LineString(t['p']).buffer(1.9,cap_style='flat',quad_segs=2) for t in TRACKS])
+    for p,foot in kerbs(unary_union(sheds+floors+[rails])): add('kerb_bw',p,(foot,'kerb'))
+    # The small wedges that closing the outline of the tarmac filled.
+    add('asphalt',tarmac())
+    add('ballast',beds())
+    # Rows of pieces of broken stone and earth in the two pits of the building site.
+    for p in LAYOUT['pits']: add('plot',shape(p))
+    add('path',unary_union([LineString([pos(u,v) for u,v in w]).buffer(.75,quad_segs=2) for w in LAYOUT['walks']]).intersection(shape(LAYOUT['garden'])))
+    # What is left is open ground; depot_patch.py strews gravel and bare earth over it.
     add('soil',land)
     return out
 
@@ -93,9 +130,8 @@ def grounds(layer):
     for key,p,_ in areas(): layer(key,p)
 
 
-# Trees inside the walls: groups seen from the air, u or x range, count.
-CLUMPS = [('uv',4,72,90,113,16),('xz',1032,1086,-736,-704,30),('xz',904,946,-716,-700,14),('xz',868,900,-752,-726,12),
-          ('xz',1046,1132,-957,-926,40),('xz',1290,1312,-765,-655,16),('xz',985,1040,-702,-686,16)]
+# Trees inside the walls: groups seen from the air, u or x range (x and z in Miyapur's own numbers, see frame.py), count.
+CLUMPS = [('xz',1290,1312,-765,-655,6)]
 
 
 def plants(g):
@@ -103,15 +139,25 @@ def plants(g):
     rng = np.random.default_rng(1228)
     for kind,a,b,c,d,n in CLUMPS:
         for p,q in rng.uniform([a,c],[b,d],(n,2)):
-            x,z = pos(p,q) if kind=='uv' else (p,q)
-            g.plant('frangipani' if kind=='uv' else rng.choice(['neem','prosopis','prosopis']),x,z,
-                    rng.uniform(.5,.85) if kind=='uv' else rng.uniform(.45,.8),hand=True)
+            x,z = pos(p,q) if kind=='uv' else (p+OX,q+OZ)
+            g.plant(rng.choice(['neem','prosopis','prosopis']),x,z,rng.uniform(.45,.8),hand=True)
+    # Clipped beds between the inner road and the old drum yard.
+    for u in np.arange(-111,-78,1.5): g.plant('duranta' if int(u)%3 else 'lantana',*pos(u,-9.2+.5*math.sin(u)),rng.uniform(.6,1),hand=True)
 
 
 def resample(p,n):
     s = cum(p)
     t = np.linspace(0,s[-1],n)
     return np.array([np.interp(t,s,v) for v in p.T]).T
+
+
+def west_end(p,y):
+    """Height of the main line from its western end to the station. A picture of the end taken from the street in December 2026 shows the top of the parapet
+    10.3 m above the road (+-0.7 m), which puts the deck at 41.0; the general rule of 13.7 m over the ground is right for the station only.
+    guess: nearly level where trains reverse (130 m), then one slope of 2.4 % up to the level of the station."""
+    s = cum(p); cap = 41.+.003*np.minimum(s,130)+.0238*np.maximum(s-130,0)
+    if y[0]<=cap[0]+.2: return y       # done before
+    return np.where(s<720,gaussian_filter1d(np.minimum(y,cap),5,mode='nearest'),y)
 
 
 def profile(t,y0,ground):

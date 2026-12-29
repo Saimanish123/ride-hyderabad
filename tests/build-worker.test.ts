@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-const root = new URL('../public/', import.meta.url), G = globalThis as any
+const MAP = JSON.parse(readFileSync(new URL('../src/core/areas.json', import.meta.url), 'utf8')), root = new URL('../public/', import.meta.url), G = globalThis as any
 test('the worker asks for claims, then leaves out what goes and nothing else', async t => {
   if (!existsSync(new URL('world/buildings/all.json', root))) return t.skip('not baked')
-  const recs = JSON.parse(readFileSync(new URL('world/buildings/all.json', root), 'utf8')) as any[], towers = new Set(JSON.parse(readFileSync(new URL('world/towers.json', root), 'utf8')).towers.map((q: any) => q.id)), west = recs.filter(r => r.lm === 'westin'), ikea = recs.filter(r => r.lm === 'ikea'); assert(west.length > 1 && ikea.length === 1)
+  // every area of the one map: HITEC City's tables lie in world/, those of the others in world/areas/<id>/
+  const every = (f: string) => ['world/', ...MAP.areas.slice(1).map((q: any) => `world/areas/${q.id}/`)].map(d => new URL(d + f, root)).filter(u => existsSync(u)).map(u => JSON.parse(readFileSync(u, 'utf8')))
+  const recs = every('buildings/all.json').flat() as any[], towers = new Set(every('towers.json').flatMap((q: any) => q.towers.map((w: any) => w.id))), west = recs.filter(r => r.lm === 'westin'), ikea = recs.filter(r => r.lm === 'ikea'); assert(west.length > 1 && ikea.length === 1)
   G.fetch = async (u: string) => ({ ok: true, headers: { get: () => 'application/json' }, arrayBuffer: async () => { const b = readFileSync(new URL(u.slice(2), root)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } })
   const got: any[] = [], wait: [string, (m: any) => void][] = [], next = (k: string) => new Promise<any>(ok => { const i = got.findIndex(m => m.t === k); if (i >= 0) ok(got.splice(i, 1)[0]); else wait.push([k, ok]) })
   G.postMessage = (m: any) => { const i = wait.findIndex(w => w[0] === m.t); if (i >= 0) wait.splice(i, 1)[0][1](m); else got.push(m) }; G.onmessage = null

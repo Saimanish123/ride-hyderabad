@@ -1,6 +1,6 @@
-"""The buildings at Allwyn X Roads (src/districts/miyapur/landmarks/allwyn-x) in the list of buildings.
+"""The buildings at Allwyn X Roads (src/landmarks/allwyn-x) in the list of buildings.
 
-    python pipeline/miyapur/allwyn.py            corrects public/miyapur/world/buildings/all.json and its line in manifest.json
+    python pipeline/miyapur/allwyn.py            corrects public/world/areas/miyapur/buildings/all.json and its line in manifest.json
     python pipeline/miyapur/allwyn.py --dry      says what it would do
 
 May run again at any time, also after other scripts have changed the list: records are found by id, what is there already is left alone.
@@ -14,10 +14,11 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
-WORLD = ROOT / 'public/miyapur/world'
-SITE = (ROOT / 'src/districts/miyapur/landmarks/allwyn-x/site.ts').read_text()
-RINGS = {n: json.loads(v) for n, v in re.findall(r'export const (\w+): Point\[\] = (\[\[.*?\]\])', SITE)}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from miyapur.frame import MODELS, WORLD, ring
+
+SITE = (MODELS / 'allwyn-x/site.ts').read_text()
+RINGS = {n: [[round(v, 2) for v in p] for p in ring(json.loads(v))] for n, v in re.findall(r'export const (\w+): Point\[\] = (\[\[.*?\]\])', SITE)}
 LM = 'allwyn-x'
 
 meta = json.loads((WORLD / 'height.json').read_text())

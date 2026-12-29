@@ -7,12 +7,17 @@ from geo import Clock, load, load_osm, way_xz
 from ground_polys import U, add, cap, cut, flat, save_network
 from .level import EXTENT, SCHOOL, PARK, DEPO, MAIN
 from . import park, civic, junction, cinemas, lakes, calvary, depot
+from .frame import OX, OZ, area, here
 
 
 # Kept in one place so the planted rows follow the gaps in the paving.
-GARDENS = [(1083,1089),(1105,1135),(1153,1163),(1177,1193),(1208,1237),(1251,1259)]
-PLANTERS = [(float(x),z) for z,x0,x1,step in [(-212.1,1071,1253,8.25),(-129.1,1110,1247,9.4)]
+GARDENS = [(a+OX,b+OX) for a,b in [(1083,1089),(1105,1135),(1153,1163),(1177,1193),(1208,1237),(1251,1259)]]
+GARDEN_ROWS = [-193.36+OZ,-153.31+OZ]
+PLANTERS = [here(float(x),z) for z,x0,x1,step in [(-212.1,1071,1253,8.25),(-129.1,1110,1247,9.4)]
             for x in np.arange(x0,x1,step)]
+
+# For ground_kerbs.py. guess: black and white at the station, plain concrete along the colony boundary.
+KERBS = dict(white=area(1075, -210, 1260, -132), plain=area(475, 68, 631, 235))
 
 
 def road_key(e):
@@ -84,7 +89,7 @@ def main():
     layer('kerb_yb', islands)
     paths = cut(U(footpaths), done)
     layer('kerb_bw', cap(paths, roads.buffer(.18, quad_segs=2)))
-    beds = [box(a,z-.68,b,z+.68) for a,b in GARDENS for z in [-193.36,-153.31]]
+    beds = [box(a,z-.68,b,z+.68) for a,b in GARDENS for z in GARDEN_ROWS]
     pits = [box(x-.8,z-.8,x+.8,z+.8) for x,z in PLANTERS]
     green = U(beds+pits)
     layer('grass', green)
@@ -121,7 +126,7 @@ def main():
     for key in ('ballast','plaza','soil','scrub'):
         layer(key, U(plots[key]))
     # Paved metro forecourt and the colony's main shopping strip.
-    layer('plaza', U([box(1070, -255, 1257, -115), box(-44,-167,385,-118)]))
+    layer('plaza', U([area(1070, -255, 1257, -115), area(-44,-167,385,-118)]))
     out.extend(('plot', p) for p in flat(cut(EXTENT, done)))
     error = sum(p.area for _,p in out) - EXTENT.area
     c(f'{len(out)} polygons, net overlap {error:.2f} m²')

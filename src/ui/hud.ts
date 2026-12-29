@@ -1,7 +1,5 @@
 // What stays on screen while riding: minimap, street, speed, clock, and the short things that come and go (goal, prompt, lesson,
 // subtitles, arrival plate). Text is written only when it changes; slow things are looked up four times a second.
-import { MIYAPUR } from '../districts/active.ts'
-import { thumbTip } from '../districts/miyapur/lesson.ts'
 import { LETGO, REACH, Stick, pedalsOf, steerOf, type Box, type Point } from './thumbs'
 import type { Ctx } from '../core/types'
 import { drawIcons, iconId } from '../game/icons'
@@ -62,7 +60,7 @@ export class Hud {
 
   // ---- things that come and go
   chat(e: { x: number; y: number; z: number; text: string; roman?: string; mean?: string; who?: string }, ctx: Ctx) {
-    const p = ctx.player, d = Math.hypot(e.x - p.x, e.z - p.z); if (!prefs.subtitles || d > 22 || !e.text || (MIYAPUR && game.first)) return
+    const p = ctx.player, d = Math.hypot(e.x - p.x, e.z - p.z); if (!prefs.subtitles || d > 22 || !e.text) return
     const now = performance.now() / 1000, s = this.said; if (s && now < s.min) return
     const n = (e.mean ?? e.text).length; this.speak({ text: e.text, roman: e.roman ?? '', mean: e.mean ?? '', who: e.who, till: now + 2.2 + n * .06, min: now + 1.6 })
   }
@@ -99,7 +97,7 @@ export class Hud {
   }
   card(c: Card) {
     if (c.line) this.speak({ text: c.line.text, roman: c.line.roman, mean: c.line.mean, till: performance.now() / 1000 + Math.max(4, c.secs), min: performance.now() / 1000 + 2 })
-    const bits = [...(c.rupees ? [`₹${c.rupees}`] : []), ...c.bits]; this.show({ id: c.kind + c.id + (c.kind === 'place' ? '' : performance.now()), secs: c.secs || 5, bad: c.kind === 'fail', now: MIYAPUR && (c.kind==='job'||c.kind==='fail'), kids: [h('p.te', { lang: 'te' }, c.te), h('h2', c.title), c.body ? h('p', c.body) : '', bits.length ? h('p.bits', ...bits.map((b, i) => h(c.rupees && !i ? 'b' : 'span', b))) : ''] })
+    const bits = [...(c.rupees ? [`₹${c.rupees}`] : []), ...c.bits]; this.show({ id: c.kind + c.id + (c.kind === 'place' ? '' : performance.now()), secs: c.secs || 5, bad: c.kind === 'fail', now: c.kind === 'job' || c.kind === 'fail', kids: [h('p.te', { lang: 'te' }, c.te), h('h2', c.title), c.body ? h('p', c.body) : '', bits.length ? h('p.bits', ...bits.map((b, i) => h(c.rupees && !i ? 'b' : 'span', b))) : ''] })
   }
   /** The day runs on to another moment: its name and the running hour, until shortly after it has arrived. */
   moment(m: Moment) { this.momName.set(m.name); this.momTe.set(m.te); this.momTill = 1e9; this.momOn.set(true); this.live.textContent = `${m.name}, ${clock(m.hour, prefs.clock24)}`; this.wake() }
@@ -118,11 +116,10 @@ export class Hud {
     const one = dev === 'touch' && oneThumb(), how: Record<string, string> = { go: 'Hold a thumb anywhere on the picture. Push up for more.', steer: 'Slide the thumb sideways.', brake: 'Pull the thumb down.', horn: 'A quick tap. In Hyderabad this is a greeting.' }
     if (f) {
       key = 'f' + f.step + f.teach + dev + one; text = f.text
-      sub = one && (MIYAPUR ? thumbTip[f.step-1] : how[f.teach]) || f.sub
-      if (MIYAPUR && dev==='touch' && !one && f.step===1) sub='Hold Ride. Steer with your left thumb.'
+      sub = one && how[f.teach] || f.sub
       keys = dev === 'keys' ? (f.teach === 'go' ? [K('go')] : f.teach === 'steer' ? [K('left'), K('right')] : f.teach === 'brake' ? [K('brake')] : f.teach === 'horn' ? [K('horn')] : []) : dev === 'pad' ? (f.teach === 'go' ? ['RT'] : f.teach === 'steer' ? ['Left stick'] : f.teach === 'brake' ? ['LT'] : f.teach === 'horn' ? ['X'] : []) : []
     }
-    else if (MIYAPUR && game.goal?.kind==='job') { /* Keep the delivery instructions clear. */ }
+    else if (game.goal?.kind === 'job') { /* Keep the delivery instructions clear. */ }
     else if (one) { const k = prefs.known, l = foot.on ? (k.fist ? null : ['fist', 'Tap to hit, hold to walk', 'Push right up to run']) : !k.go ? ['go', 'Hold a thumb anywhere to ride', 'Slide to steer, up is faster, down brakes'] : !k.tap ? ['tap', 'A quick tap honks', 'A second finger looks round'] : !k.more ? ['more', 'The three dots hold the rest', 'Other bikes, view, time of day'] : null; if (l) { key = 'o' + l[0]; text = l[1]; sub = l[2] } }
     else if (dev === 'touch') { if (prefs.known.go && !prefs.known.time) { key = 'time'; text = 'Tap the sun to change the time of day' } }
     else { const k = prefs.known, pad = dev === 'pad'; const list: [string, string[], string][] = [['go', [pad ? 'RT' : K('go')], 'Ride'], ['steer', pad ? ['Left stick'] : [K('left'), K('right')], 'Steer'], ['brake', [pad ? 'LT' : K('brake')], 'Brake'], ['time', [pad ? 'D-pad right' : K('time')], 'Change the time of day'], ['camera', [pad ? 'Y' : K('camera')], 'First or third person'], ['vehicle', [pad ? 'RB' : K('vehicle')], 'Cycle, scooter or motorbike'], ['foot', [pad ? 'Right stick press' : K('foot')], 'Stop and get off'], ['map', [pad ? 'Back' : K('map')], 'Map']]; const n = list.find(l => !k[l[0]]); if (n) { key = n[0] + dev; keys = n[1]; text = n[2] } }

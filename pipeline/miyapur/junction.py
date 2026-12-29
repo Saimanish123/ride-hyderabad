@@ -11,16 +11,19 @@ import numpy as np
 from shapely import LineString, box
 from shapely.ops import unary_union
 
+from .frame import area, here, local, ring
+
 # The overgrown plot between NH 65, the crossing and the first houses.
-PLOT = box(-140, -167, -44, -97)
-# Footbridge way 1446745419 with its stairs, as src/districts/miyapur/landmarks/highway/footbridge.ts builds it.
-BRIDGE = unary_union([LineString(p).buffer(1.6) for p in (
+PLOT = area(-140, -167, -44, -97)
+# Footbridge way 1446745419 with its stairs, as src/landmarks/nh65-works/footbridge.ts builds it.
+BRIDGE = unary_union([LineString(ring(p)).buffer(1.6) for p in (
     [(-141.2, -148.2), (-149.3, -189)], [(-141.2, -148.2), (-158.9, -143.7)], [(-149.3, -189), (-164.9, -185.9)])])
 
 
 def reserved(x, z):
-    return ((-140 < x < -46 and -166 < z < -97)
-            or -166 < x < -139 and -192 < z < -143 and bool(BRIDGE.intersects(box(x-.4, z-.4, x+.4, z+.4))))
+    a, b = local(x, z)
+    return ((-140 < a < -46 and -166 < b < -97)
+            or -166 < a < -139 and -192 < b < -143 and bool(BRIDGE.intersects(box(x-.4, z-.4, x+.4, z+.4))))
 
 
 def grounds(layer):
@@ -49,7 +52,7 @@ def grove():
                 s *= {'prosopis': 1.15, 'neem': .72, 'pongamia': .76, 'peepal': .55}[kind]
             else:
                 kind = 'castor' if r < .4 else 'lantana'
-            out.append((kind, round(float(u), 2), round(float(v), 2), round(float(s), 2)))
+            out.append((kind, *(round(float(q), 2) for q in here(u, v)), round(float(s), 2)))
     return out
 
 
@@ -57,11 +60,12 @@ def theatre():
     """Palms and bushes along the lane and the trees behind Sai Ranga, in the building's own frame (see its site.ts)."""
     a = math.radians(-105.813)
     c, s = math.cos(a), math.sin(a)
+    X, Z = here(-240.30, -46.45)
     for kind, u, v, k in [('coconut', -9.2, 16.3, .72), ('coconut', -6.1, 16.5, .62), ('oleander', -1.9, 16.2, 1.05),
                           ('tecoma', 2.3, 16.3, .9), ('bougpink', -11.4, 13.9, 1.3),
                           ('pongamia', -16.4, -15, .8), ('neem', -9.8, -15.3, .8), ('pongamia', -2.7, -14.9, .85),
                           ('neem', 4.4, -15.2, .72)]:
-        yield kind, round(-240.30 + c*u - s*v, 2), round(-46.45 + s*u + c*v, 2), k
+        yield kind, round(X + c*u - s*v, 2), round(Z + s*u + c*v, 2), k
 
 
 def plants(g):

@@ -112,7 +112,7 @@ def shape(text, lang):
 
 
 def main():
-    dest = ROOT / 'src/districts/miyapur/signs.json'
+    dest = ROOT / 'src/areas/miyapur/signs.json'
     some = set(sys.argv[1:])
     if some - set(TEXT):
         raise SystemExit(f'No such words: {sorted(some - set(TEXT))}')

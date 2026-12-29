@@ -1,8 +1,7 @@
-"""Navigation cartography and distribution files for this district only."""
+"""What the maps on the screen, the crowds and the far view need, and the packing of the files, for this area only."""
 import gzip
 import json
 from pathlib import Path
-import struct
 import subprocess
 import sys
 import numpy as np
@@ -10,16 +9,16 @@ from PIL import Image
 from shapely import LineString
 
 import geo
+import outlines
 from .surfaces import grounds
 from . import park, lakes
-
-WORLD = Path(geo.WORLD)
-HERE = WORLD.parent
+from .frame import CODE, WORLD, here, tile_files
 
 
 def maps():
     level = geo.load('level')
-    places = json.loads(Path(geo.ROOT,'src/districts/miyapur/places.json').read_text())
+    place = lambda x,z: dict(zip('xz', (round(v) for v in here(x,z))))
+    places = json.loads((CODE/'places.json').read_text())
     # The park and gateway have no errand of their own. Include them on
     # the map and in search without adding them to the job schedule.
     for p in places:
@@ -28,9 +27,9 @@ def maps():
             p['kind'] = 'bus'
     places += [
         dict(id='matrusri-park', name='Matrusri Park', te='మాతృశ్రీ పార్క్',
-             kind='park', x=596, z=111, r=33, src='w883215530', keywords='cricket batting gully cricket క్రికెట్'),
+             kind='park', **place(596,111), r=33, src='w883215530', keywords='cricket batting gully cricket క్రికెట్'),
         dict(id='matrusri-gate', name='Matrusri Nagar gateway', te='మాతృశ్రీ నగర్',
-             kind='arch', x=589, z=-152, r=19, src='n11221794477')
+             kind='arch', **place(589,-152), r=19, src='n11221794477')
     ]
     parks,_ = grounds()
     def flat(line):
@@ -46,22 +45,14 @@ def maps():
         ('Janapriya','జనప్రియ',1030,612),
         ('Metro depot','మెట్రో డిపో',1030,-634)
     ]
-    data = dict(places=places, areas=[dict(name=k,te=t,x=x,z=z,pull=0) for k,t,x,z in areas],
+    data = dict(places=places, areas=[dict(name=k,te=t,**place(x,z),pull=0) for k,t,x,z in areas],
                 water=[flat(w['poly'].exterior) for w in level['water']],
                 parks=[flat(p.exterior) for p in parks.values() if p.geom_type=='Polygon'],
                 metro=[flat(LineString(d['p'])) for d in level['decks']],
                 streets={'Mumbai Highway · NH 65':'ముంబై రహదారి','Bollaram Road':'బొల్లారం రోడ్డు',
                          'Gachibowli–Miyapur Road':'గచ్చిబౌలి – మియాపూర్ రోడ్డు'})
-    (HERE/'map.json').write_text(json.dumps(data,separators=(',',':'),ensure_ascii=False))
-    houses = json.loads((WORLD/'buildings/all.json').read_text())
-    outlines = [b['p'] for b in houses if 2<len(b['p'])<256]
-    buf = bytearray(struct.pack('<H',len(outlines)))
-    for p in outlines:
-        buf.extend(struct.pack('<B',len(p)))
-        buf.extend(np.round(np.asarray(p)*8).astype('<i2').tobytes())
-    (HERE/'footprints.bin').write_bytes(gzip.compress(buf,9,mtime=0))
-    subprocess.run(['node','tools/intro-map.mjs','--miyapur'], cwd=geo.ROOT, check=True, stdout=subprocess.DEVNULL)
-    print(len(places),'map locations,',len(outlines),'outlines')
+    (WORLD/'map.json').write_text(json.dumps(data,separators=(',',':'),ensure_ascii=False))
+    print(len(places),'map locations,',outlines.write(),'outlines')
 
 
 def neighbourhood():
@@ -73,7 +64,7 @@ def neighbourhood():
 
 def walks():
     """Only the paths people stroll on. Needs no download, unlike the rest of the neighbourhood."""
-    path = HERE/'crowd.json'
+    path = WORLD/'crowd.json'
     data = json.loads(path.read_text())
     data['paths'] = park.crowd_paths() + lakes.crowd_paths(geo.load('level')['basins'])
     path.write_text(json.dumps(data,separators=(',',':'),ensure_ascii=False))
@@ -101,7 +92,7 @@ def pack():
     # The ground worker transparently inflates gzip in both dev and dist.
     # Heights, foliage and tables retain their ordinary format for other readers.
     for k in ('ground','paint','surf'):
-        for p in (WORLD/k).glob('t_*.bin'):
+        for p in tile_files(k):
             raw = p.read_bytes()
             if raw[:2] != b'\x1f\x8b':
                 p.write_bytes(gzip.compress(raw, 8, mtime=0))

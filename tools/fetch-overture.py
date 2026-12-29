@@ -3,11 +3,9 @@ import duckdb, sys, time, json, os
 T = {'building': 'buildings', 'building_part': 'buildings', 'place': 'places', 'infrastructure': 'base', 'land_cover': 'base', 'water': 'base'}
 k = sys.argv[1]; t0 = time.time()
 c = duckdb.connect(); c.execute("SET memory_limit='1200MB'; SET threads=6; INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial; SET s3_region='us-west-2';")
-w, s, e, n = 78.362, 17.416, 78.404, 17.460
-raw = 'data/raw'
-if '--miyapur' in sys.argv:
-    s, w, n, e = json.load(open('src/districts/miyapur.json'))['fetch']
-    raw += '/miyapur'
+area = next((a[7:] for a in sys.argv if a.startswith('--area=')), 'hitec')      # the areas stand in src/core/areas.json
+s, w, n, e = next(a for a in json.load(open('src/core/areas.json'))['areas'] if a['id'] == area)['fetch']
+raw = 'data/raw' if area == 'hitec' else f'data/raw/{area}'
 os.makedirs(raw, exist_ok=True)
 src = f"read_parquet('s3://overturemaps-us-west-2/release/2026-12-16.0/theme={T[k]}/type={k}/*', hive_partitioning=1)"
 c.execute(f"""COPY (SELECT * EXCLUDE (geometry, bbox), ST_AsGeoJSON(geometry) AS geom FROM {src}

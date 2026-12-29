@@ -1,18 +1,18 @@
 """Calvary Temple's campus as pictures of December 2026 show it: paved forecourt and court, lawn strips, the round garden of bare earth, its lanes.
 
 Lanes, garden and halls are mapped in OpenStreetMap; the paving, lawn strips and planting between them were placed with the solved pictures, see
-docs/research/landmarks/calvary.json. Local metres: u towards Water Works Road, v to the south-south-west.
+docs/research/landmarks/calvary.json. In the campus's own metres: u towards Water Works Road, v to the south-south-west.
 """
 import json
 import math
-from pathlib import Path
 import numpy as np
 from shapely import Polygon, LineString, box
 from shapely.affinity import rotate, translate
 
-from geo import ROOT, load_osm, way_xz
+from geo import load_osm, way_xz
+from .frame import MODELS
 
-SITE = json.loads(Path(ROOT,'src/districts/miyapur/landmarks/calvary/site.json').read_text())
+SITE = json.loads((MODELS/'calvary/site.json').read_text())
 A = SITE['angle']*math.pi/180
 C,D = math.cos(A), math.sin(A)
 X,Z = SITE['at']

@@ -20,6 +20,7 @@ from geo import WORLD, TILE, TX0, TX1, TZ0, TZ1, heading, ll2xz
 from scatter_pack import props
 from .level import MAIN, PARK, DEPO
 from . import park, civic, junction, cinemas, lakes, calvary
+from .frame import OX, OZ, TILES, area, here, local, ours, rows
 from .surfaces import grounds
 
 OUT = Path(WORLD) / 'scatter'
@@ -60,7 +61,8 @@ class Town:
         self.rng = random.Random(seed)
         self.level = geo.load('level')
         self.ground = geo.Grid(self.level['h'] / 100)
-        self.edges = json.loads(Path(WORLD, 'roads.json').read_text())['edges']
+        roads = json.loads(Path(WORLD, 'roads.json').read_text())
+        self.edges, self.signals = roads['edges'], {i for i,n in enumerate(roads['nodes']) if n[3]&1}
         self.lines = [LineString([(x,z) for x,y,z in e['pts']]) for e in self.edges]
         self.tree = STRtree(self.lines)
         self.lanes = STRtree([p.buffer(e['w']/2, quad_segs=4) for p,e in zip(self.lines,self.edges)])
@@ -68,7 +70,7 @@ class Town:
         self.houses = STRtree([Polygon(b['p']) for b in houses])
         self.parks, plots = grounds()
         self.campus = plots['school'][0].union(self.parks[PARK])
-        self.station = box(1080,-212,1260,-130)
+        self.station = area(1080,-212,1260,-130)
         self.rail = MultiLineString([d['p'] for d in self.level['decks']])
         self.depot = next(Polygon(geo.way_xz(w)) for w in geo.load_osm('land') if w['id']==DEPO)
         self.taken = defaultdict(list)
@@ -82,7 +84,7 @@ class Town:
         for k,r in geo.surfaces().values(): self.raised[k] = r
         self.grid = {}
         for i,j in geo.tiles():
-            data = raw(Path(WORLD, f'surf/t_{i}_{j}.bin'))
+            data = raw(TILES/f'surf/t_{i}_{j}.bin')
             self.grid[i,j] = np.frombuffer(data, dtype=np.uint8).reshape(1024,1024)
 
     def surface(self, x, z):
@@ -104,11 +106,12 @@ class Town:
                    for px,pz,pr in self.taken.get((a,b), ()))
 
     def add(self,kind,x,z,h=0,r=.32,scale=1,extra=(),y=None,hand=False):
-        if not (TX0+.1<x<TX1-.1 and TZ0+.1<z<TZ1-.1): return False
+        if not (TX0+.1<x<TX1-.1 and TZ0+.1<z<TZ1-.1 and ours(x,z)): return False
         surf = self.surface(x,z)
+        a,b = local(x,z)
         if kind != 'wire':
             p = Point(x,z)
-            if not hand and (611<x<636 and 126<z<155 or self.campus.distance(p)<.2 or self.station.contains(p) or self.depot.contains(p) or civic.reserved(x,z) or cinemas.reserved(x,z) or lakes.reserved(x,z) or calvary.reserved(x,z) or junction.reserved(x,z) and kind not in ('signal_arm', 'bus_shelter', 'bus_pole')): return False
+            if not hand and (611<a<636 and 126<b<155 or self.campus.distance(p)<.2 or self.station.contains(p) or self.depot.contains(p) or civic.reserved(x,z) or cinemas.reserved(x,z) or lakes.reserved(x,z) or calvary.reserved(x,z) or junction.reserved(x,z) and kind not in ('signal_arm', 'bus_shelter', 'bus_pole')): return False
             if surf in (0,19,21): return False
             if kind not in FLAT:
                 if not self.free(x,z,r): return False
@@ -133,28 +136,28 @@ class Town:
     def school_street(self):
         # The road next to the school runs S by E. Face warnings towards
         # arriving traffic. Leave space around the gate, its zebra and the park.
-        for x,z,h,k in [(606.8,102,177,'sign_school'),(607.6,116,177,'sign_sp30'),
+        for x,z,h,k in rows([(606.8,102,177,'sign_school'),(607.6,116,177,'sign_sp30'),
                         (615.5,246,177,'sign_hump'),(607.2,249,357,'sign_school'),
                         (605.9,227,357,'sign_sp30'),(567,207.4,87,'sign_school'),
                         (611.2,165,177,'sign_pedx'),(604.8,200,357,'sign_pedx'),
-                        (591,205.8,87,'sign_pedx'),(603,160,357,'sign_nopark')]:
+                        (591,205.8,87,'sign_pedx'),(603,160,357,'sign_nopark')]):
             self.add(k,x,z,h,r=.25,hand=True)
-        for x,z,h in [(610.6,148.5,267),(498,78.6,87),(600.3,61.4,177)]:
+        for x,z,h in rows([(610.6,148.5,267),(498,78.6,87),(600.3,61.4,177)]):
             self.add('name_board',x,z,h,.76,extra=(0,0),hand=True)
-        for x,z in [(600.2,123),(613.1,194),(585.8,214.9),(522.5,218.1)]:
-            self.add('lamp_lane',x,z,357 if x<608 and z<207 else 177 if x>=608 else 267,.34,hand=True)
+        for x,z,h in rows([(600.2,123,357),(613.1,194,177),(585.8,214.9,267),(522.5,218.1,267)]):
+            self.add('lamp_lane',x,z,h,.34,hand=True)
         for kind,x,z,h,r in [('bin_pair',601.2,136,89,.59), ('cycle_stand',614.5,130.5,87,1.8),
                              ('flower_stall',615.3,148.4,357,1.57),('stool',613.5,148.9,357,.29),
                              ('lamp_lane',619.3,147.2,176,.38),('bench',612.2,135.98,178,1.14),
                              ('tea_kiosk',619,120,87,2.05),('stool',616.6,118,87,.3),
                              ('tiffin_cart',617,111.4,87,1.55),('idli_bike',618.3,107,87,1.3),
                              ('flower_stall',555.3,68.2,176,1.55),('coconut_cart',481,162,267,1.6)]:
-            self.add(kind,x,z,h,r,hand=True)
+            self.add(kind,*here(x,z),h,r,hand=True)
 
     def forecourt(self):
         # Photographs show a generous pedestrian forecourt and rows of palms.
         # These positions are estimates clear of the four covered stair arms.
-        for x,z,h,k,r in [
+        for x,z,h,k,r in rows([
             (1154,-151,180,'tea_stall',1.65),(1158.3,-150.85,179,'idli_bike',1.38),
             (1188,-151,179,'fruit_cart',1.55),(1192.5,-151,180,'coconut_cart',1.56),
             (1143,-192,0,'flower_stall',1.56),(1182,-190,0,'juice_stand',1.63),
@@ -163,13 +166,13 @@ class Town:
             (1172.8,-188.4,1,'bench',1.14),(1162.2,-188.4,358,'bench',1.14),
             (1089,-151,266,'cycle_stand',2.31),(1254,-152,89,'cycle_stand',2.1),
             (1094.1,-195.1,267,'cycle_stand',2.25),(1246,-194.9,92,'cycle_stand',2.22),
-        ]:
+        ]):
             self.add(k,x,z,h,r,hand=True)
-        for x,z,h in [(1095.3,-153.6,267),(1250,-152.1,87),(1090,-194,266),(1245,-191,86)]:
+        for x,z,h in rows([(1095.3,-153.6,267),(1250,-152.1,87),(1090,-194,266),(1245,-191,86)]):
             self.add('name_board',x,z,h,.69,extra=(0,5),hand=True)
         for z in [-152.7,-194.4]:
             for x in [1098,1128,1151,1180,1214,1242]:
-                self.add('lamp_garden',x,z,0,.28,hand=True)
+                self.add('lamp_garden',*here(x,z),0,.28,hand=True)
 
     def transit(self):
         for n in geo.load_osm('nodes'):
@@ -200,7 +203,7 @@ class Town:
             if e['cls'] not in MAIN: continue
             line = self.lines[i]
             for n,direction in [(e['b'],1),(e['a'],-1)]:
-                if not self.level['nodes'][n][2]&1 or direction < 0 and e['oneway'] or line.length < 20: continue
+                if n not in self.signals or direction < 0 and e['oneway'] or line.length < 20: continue
                 for move in [9,13,18,6]:
                     x,z,h = sample(line, line.length-move if direction==1 else move, direction*(e['w']/2+.72))
                     if self.add('signal_arm',x,z,h if direction==1 else h+180,.45,extra=(n,i)): break
@@ -220,7 +223,7 @@ class Town:
     def lights(self):
         rng = self.rng
         # Masts at the large junctions. Stations have their own lamps.
-        for x,z in [(-57,-202),(-1160,85),(1060,-204)]:
+        for x,z in rows([(-57,-202),(-1160,85),(1060,-204)]):
             self.add('lamp_mast',x,z,0,.92)
         for i,e in enumerate(self.edges):
             line,cls = self.lines[i],e['cls']
@@ -232,9 +235,10 @@ class Town:
             side = 1 if e['oneway'] or rng.random() < .5 else -1
             if length>37 and (major or rng.random()<.08):
                 x,z,h = sample(line, 9 if side==1 else length-9, side*(hw+.8))
-                idx = 2 if cls=='trunk' else 3 if 'Bollaram' in e['name'] else 4 if 'Gachibowli' in e['name'] else 0 if 100<x<990 and -150<z<475 else 1
-                if 1050<x<1280 and z<0: idx=5
-                if math.hypot(x+1150, z-102)<120: idx=6
+                a,b = local(x,z)
+                idx = 2 if cls=='trunk' else 3 if 'Bollaram' in e['name'] else 4 if 'Gachibowli' in e['name'] else 0 if 100<a<990 and -150<b<475 else 1
+                if 1050<a<1280 and b<0: idx=5
+                if math.hypot(a+1150, b-102)<120: idx=6
                 self.add('name_board',x,z,h+(0 if side==1 else 180),.64,extra=(0,idx))
             if major and length > 48:
                 x,z,h = sample(line,18,hw+.7)
@@ -244,7 +248,8 @@ class Town:
                 for at in np.arange(15, length-7, rng.uniform(33,66)):
                     sd = 1 if e['oneway'] or rng.random()<.5 else -1
                     x,z,h = sample(line,at,sd*(hw+2.4))
-                    if not (475 < x < 645 and 68 < z < 235): self.market(x,z,h-90*sd)
+                    a,b = local(x,z)
+                    if not (475 < a < 645 and 68 < b < 235): self.market(x,z,h-90*sd)
             for at in np.arange(rng.uniform(7,22),length-5,29 if major else 36):
                 x,z,h = sample(line,at,side*(hw+.75))
                 self.add('lamp_single' if major else 'lamp_lane',x,z,h+(0 if side==1 else 180),.38)
@@ -259,7 +264,8 @@ class Town:
                 prev = None
                 for at in np.arange(8,length-5,28):
                     x,z,h = sample(line,at,-side*(hw+.89))
-                    if 476<x<640 and 68<z<234: prev=None; continue
+                    a,b = local(x,z)
+                    if 476<a<640 and 68<b<234: prev=None; continue
                     if self.add('pole_psc',x,z,h,.32):
                         if prev:
                             self.wire(prev,(x,z,h),7.95,2)
@@ -281,7 +287,7 @@ class Town:
 
     def parkland(self):
         for p in self.parks.values():
-            if not 350 < p.area < 45000 or p.contains(Point(548,105)): continue
+            if not 350 < p.area < 45000 or p.contains(Point(here(548,105))): continue
             line = p.buffer(-5.4).boundary
             if line.is_empty: continue
             for s in np.arange(4,line.length,14):

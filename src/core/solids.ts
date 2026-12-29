@@ -1,5 +1,7 @@
 const CELL = 8
 const KEY = (gx: number, gz: number) => (gx + 8192) * 16384 + gz + 8192
+/** Room for the next items: twice as many while the table is small, a quarter more once it is large. The whole map has over half a million items of 44 bytes; doubling them left 20 MB empty. */
+export const grown = (n: number) => n < 131072 ? n * 2 : Math.ceil(n * 1.25)
 export interface Near { n: number; idx: Int32Array }
 /** Static collision: upright wall segments and circles with a height range, in a hash grid. Add per tile, remove by owner. */
 export class Solids {
@@ -15,7 +17,7 @@ export class Solids {
   version = 0
   private put(t: number, ax: number, az: number, bx: number, bz: number, r: number, lo: number, hi: number, kind: number) {
     this.version++; let i = this.free.pop() ?? this.n++
-    if ((i + 1) * 10 > this.d.length) { const a = new Float32Array(this.d.length * 2); a.set(this.d); this.d = a; const s = new Int32Array(this.stamp.length * 2); s.set(this.stamp); this.stamp = s }
+    if ((i + 1) * 10 > this.d.length) { const n = grown(this.stamp.length), a = new Float32Array(n * 10); a.set(this.d); this.d = a; const s = new Int32Array(n); s.set(this.stamp); this.stamp = s }
     this.d.set([t, ax, az, bx, bz, r, lo, hi, kind, 0], i * 10); this.cur?.push(i); this.cells(i, true); return i
   }
   private cells(i: number, on: boolean) {

@@ -82,7 +82,7 @@ def at_grade(E, nodes, bare, water, c):
             if same.all(): continue
             z = ~same; add(np.stack([ai[z], aj[q[z]], aj[q[z] + 1]], 1), np.stack([np.ones(z.sum()), -(1 - u[z]), -u[z]], 1), 0., 60 / (1 + (gap[k][z] / 2.0) ** 2) * np.where(mouth[ai[z]], 25, 1)); npair += z.sum()
     # known heights: measured profiles, and laser points on the asphalt
-    import ground_kcroad, terrain_laser; KN = ground_kcroad.known(E) + terrain_laser.on_roads(E, bare, is_deck); kv = []
+    import ground_kcroad, terrain_laser; OWN = own('level'); KN = (ground_kcroad.known(E) if HITEC else OWN.known(E) if OWN else []) + terrain_laser.on_roads(E, bare, is_deck); kv = []
     for i, s, y, w in KN:
         if i not in idx: continue
         a, sc = idx[i], cum(E[i]['p']); q = int(np.clip(np.searchsorted(sc, s, 'right') - 1, 0, len(sc) - 2)); u = float(np.clip((s - sc[q]) / max(sc[q + 1] - sc[q], 1e-6), 0, 1)); kv.append((a[q], a[q + 1], u, y, w))
@@ -145,9 +145,11 @@ def carve(E, bare, water, c, front=None):
     c('ground levelled across', n, 'ramp feet')
     on = den > 0; goal = np.where(on, num / np.maximum(den, 1e-9), 0); wr = np.where(near < HOLD, 2e4, 60 * np.exp(-(near - HOLD) / 1.7)) * on
     if front is not None: k = (front > 0) & (near >= HOLD); goal = np.where(k, bare.h, goal); wr = np.where(k, 400 * front, wr)      # levels given for the start place
-    import ground_inorbit; ground_inorbit.hold(E, goal, wr, near)
-    import ground_kcroad; ground_kcroad.hold(E, goal, wr, near)
-    import ground_mindspace; ground_mindspace.hold(goal, wr, near)
+    if HITEC:
+        import ground_inorbit; ground_inorbit.hold(E, goal, wr, near)
+        import ground_kcroad; ground_kcroad.hold(E, goal, wr, near)
+        import ground_mindspace; ground_mindspace.hold(goal, wr, near)
+    elif own('level'): own('level').hold(E, goal, wr, near)
     lake = np.zeros((NZ, NX), bool)
     for w in water:                                  # bed: 0.35 m at the shore, down to 3 m (guess: no survey found)
         q = cells(w['bed'].buffer(40))
@@ -335,7 +337,7 @@ def add_stairs(E, nodes, decks, g, c):
     roads = STRtree([LineString(e['p']).buffer(e['w'] / 2 + .4) for e in E if not is_deck(e) and e['cls'] != 'foot']); bl = STRtree([shapely.Polygon(way_xz(b)).buffer(.2) for b in load_osm('buildings') if b['type'] == 'way' and len(b['geometry']) > 3]); n = 0
     used = defaultdict(int)
     for e in E: used[e['a']] += 1; used[e['b']] += 1
-    for d in [d for d in decks if d['kind'] == 'foot' and not d['e']['steps']]:
+    for d in [d for d in decks if d['kind'] == 'foot' and not d.get('given') and not d['e']['steps']]:
         for q, r in ((0, 1), (-1, -2)):
             if used[d['e']['a' if q == 0 else 'b']] > 1 and not d.get('lift'): continue
             o = d['p'][q]; u = o - d['p'][r]; u = u / np.hypot(*u); h = float(d['y'][q] - g.at(*o)); best = None
@@ -549,23 +551,28 @@ def split_trenches(E, nodes, S, Y):
     return [e for i, e in enumerate(E) if i not in drop] + new
 
 def main():
-    c = Clock(); G = load('graph'); E, nodes = G['edges'], G['nodes']; T = load('dem'); import ground_sattva; T['bare'], FRONT = ground_sattva.level(T['bare']); import ground_inorbit; import ground_mindspace; T['bare'] = ground_mindspace.circle(T['bare']); import ground_podium; T['bare'], pod = ground_podium.lower(T['bare'], E); import ground_mindspace; T['bare'] = ground_mindspace.dig(T['bare']); import ground_kcroad; T['bare'] = ground_kcroad.level(T['bare']); bare = Grid(T['bare']); water = T['water'] + [ground_mindspace.pond()]
-    c(f'Cyber Towers podium site at {pod:.2f} m')
+    c = Clock(); G = load('graph'); E, nodes = G['edges'], G['nodes']; T = load('dem'); import ground_inorbit; OWN = own('level'); FRONT = None; water = T['water']
+    if HITEC:
+        import ground_sattva; T['bare'], FRONT = ground_sattva.level(T['bare']); import ground_mindspace; T['bare'] = ground_mindspace.circle(T['bare']); import ground_podium; T['bare'], pod = ground_podium.lower(T['bare'], E); T['bare'] = ground_mindspace.dig(T['bare']); import ground_kcroad; T['bare'] = ground_kcroad.level(T['bare']); water = T['water'] + [ground_mindspace.pond()]
+        c(f'Cyber Towers podium site at {pod:.2f} m')
+    bare = Grid(T['bare']); GIVEN = OWN.decks(E) if OWN else []      # decks of the neighbouring areas: solved already
     c('tiny bridges turned into road:', demote(E))
-    c('embankments that are plain road:', plain_banks(E)); E = name_lake_crossing(E, nodes)
-    SV = survey()
+    c('embankments that are plain road:', plain_banks(E)); E = name_lake_crossing(E, nodes) if HITEC else E
+    SV = survey() if HITEC else OWN.survey() if OWN else []
     for trial in (0, 1):                                                  # first round finds where the trenches start, second solves everything
         at_grade(E, nodes, bare, water, c); h, lake = carve(E, bare, water, c, FRONT); hi = np.rint(h * 100).clip(-32000, 32000).astype(np.int16); g = Grid(hi / 100.0); ny = {}
         for e in E:
             if is_deck(e): continue
             e['y'] = g.at(e['p'][:, 0], e['p'][:, 1]); ny[e['a']], ny[e['b']] = e['y'][0], e['y'][-1]
-        under = Ground2(E); decks = []; par = {}
+        under = Ground2(E); decks = list(GIVEN); par = {}
+        if OWN: OWN.below(under, g)
+        for d in GIVEN: under.add(d['p'], d['y'], d['w'], d['e'] or {'cls': 'metro', 'w': d['w']})
         def find(n):
             while par.get(n, n) != n: n = par[n]
             return n
-        S = [i for i, e in enumerate(E) if is_deck(e)]
+        S = [i for i, e in enumerate(E) if is_deck(e) and not e.get('given')]
         if trial == 0:                                                   # at-grade neighbours named after an underpass may dip as well
-            names = {E[i]['name'] for i in S if E[i]['tunnel'] and E[i]['name']}; S = [i for i in S if E[i]['tunnel']] + [i for i, e in enumerate(E) if not is_deck(e) and e['name'] in names and e['oneway']]
+            names = {E[i]['name'] for i in S if E[i]['tunnel'] and E[i]['name']}; S = [i for i in S if E[i]['tunnel']] + [i for i, e in enumerate(E) if not is_deck(e) and e['name'] in names and e['oneway'] and not e.get('given')]
         for i in S:
             a, b = find(E[i]['a']), find(E[i]['b'])
             if a != b: par[a] = b
@@ -586,7 +593,7 @@ def main():
             tun = any(E[i]['tunnel'] for i in L); foot = all(E[i]['cls'] == 'foot' for i in L); small = all(E[i]['cls'] in ('service', 'residential') for i in L)
             kind = 'underpass' if tun else 'foot' if foot else 'ramp' if small else 'cable' if any('Cable Bridge' in E[i]['name'] for i in L) else 'flyover'; th = THICK[kind]
             name = max((E[i]['name'] for i in L), key=len) or ('foot bridge' if foot else 'ramp'); st = []
-            loop = small and any(len(ground_inorbit.pins(E[i]['p'])) for i in L); touch = {n for i in L for n in (E[i]['a'], E[i]['b'])}; skip = {id(E[i]) for i in L} | {id(e) for e in E if e['a'] in touch or e['b'] in touch}
+            loop = HITEC and small and any(len(ground_inorbit.pins(E[i]['p'])) for i in L); touch = {n for i in L for n in (E[i]['a'], E[i]['b'])}; skip = {id(E[i]) for i in L} | {id(e) for e in E if e['a'] in touch or e['b'] in touch}
             for i in L:
                 e = E[i]; p = resample(e['p'], 2.0 if foot else 4.0); gy = g.at(p[:, 0], p[:, 1]); lv = max(e['layer'], 1); minor = kind == 'flyover' and not any(E[k]['name'] for k in L)
                 if tun: tgt, tw, gr, R = gy, np.full(len(p), 1.0), (.052 if 'Mindspace' in name else .062), 450.
@@ -602,10 +609,10 @@ def main():
                 lo, hi_ = [], []
                 if tun: hi_ = [(k, y - CLEAR - th) for k, y, f in X if f['cls'] != 'foot']
                 else: lo = [(k, y + (3.0 if f['cls'] == 'foot' else 2.9 if small else 3.6 if minor and f['cls'] in ('residential', 'service') else CLEAR) + (.5 if small else 1.1 if minor else th)) for k, y, f in X if f['cls'] != 'foot' or not (foot or small)]   # guess: low headroom under car ramps (2.9 m) and over colony lanes (3.6 m) + [(k, gy[k]) for k in range(len(p))]
-                st.append(dict(p=p, a=e['a'], b=e['b'], w=e['w'], target=tgt, tw=tw, grade=gr, R=R, lo=lo, hi=hi_, e=e, i=i, X=X, gy=gy, pins=[] if e.get('stay') or foot else hug(under, p, deck_width(e, kind), {id(E[k]) for k in L}, tuple(n in ny and n in grade_nodes for n in (e['a'], e['b']))) if tun else ground_inorbit.pins(p) + pin(SV, e['name'], p, deck_width(e, kind)) + hug(under, p, deck_width(e, kind), {id(E[k]) for k in L}, tuple(n in ny and n in grade_nodes for n in (e['a'], e['b'])))))
+                st.append(dict(p=p, a=e['a'], b=e['b'], w=e['w'], target=tgt, tw=tw, grade=gr, R=R, lo=lo, hi=hi_, e=e, i=i, X=X, gy=gy, pins=(OWN.pins(E, e, p) if OWN else []) if e.get('stay') or foot else (OWN.pins(E, e, p) if OWN else []) + hug(under, p, deck_width(e, kind), {id(E[k]) for k in L}, tuple(n in ny and n in grade_nodes for n in (e['a'], e['b']))) if tun else (ground_inorbit.pins(p) if HITEC else OWN.pins(E, e, p) if OWN else []) + pin(SV, e['name'], p, deck_width(e, kind)) + hug(under, p, deck_width(e, kind), {id(E[k]) for k in L}, tuple(n in ny and n in grade_nodes for n in (e['a'], e['b'])))))
             for s in st:
                 held = {k for a, f, _, w in s['pins'] if w == 6000. for k in (a, a + 1)}; s['lo'] = [v for v in s['lo'] if v[0] not in held]
-            fixed = {n: ny[n] for s in st for n in (s['a'], s['b']) if n in ny and n in grade_nodes}; cp = twins(st, 40. if kind == 'cable' else 4.) + (merging(st) if not tun and not foot else [])
+            fixed = {n: ny[n] for s in st for n in (s['a'], s['b']) if n in ny and n in grade_nodes}; fixed.update(OWN.ends(E, st) if OWN else {}); cp = twins(st, 40. if kind == 'cable' else 4.) + (merging(st) if not tun and not foot else [])
             Y = lp(st, kind, c, name, fixed, cp)
             if trial == 0: cutS += L; cutY += [(s['p'], y, s['gy']) for s, y in zip(st, Y)]; continue
             lift = False
@@ -624,8 +631,9 @@ def main():
                 decks.append(dict(kind='flyover' if kind == 'cable' and not e.get('stay') else kind, name=name if kind != 'cable' else e['name'], e=e, i=s['i'], p=s['p'], y=y, gy=s['gy'], w=deck_width(e, kind), cover=cover, level=-1 if tun else max(e['layer'], 1), lift=lift, draw=not (foot and (tube(s['p']) or any(k in STATION_BRIDGE for k in e['ways'])))))
                 if foot and tube(s['p']): decks[-1]['w'] = 3.0
         if trial == 0: E = split_trenches(E, nodes, cutS, cutY); c('trenches cut out of', len(cutS), 'edges')
-    add_stairs(E, nodes, decks, g, c); station_stairs(decks, g, c); metro(g, under, decks, c); meet_bridge(decks, c)
-    pair_feet(h, decks, c); trim_under(h, decks, c); flat_ends(h, decks, E, c); trim_under(h, decks, c); fit_feet(h, decks, E, c); below_joints(h, decks, c); hi = np.rint(h * 100).clip(-32000, 32000).astype(np.int16); g2 = Grid(hi / 100.0)
+    add_stairs(E, nodes, decks, g, c)
+    if HITEC: station_stairs(decks, g, c); metro(g, under, decks, c); meet_bridge(decks, c)
+    pair_feet(h, decks, c); trim_under(h, decks, c); flat_ends(h, decks, E, c); trim_under(h, decks, c); fit_feet(h, decks, E, c); below_joints(h, decks, c); h = OWN.force(h) if OWN else h; hi = np.rint(h * 100).clip(-32000, 32000).astype(np.int16); g2 = Grid(hi / 100.0)
     for e in E:
         if not is_deck(e) and 'y' in e: e['y'] = g2.at(e['p'][:, 0], e['p'][:, 1])
         if e.get('foot_y'): e['y'] = np.append(e['y'][:-1], g2.at(*e['p'][-1]))      # the last step lies on the finished ground, where the footway begins
@@ -637,7 +645,7 @@ def main():
     for st_, x, z, yy, wt in SV:                                          # how well the readings are met
         best = min(((LineString(d['p']).distance(Point(x, z)) + (0 if pin([(st_, x, z, 0, 0)], 'Hyderabad Metro' if d['kind'] == 'metro' else d['name'], d['p'], d['w']) else 50), d) for d in decks if d['kind'] not in ('foot', 'underpass')), key=lambda t: t[0])
         if best[0] < 12: d = best[1]; print(f"    reading {st_[:34]:34s} ({x:.0f},{z:.0f}) laser {yy:6.2f}  deck {np.interp(LineString(d['p']).project(Point(x, z)), cum(d['p']), d['y']):6.2f}  weight {wt:.0f}  {d['name'][:30]}")
-    import ground_pits; hi = ground_pits.final(hi, E, is_deck)      # pits and rock faces, too sheer to be relaxed
+    if HITEC: import ground_pits; hi = ground_pits.final(hi, E, is_deck)      # pits and rock faces, too sheer to be relaxed
     save('level', {'h': hi, 'edges': E, 'nodes': nodes, 'decks': decks, 'lake': lake, 'water': water, 'signals': G['signals'], 'crossings': G['crossings']}); c(len(decks), 'decks saved')
 
 RAIL = .32      # top of rail above the deck

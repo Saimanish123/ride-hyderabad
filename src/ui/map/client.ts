@@ -21,7 +21,7 @@ export class MapClient {
       const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }); w.onerror = e => console.warn('[ui map]', e.message); this.post = (m, move) => { this.sent++; w.postMessage(m, move ?? []) }; this.give = c => c.transferControlToOffscreen(); this.worker = true; this.post({ t: 'fonts', latin: abs('assets/ui/anek-latin.woff2'), telugu: abs('assets/ui/anek-telugu.woff2') })
     } catch { const { mapServer } = await import('./painter'), run = mapServer(); this.post = m => { this.sent++; run(m) } }
   }
-  data(roads: PackedRoads, file: MapFile, prints: string) { this.send({ t: 'data', roads, file, prints: new URL(prints, location.href).href }, [roads.xy.buffer, roads.off.buffer, roads.rank.buffer, roads.up.buffer, roads.name.buffer] as Transferable[]) }
+  data(roads: PackedRoads, file: MapFile, prints: string[]) { this.send({ t: 'data', roads, file, prints: prints.map(p => new URL(p, location.href).href) }, [roads.xy.buffer, roads.off.buffer, roads.rank.buffer, roads.up.buffer, roads.name.buffer] as Transferable[]) }
   send(m: ToMap, move?: Transferable[]) { this.post(m, move) }
   mini(c: HTMLCanvasElement, size: number, dpr: number) { const canvas = this.give(c); this.post({ t: 'mini', canvas, size, dpr }, this.worker ? [canvas as OffscreenCanvas] : undefined); this.wake(c) }
   full(c: HTMLCanvasElement) { const canvas = this.give(c); this.post({ t: 'full', canvas }, this.worker ? [canvas as OffscreenCanvas] : undefined); this.wake(c) }

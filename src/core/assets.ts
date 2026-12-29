@@ -1,5 +1,6 @@
 import type { Ahead, Early } from './ahead'
 import { dated } from './dated.ts'
+import { crowds, heights, JOINED, joined, sounds } from './join.ts'
 import { open, openJson } from './pack.ts'
 const base = import.meta.env.BASE_URL
 /** Files by path under public/, each fetched once. */
@@ -18,8 +19,14 @@ export class Assets {
   /** For a worker that fetches by itself: those of these files that came ahead, by name, to be handed over with the message. */
   async handed(list: string[]): Promise<Record<string, ArrayBuffer>> { const out: Record<string, ArrayBuffer> = {}; await Promise.all(list.map(async p => { const e = await this.ahead?.take(p); if (e) out[p] = e.bytes })); return out }
   private once<T>(k: string, f: () => Promise<T>): Promise<T> { let v = this.c.get(k); if (!v) { v = f(); this.c.set(k, v); v.catch(() => this.c.delete(k)) } return v }
-  json<T = any>(p: string): Promise<T> { return this.once('j' + p, async () => { const b = await (await this.get(p)).arrayBuffer(); this.bytes += b.byteLength; return openJson<T>(b) }) }
+  /** Tables that lie in one piece per area come as one (join.ts). */
+  json<T = any>(p: string): Promise<T> { return JOINED.has(p) ? this.once('J' + p, () => joined(p, this.piece)) : this.once('j' + p, async () => { const b = await (await this.get(p)).arrayBuffer(); this.bytes += b.byteLength; return openJson<T>(b) }) }
   /** Raw bytes, unpacked if they came packed (pack.ts). Not cached: the caller owns the buffer. */
-  async bin(p: string): Promise<ArrayBuffer> { const r = await this.get(p); const b = await r.arrayBuffer(); this.bytes += b.byteLength; return open(b) }
+  async bin(p: string): Promise<ArrayBuffer> { if (JOINED.has(p)) return joined(p, this.piece); const r = await this.get(p); const b = await r.arrayBuffer(); this.bytes += b.byteLength; return open(b) }
+  /** One file by its real path, for join.ts. */
+  private piece = <T = any>(p: string, kind: 'json' | 'bin'): Promise<T> => this.get(p).then(r => r.arrayBuffer()).then((b): Promise<any> => { this.bytes += b.byteLength; return kind === 'json' ? openJson<T>(b) : open(b) })
+  heights() { return heights(this.piece) }
+  crowds() { return crowds(this.piece) }
+  sounds() { return sounds(this.piece) }
   image(p: string, flipY = false): Promise<ImageBitmap> { return this.once('i' + p, async () => { const b = await (await this.get(p)).blob(); this.bytes += b.size; return createImageBitmap(b, { imageOrientation: flipY ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) }) }
 }

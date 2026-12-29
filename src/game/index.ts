@@ -1,7 +1,6 @@
 // Reasons to ride. This file joins the pure parts of the game layer (jobs, trials, places, awards, first ride) to the running city
 // and fills the store the interface reads. Rule of the house: nothing here may stop anybody from simply riding around.
-import { MIYAPUR } from '../districts/active.ts'
-import { BOUNDS, toX, toZ, toLat, toLon } from '../core/geo.ts'
+import { toEnd, toX, toZ, toLat, toLon } from '../core/geo.ts'
 import type { Ctx, System } from '../core/types'
 import { MOVER } from '../core/movers'
 import { NODE } from '../core/roads'
@@ -16,7 +15,8 @@ import { Motion } from './motion'
 import { PLACE_ICON, PLACES, place, type Place } from './places'
 import { turnsOf } from './turns'
 import { Follow, Router, type Route, type Vehicle } from './route'
-import { JobRun, PHOTO, Planner, Tail } from './run'
+import { astray, JobRun, PHOTO, Planner, Tail } from './run'
+import { TERMINAL } from '../areas/miyapur/transit.ts'
 import { fresh, KEY, read, write, type Save } from './save'
 import { SECRETS } from './secrets'
 import { Skill } from './skill'
@@ -61,7 +61,7 @@ function moreOver(j: Job) { if (!before.on) return; before.on = false; C.env.rat
 let routes = 0
 const newGoal = (kind: Goal['kind'], id: string, icon: string, title: string, who: string): Goal => ({ kind, id, icon, title, task: '', who, x: 0, y: 0, z: 0, target: '', route: new Float32Array(0), routeN: 0, routeAt: 0, routeV: ++routes, left: 0, time: -1, limit: 0, step: 1, steps: 1, meters: [], clock: 0, delta: NaN })
 function lay(g: Goal, r: Route | null) { const n = r ? r.n : 0, a = new Float32Array(n * 2); for (let i = 0; i < n; i++) { a[i * 2] = r!.x[i]; a[i * 2 + 1] = r!.z[i] } g.route = a; g.routeN = n; g.routeAt = 0; g.routeV = ++routes
-  if (MIYAPUR && g.kind==='job') {
+  if (g.kind==='job') {
     g.turns=r ? turnsOf(r,()=>'' ).map(t=>({dir:t.dir,left:r.len-t.at})) : []
   }
 }
@@ -90,7 +90,7 @@ const nameOf = (id: string) => place(id)?.name ?? (id === 'lake-gate' ? 'the lak
 const jobGoal = () => { const r = run!, g = goal!; g.step = r.i + 1; put(g, r.halt.mx, r.halt.y, r.halt.mz, nameOf(r.halt.id)) }
 function jobStep(dt: number, p: Ctx['player']) {
   const r = run!, g = goal!, j = r.job, ev = r.update(dt, p, motion); if (r.routeV !== seenV) { seenV = r.routeV; lay(g, r.follow.route) }
-  if(MIYAPUR)g.offRoute=r.follow.off>25
+  g.offRoute = r.follow.off > astray(p.x, p.z)
   g.routeAt = r.follow.i; g.left = r.distance(p); g.time = r.left; g.limit = r.limit
   const h = r.rules.heat, l = r.rules.spill; let k = 0
   if (h) { const v = r.heat, q = (v - h.to) / (h.from - h.to); meter(g.meters[k++], Math.max(0, q), Math.round(v), ' ' + h.unit, q > 0.45 ? 'good' : q > 0.18 ? 'warn' : 'bad') }
@@ -154,13 +154,13 @@ function arrive(p: Ctx['player']) {
 const spots: Halt[] = []; let hid = -1, taken = 0
 function look(p: Ctx['player']) {
   let b = -1, bd = 130; for (let i = 0; i < spots.length; i++) { if (S.secrets.includes(SECRETS[i].id)) continue; const h = spots[i], d = Math.hypot(p.x - h.mx, p.z - h.mz); if (d < bd) { bd = d; b = i } }
-  if (taken > 0) return; if (b !== hid) { hid = b; if (b < 0) find.hide() } if (b < 0) return; const h = spots[b]; h.y = C.ground.at(h.mx, h.mz, h.y + 0.8).y; find.show(SECRETS[b].id, h.mx, h.y, h.mz, h.heading * Math.PI / 180)
+  if (taken > 0) return; if (b !== hid) { hid = b; if (b < 0) find.hide() } if (b < 0) return; const h = spots[b]; h.y = C.ground.at(h.mx, h.mz, h.y + 0.8).y; find.show(SECRETS[b].thing ?? SECRETS[b].id, h.mx, h.y, h.mz, h.heading * Math.PI / 180)
 }
 function found(i: number) { const s = SECRETS[i]; S.secrets.push(s.id); dirty = true; taken = 0.6; sound('ui_find', 0.9); showCard({ kind: 'found', id: s.id, icon: 'dot', title: s.name, body: s.found, bits: [`${S.secrets.length} of ${SECRETS.length} hidden things`], secs: 7 }); lists() }
 function honours(p: Ctx['player']) {
   const r = rideNow; r.clean = skill.clean; r.smooth = skill.smooth; r.metres = skill.metres; r.hour = C.env.hour; r.wet = C.env.wet; r.speed = Math.abs(p.speed); r.still = still; const n = C.roads.edges.length ? C.roads.nearest(p.x, p.z, 10, p.y) : null; r.onBridge = !!n && C.roads.edges[n.edge].bridge && C.roads.edges[n.edge].name === 'Durgam Cheruvu Cable Bridge'
-  if (MIYAPUR) r.atStation = Math.abs(p.x - 1171) < 80 && Math.abs(p.z+170) < 34
-  if (n && C.roads.nodes[C.roads.edges[n.edge].b][3] & NODE.WORLD_EDGE && Math.abs(p.speed) > 2 && p.mode === 'ride' && Math.min(p.x-BOUNDS.x0, BOUNDS.x1-p.x, p.z-BOUNDS.z0, BOUNDS.z1-p.z) < 45) remark('The map ends here', 'The city does not. Turn round when it suits you.', 40)
+  r.atStation = Math.abs(p.x - TERMINAL.x) < 80 && Math.abs(p.z - TERMINAL.z) < 34
+  if (n && C.roads.nodes[C.roads.edges[n.edge].b][3] & NODE.WORLD_EDGE && Math.abs(p.speed) > 2 && p.mode === 'ride' && toEnd(p.x, p.z) < 45) remark('The map ends here', 'The city does not. Turn round when it suits you.', 40)
   if (mode === 'trial' || mode === 'line' || mode === 'first' || cardLeft > -1.5) return; const a = earned(S, r); if (!a) return; S.awards.push(a.id); dirty = true; sound('ui_award', 0.8); showCard({ kind: 'award', id: a.id, icon: 'sun', title: a.name, body: a.text, secs: 6 }); lists()
 }
 const CLOSE = ['That was close', 'Mirror to mirror', 'One coat of paint to spare', 'You both held your breath', 'An auto driver would be proud']
@@ -176,13 +176,13 @@ function jobIcon(s:Stand) { const j=jobOf(s); return (j.rules ?? RULES[j.kind]).
 function startFirst() { after=0; mode = 'first'; first = new FirstRide(); game.first = first.view; homeHour = C.env.hour; game.prompt = null; changed() }
 function endFirst(how: 'end' | 'away' | 'stop') {
   mode = 'free'; first = null; game.first = null; goal = null; game.goal = null; S.taught = true; dirty = true
-  if (how === 'end') { tell(place(DESTINATION.id)); after = 8.5 } else after = MIYAPUR ? 0 : 2; changed()
+  if (how === 'end') { tell(place(DESTINATION.id)); after = 8.5 } else after = 2; changed()
 }
 let after = 0
 function firstStep(dt: number, p: Ctx['player']) {
   const i = C.input, f = first!; hands.throttle = i.throttle; hands.brake = i.brake; hands.steer = i.steer; hands.horn = belled || i.pressed('KeyH'); belled = false; const was = f.i, ev = f.update(dt, p, hands)
   if (hourTo !== hourTo) { const g = Math.max(0, Math.min(1, 1 - (f.far - 20) / 390)), d = hourGap(homeHour + (GOLD - homeHour) * g); if (homeHour > 14 && homeHour < GOLD && d > 0) C.env.hour += Math.min(d, dt * 0.05) }
-  if (f.i !== was && f.view.teach === 'ride') { const g = goal = newGoal('first', 'first', DESTINATION.icon, DESTINATION.name, ''); g.task = DESTINATION.task; put(g, END.x, MIYAPUR ? atlas.get(DESTINATION.id).y : C.ground.at(END.x, END.z, 30).y, END.z, DESTINATION.name); game.goal = g; plan.ask(p, END, p.vehicle, r => { if (goal === g) { lay(g, r); way.set(r) } }, p.heading) }
+  if (f.i !== was && f.view.teach === 'ride') { const g = goal = newGoal('first', 'first', DESTINATION.icon, DESTINATION.name, ''); g.task = DESTINATION.task; put(g, END.x, C.ground.at(END.x, END.z, 30).y, END.z, DESTINATION.name); game.goal = g; plan.ask(p, END, p.vehicle, r => { if (goal === g) { lay(g, r); way.set(r) } }, p.heading) }
   if (goal) { way.update(p.x, p.y, p.z); goal.routeAt = way.i; goal.left = way.route ? way.left : f.far }
   if (ev === 'next') { sound('ui_gate', 0.5); changed() } else if (ev === 'end' || ev === 'away') endFirst(ev)
 }
@@ -218,7 +218,7 @@ const sys: System = {
     ctx.bus.on('vehicle', e => { const v = e.id as Vehicle; if (v !== 'cycle' && v !== 'scooter' && v !== 'bullet') return; if (mode === 'line' || mode === 'trial') endTrial('A new ride, a new clock'); S.vehicle = v; game.vehicle = v; dirty = true; ready = 0 })
     ctx.bus.on('bell', () => { belled = true }); ctx.bus.on('horn', e => { if (e.by === 'player') belled = true }); addEventListener('pagehide', () => { if (game.ready) keep(C.player) }); document.addEventListener('visibilitychange', () => { if (document.hidden && game.ready) keep(C.player) })
     act.yes = () => { wantYes = true }; act.stop = () => { wantStop = true }; act.resume = () => { if (S.at) { const a = S.at; void goTo(a.x, a.y, a.z, a.heading); game.canResume = false; changed() } }
-    act.teach = () => { stopAll(); const e = C.env; e.hour = MIYAPUR ? 8.25 : 16.4; void goTo(toX(BEGIN.lon), 1e9, toZ(BEGIN.lat), BEGIN.heading).then(startFirst) }
+    act.teach = () => { stopAll(); const e = C.env; e.hour = 16.4; void goTo(toX(BEGIN.lon), 1e9, toZ(BEGIN.lat), BEGIN.heading).then(startFirst) }
     act.forget = () => { stopAll(); S = fresh(); S.taught = true; was.metres = skill.metres; was.near = skill.near; leaving.clear(); try { store?.removeItem(KEY) } catch { /* nothing kept, nothing to forget */ } lists() }
     lx = p.x; lz = p.z; if (free && !S.taught && q.get('freeze') !== '1' && p.mode !== 'free') startFirst(); lists(); game.ready = true
   },
@@ -242,7 +242,7 @@ function step(dt: number, p: Ctx['player']) {
   if (motion.jumped && moved > 120 && mode === 'job') { stopAll(); C.bus.emit('toast', { text: 'Job put down', sub: 'You took the map instead of the road.' }) }
   if (mode === 'job') jobStep(dt, p); else if (mode === 'line' || mode === 'trial') trialStep(dt, p); else if (mode === 'first') firstStep(dt, p)
   glide(dt); if (mode !== 'first') arrive(p); if (mode === 'free' || mode === 'job') remarks(p)
-  if (after > 0 && (after -= dt) <= 0 && (!MIYAPUR || (mode==='free' && !stand))) { quietFor = 12; C.bus.emit('toast', { text: MIYAPUR ? 'Ready for the science fair?' : 'That is all there is to learn', sub: MIYAPUR ? 'Stop at the book sign. Anjali needs a careful rider.' : 'Round signs over the kerb mark people with something for you to do.' }) }
+  if (after > 0 && (after -= dt) <= 0) { quietFor = 12; C.bus.emit('toast', { text: 'That is all there is to learn', sub: 'Round signs over the kerb mark people with something for you to do.' }) }
   if (taken > 0) { taken -= dt; find.shrink(taken / 0.6); if (taken <= 0) hid = -1 }
   // Somebody within reach?
   if (mode === 'free') {

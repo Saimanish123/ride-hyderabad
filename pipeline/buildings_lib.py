@@ -141,10 +141,12 @@ class Raster:
 
     def __init__(s):
         z = np.load(f'{RAW}/open_buildings/height_2023.npz')
-        s.h, s.x0, s.z0 = z['h'].astype(np.float32), int(z['x0']), int(z['z0'])
+        s.h, s.x0, s.z0 = z['h'].astype(np.float32), int(math.floor(z['x0'])), int(math.floor(z['z0']))
+        s.off = float(z['x0']) - s.x0, float(z['z0']) - s.z0           # a raster fetched before the areas had one zero point lies between the whole metres
 
     def under(s, p):
         """(median, 75th, 90th percentile, share above 2 m) of the raster inside a polygon, or None outside the grid."""
+        if any(s.off): p = shapely.affinity.translate(p, -s.off[0], -s.off[1])
         q = p.buffer(-1.0)
         q = q if not q.is_empty and q.area > .35 * p.area else p
         a, b, c, d = (int(math.floor(v)) for v in q.bounds)

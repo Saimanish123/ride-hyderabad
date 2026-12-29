@@ -1,12 +1,11 @@
 import type { Ctx } from '../../core/types.ts'
 import { clamp, toLat, toLon } from '../../core/geo.ts'
-import { MIYAPUR, start } from '../../districts/active.ts'
 
 /** Place the rider in the left lane approaching the stop. Both the
  * stamp book and map search go through this route. */
 export function dropPoint(ctx: Pick<Ctx,'roads'>, p: { x: number; z: number; id?: string }) {
   // A perpendicular approach frames the school gate.
-  if (MIYAPUR && p.id === 'mdav') return { ...start, y: undefined }
+  if (p.id === 'mdav') return { lat: 17.493718, lon: 78.367953, heading: 265, y: undefined }
   const R = ctx.roads
   const r = R.nearest(p.x, p.z, 260, undefined, e => !/foot|service/.test(e.cls) && !e.tunnel && e.len > 12)
     ?? R.nearest(p.x, p.z, 600, undefined, e => e.cls !== 'foot')

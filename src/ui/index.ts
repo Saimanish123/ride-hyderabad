@@ -1,4 +1,6 @@
 // The interface as a System: HUD, map, menu, photo mode, touch and gamepad. Plain DOM; the maps are painted in a worker.
+import { AREAS } from '../core/geo.ts'
+import { inArea } from '../core/join.ts'
 import './style.css'
 import './shortcuts.css'
 import './phone.css'
@@ -7,7 +9,6 @@ import { act, game } from '../game/store'
 import { audio } from '../audio/api'
 import { foot } from '../bike/api'
 import { Day } from './day'
-import { MIYAPUR } from '../districts/active.ts'
 import { FullMap } from './fullmap'
 import { dropPoint } from './map/arrival'
 import { Hud, Touch, type Engine } from './hud'
@@ -24,8 +25,8 @@ import { TopBar } from './topbar'
 
 let day: Day, hud: Hud, menu: Menu, full: FullMap, photo: Photo, nav: Nav, map: MapClient, touch: Touch | null = null, off = false, began = false, told = false, last = 0, tick5 = 0, goalV = -1, pinsV = -1, veil: HTMLElement
 let bar: TopBar
-let postcards: import('../districts/miyapur/postcards.ts').Postcards | undefined
-let cricket: import('../districts/miyapur/cricket/play.ts').Cricket | undefined
+let postcards: import('../areas/miyapur/postcards.ts').Postcards | undefined
+let cricket: import('../areas/miyapur/cricket/play.ts').Cricket | undefined
 const api = () => (window as any).__hyd
 /** Landmark folders name themselves (places.ts here says how): plain lists at once, the models' own names once the ride runs, when their modules have long been loaded by src/landmarks. */
 const LISTS = import.meta.glob<{ PLACES?: FolderPlace[] }>('../landmarks/*/places.ts', { eager: true }), MODELS = import.meta.glob<{ default?: { name: string; at: [number, number]; r: number } }>('../landmarks/*/index.ts'), folder = (p: string) => p.split('/')[2]
@@ -91,9 +92,9 @@ const sys: System = {
     menu.day = day; menu.map = () => openMap(ctx); menu.photo = () => openPhoto(ctx); full.go = d => go(ctx, d); full.travel = p => travel(ctx, p)
     root.append(hud.root, photo.root, menu.root, full.root, veil)
     bar = new TopBar(() => layer() === menu ? menu.close() : openMenu(ctx), menu, (on, l) => hold(ctx, on, l)); root.append(bar.root, bar.page.root)
-    if (MIYAPUR) {
+    {
       const [{Postcards}, {Cricket}] = await Promise.all([
-        import('../districts/miyapur/postcards.ts'), import('../districts/miyapur/cricket/play.ts'),
+        import('../areas/miyapur/postcards.ts'), import('../areas/miyapur/cricket/play.ts'),
       ])
       const pause = (on:boolean,l:Layer|null) => hold(ctx,on,l)
       postcards = new Postcards(ctx,bar.root,pause)
@@ -111,14 +112,14 @@ const sys: System = {
     ctx.bus.on('chat', e => hud.chat(e, ctx)); ctx.bus.on('toast', e => hud.toast(e.text, e.sub)); ctx.bus.on('place', e => { if (!game.ready) { const p = file?.places.find(q => q.id === e.id || q.name === e.name); hud.arrive(p?.name ?? e.name, p?.te ?? '') } })
     for (const [b, v] of Object.entries(prefs.vol)) audio.volume(b as any, v)
     if (!ctx.params.has('q')) ctx.quality.auto = prefs.adapt
-    const file = await ctx.assets.json<MapFile>('assets/ui/map.json'), own = file.places; if (!MIYAPUR) file.places = join(own, lists()); hud.places(file); full.setFile(file); if (!MIYAPUR) later = () => names(ctx, file, own)
-    map.data(pack(ctx.roads), file, ctx.assets.url('assets/ui/footprints.bin'))
+    const file = await ctx.assets.json<MapFile>('assets/ui/map.json'), own = file.places; file.places = join(own, lists()); hud.places(file); full.setFile(file); later = () => names(ctx, file, own)
+    map.data(pack(ctx.roads), file, AREAS.map(a => ctx.assets.url(inArea('assets/ui/footprints.bin', a.id))))
   },
   update(_dt, ctx) {
     if (off) return; const now = performance.now() / 1000, dt = Math.min(.1, now - last); last = now
-    if (!began && api()) { began = true; api().ui = { goTo: (id: string) => { const p = (full as any).all().find((q: any) => q.id === id); if (p) go(ctx, { x: p.x, z: p.z, name: p.name, id: p.id, r: p.r || 14 }) }, prefs, menu, full, photo, day, card: (c: any) => hud.card(c) }; if (prefs.quality >= 0 && !ctx.quality.lean && !ctx.params.has('q') && prefs.quality !== ctx.quality.level) api().set({ quality: prefs.quality }); if (prefs.vehicle && prefs.vehicle !== ctx.player.vehicle) ctx.bus.emit('vehicle', { id: prefs.vehicle }); if (ctx.params.get('ui') !== '0') document.title = MIYAPUR ? 'Ride Hyderabad · Miyapur' : 'Ride Hyderabad' }
+    if (!began && api()) { began = true; api().ui = { goTo: (id: string) => { const p = (full as any).all().find((q: any) => q.id === id); if (p) go(ctx, { x: p.x, z: p.z, name: p.name, id: p.id, r: p.r || 14 }) }, prefs, menu, full, photo, day, card: (c: any) => hud.card(c) }; if (prefs.quality >= 0 && !ctx.quality.lean && !ctx.params.has('q') && prefs.quality !== ctx.quality.level) api().set({ quality: prefs.quality }); if (prefs.vehicle && prefs.vehicle !== ctx.player.vehicle) ctx.bus.emit('vehicle', { id: prefs.vehicle }); if (ctx.params.get('ui') !== '0') document.title = 'Ride Hyderabad' }
     if (began) bar.update(now, ctx.player)
-    if (!MIYAPUR && began && !told && ctx.quality.device && document.getElementById('ui')!.style.opacity !== '0') { told = true; hud.larger() }
+    if (began && !told && ctx.quality.device && document.getElementById('ui')!.style.opacity !== '0') { told = true; hud.larger() }
     if (pads) pad(ctx, dt)
     if (postcards?.update() || cricket?.update()) return
     if (photo.on) { photo.update(dt); return } if (layer()) { if (nav.busy) nav.update(dt, ctx.player, ctx.player.vehicle, false); return }

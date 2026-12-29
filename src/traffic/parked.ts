@@ -2,8 +2,7 @@
 // Nothing stands on the driven part, so the simulation does not have to know; only some at landmarks do (`blocks`, stands.ts). Worked out piece by piece
 // as the player comes near.
 import type { Ctx } from '../core/types'
-import { MIYAPUR } from '../districts/active.ts'
-import { reserveCurbs } from '../districts/miyapur/curbs.ts'
+import { reserveCurbs } from '../areas/miyapur/curbs.ts'
 import { Atlas } from '../game/atlas'
 import { hash2 } from '../core/rng'
 import { SURF } from '../core/surfaces'
@@ -18,10 +17,10 @@ interface Piece { x: number; z: number; slots: Slot[]; key: string }
 const STEP = 26, REACH = 150
 export class Parked {
   private s: TrafficSim; private ctx: Ctx; private made = new Map<number, Piece>(); private stamp: Int32Array; private tick = 0; private near: number[] = []; private at = { x: 1e9, z: 1e9 }; private todo: { l: number; k: number; d: number }[] = []; /** nearest first */ list: Slot[] = []; version = 0; max: number
-  private reserved?: (x:number,z:number)=>boolean
+  private reserved: (x:number,z:number)=>boolean
   private okay = new Set<number>(); /** rows the landmarks ask for */ rows: Row[] = []; /** those of the list that stand on the driven part */ blocks: Slot[] = []
   constructor(ctx: Ctx, s: TrafficSim, max: number) { this.ctx = ctx; this.s = s; this.max = max; this.stamp = new Int32Array(s.net.nLinks); for (const k of ['dirt', 'shoulder', 'footpath', 'path', 'plaza', 'plot', 'soil']) this.okay.add(SURF[k])
-    if (MIYAPUR) this.reserved=reserveCurbs(Atlas.of(ctx.roads).halts.values())
+    this.reserved = reserveCurbs(Atlas.of(ctx.roads).halts.values())
   }
   update(x: number, z: number) {
     const { net } = this.s; let news = false

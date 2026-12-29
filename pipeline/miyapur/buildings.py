@@ -13,11 +13,12 @@ from miyapur import calvary, depot
 
 import numpy as np
 import shapely
-from shapely import Polygon, box
+from shapely import Polygon
 
 import bake_buildings as city
 import buildings_lib as lib
 from . import boards, cinemas, names, seen, skyline
+from .frame import OTHERS, area
 from .heights import Heights
 from geo import ROOT, WORLD, Grid, load, load_osm, way_xz
 from .level import EXTENT, SCHOOL
@@ -33,11 +34,12 @@ def footprints(roads, water):
     bs = lib.load(keep, city.log)
     bounds = EXTENT.buffer(45)
     bs = [b for b in bs if bounds.intersects(b['poly']) and (b['src'] == 'osm' or b.get('conf', 1) >= .62)]
+    bs = [b for b in bs if not OTHERS.contains(b['poly'].centroid)]          # a house belongs to the area that holds its middle
     bs.sort(key=lambda b: b['id'])
     parks, plots = grounds()
     # The station kit owns its platform, overhead walkways and exits. The
     # school landmark owns the playground, including the parked school buses.
-    restricted = [box(1087,-196,1252,-143), plots['school'][0], *[w['poly'] for w in water]]
+    restricted = [area(1087,-196,1252,-143), plots['school'][0], *[w['poly'] for w in water]]
     restricted.extend(p for p in parks.values() if p.area > 80)
     restricted = shapely.union_all(restricted)
     shapely.prepare(restricted)

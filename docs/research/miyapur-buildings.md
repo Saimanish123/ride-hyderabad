@@ -25,6 +25,7 @@ Heights of all other buildings come from the open sources described with `height
 | m25 | Matrusri Park colony | 4.0 | not worked out (corners of one school only) |
 | m26, m27 | NH 65 east of X Roads | 7.2, 5.3 (worst 25) | 0.6, 0.7 |
 | m28 | Narenn halls, Viraat | 8.4 (worst 20) | not worked out |
+| m41 | NH 65 at the end of the metro viaduct | about 7 (worst 30) | about 0.5 |
 
 Not solved, so nothing was read from them: m3, m5, m6, m17, m18, m19.
 
@@ -85,3 +86,18 @@ Shop boards, storeys and wall colours along six roads were read on pictures take
 - Of these, 5 (`sSt...`) stand on no map we have. Their place along the road is good to a few metres, the width is by eye and the depth is a guess.
 
 Not done: two low shops at about (-306, -156) and (-293, -160) and a petrol pump at about (-975, 104) found no room between our outlines and roads. Hafeezpet Road was not read between z 340 and 790. On Gachibowli-Miyapur Road a picture was read only every 80 to 120 m. Between two boards that were read, the game still fills gaps with invented shops.
+
+## Row at the end of the metro viaduct
+Read from m41 on 29 December, after everything above; the counts above do not include it. Heights over the street, +-1 m; places +-1 m.
+
+| Building | Before | Now |
+|---|---|---|
+| Canara Bank (v4abccbae66) | outline drawn 8 m too far south, 16.8 m | outline of the open data, five storeys, 16 m, white, blue and yellow boards |
+| hospital (v65c3f9deb3) | six storeys, 20.6 m | five storeys, 17 m, white |
+| Good Vibes Liquors (v0b04a8d1c9) | 18.5 m, brown | 17 m, dark grey |
+| Kajaria (w355685977) | 4.6 m | 6.2 m |
+| tile showroom (g484_-105) | hall 4.6 m high | 5.1 m at the ridge (guess), eaves 3.7 m, front 1.5 m further back |
+| blue shed (sShed6) | 5 m | 3.6 m, narrower |
+| white shed (sShed5) | shed of 5.5 m | taken away: a sheet roof on posts |
+
+Kajaria, the showroom, the blue shed, Good Vibes and the front of the hospital are drawn by `src/landmarks/miyapur-showrooms`; their records here stand in where it is not loaded.

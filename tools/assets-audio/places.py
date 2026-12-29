@@ -8,13 +8,11 @@ from scipy import ndimage as nd
 LAT0, LON0, MX, MZ = 17.438, 78.383, 106212.0, 110668.0
 X0, Z0, X1, Z1, C, Q = -2304, -2560, 2304, 2560, 32, 8      # grid edge, cell, fine raster
 raw_dir, output = Path('data/raw'), Path('public/assets/audio')
-limit_x, limit_z = 2230, 2435
-if os.getenv('HYD_DISTRICT') == 'miyapur':
-    region = json.loads(Path('src/districts/miyapur.json').read_text())
-    LAT0, LON0 = region['lat'], region['lon']
-    limit_x, limit_z = region['bounds']['x1'], region['bounds']['z1']
-    X0, Z0, X1, Z1 = -1792, -1024, 1792, 1024
-    raw_dir, output = raw_dir/'miyapur', Path('public/miyapur/audio')
+AREA = os.getenv('HYD_AREA', 'hitec'); play = next(a for a in json.loads(Path('src/core/areas.json').read_text())['areas'] if a['id'] == AREA)['box']
+if AREA != 'hitec':
+    sys.path.insert(0, 'pipeline'); import geo
+    X0, Z0, X1, Z1 = (int(v) for v in (geo.TX0, geo.TZ0, geo.TX1, geo.TZ1))
+    raw_dir, output = raw_dir/AREA, Path(geo.WORLD)/'audio'
     output.mkdir(parents=True, exist_ok=True)
 W, H = (X1 - X0) // Q, (Z1 - Z0) // Q
 xz = lambda la, lo: ((lo - LON0) * MX, -(la - LAT0) * MZ)
@@ -65,7 +63,7 @@ def centre(e): p = pts(e); return (sum(a for a, _ in p) / len(p), sum(b for _, b
 P, seen = [], []
 def put(kind, e, r=0):
     p = xz(e['lat'], e['lon']) if 'lat' in e else centre(e); t = e.get('tags', {})
-    if not p or not (abs(p[0]) < limit_x and abs(p[1]) < limit_z) or any(k == kind and (x - p[0]) ** 2 + (z - p[1]) ** 2 < 60 ** 2 for k, x, z in seen): return
+    if not p or not (play[0] < p[0] < play[2] and play[1] < p[1] < play[3]) or any(k == kind and (x - p[0]) ** 2 + (z - p[1]) ** 2 < 60 ** 2 for k, x, z in seen): return
     seen.append((kind, *p)); P.append([kind, round(p[0], 1), round(p[1], 1), r, t.get('name:en') or t.get('name') or ''])
 for e in nodes + bld + lines + land:
     t = e.get('tags', {}); a = t.get('amenity')

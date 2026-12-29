@@ -1,6 +1,7 @@
 // Turns a footprint record into a building plan: storeys fitted to the height, bays fitted to every wall, and what each wall
 // looks at (street, open side, narrow gap, party wall). Pure and deterministic: every level of detail reads the same plan,
 // and the facade shader repeats `cellHash`, `colType` and `opening` with the same numbers, so levels agree window by window.
+import { BOUNDS } from '../core/geo.ts'
 import { RoadGraph } from '../core/roads.ts'
 import { lookOf } from './looks.ts'
 import { STYLE_IDS, styleOf, type BuildingRec, type Pattern, type ShopSpan, type Style } from './styles.ts'
@@ -9,8 +10,12 @@ export type P2 = [number, number]
 /** A business without a front of its own: one line of a board beside the entrance on edge `side`, at share `at` along it. */
 export interface Tenant { side: number; at: number; trade: string; name: string; te?: string; up?: number; w?: number; bc?: number }
 export const tenants = (r: BuildingRec): Tenant[] => (r as { boards?: Tenant[] }).boards ?? []
-export const CELL = 64, CX0 = -2304, CZ0 = -2560, CNX = 72, CNZ = 80
-/** Number of the 64 m cell that holds a point. Cells switch detail together. */
+/** Blocks of the skyline are 1024 m wide and begin where HITEC City's always did. */
+const BLOCK = 1024, before = (v: number, at: number) => at - BLOCK * Math.max(0, Math.ceil((at - v) / BLOCK)), cellsTo = (v: number, at: number) => Math.ceil((v - at) / BLOCK) * BLOCK / 64
+export const CELL = 64, CX0 = before(BOUNDS.x0, -2304), CZ0 = before(BOUNDS.z0, -2560), CNX = cellsTo(BOUNDS.x1, CX0), CNZ = cellsTo(BOUNDS.z1, CZ0)
+/** So many cells may hold buildings: their number travels in 13 bits with every corner of every house (skin.ts). FADE: columns of the table in which the shader looks them up. */
+export const CELLS = 8192, FADE = 128
+/** Which 64 m cell of the whole map holds a point. Cells switch detail together. Those with buildings also have a short number: City.cell. */
 export const cellOf = (x: number, z: number) => {
   const i = Math.min(CNX - 1, Math.max(0, Math.floor((x - CX0) / CELL))), j = Math.min(CNZ - 1, Math.max(0, Math.floor((z - CZ0) / CELL))); return j * CNX + i
 }
@@ -62,6 +67,9 @@ const area2 = (p: P2[]) => { let a = 0; for (let i = 0, j = p.length - 1; i < p.
 export class City {
   recs: BuildingRec[] = []; polys: P2[][] = []; private grid = new Map<number, number[]>(); roads: RoadGraph | null = null; /** terrain height; without it no plinths */ ground: ((x: number, z: number) => number) | null = null; private plans = new Map<number, Plan>()
   /** edge index of each cleaned polygon corner in the original outline, for shop spans */ private from: number[][] = []
+  /** the cells that hold buildings, by their short number: 0 to CELLS - 1 in the order of the list */ readonly raw: number[] = []; private short = new Map<number, number>()
+  /** Short number of the cell round a point; a new one for a cell nobody has asked for yet. */
+  cell(x: number, z: number) { const c = cellOf(x, z); let n = this.short.get(c); if (n === undefined) { n = Math.min(CELLS - 1, this.raw.length); this.short.set(c, n); this.raw.push(c) } return n }
   add(list: BuildingRec[]) {
     for (const r of list) {
       const n = this.recs.length, { p, from } = clean(r.p); if (p.length < 3) continue; this.recs.push(r); this.polys.push(p); this.from.push(from)
@@ -106,7 +114,7 @@ export class City {
     const f = walls[long]; let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const q of poly) { const u = q[0] * f.dx + q[1] * f.dz, v = q[0] * -f.dz + q[1] * f.dx; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v) }
     const um = (u0 + u1) / 2, vm = (v0 + v1) / 2
     const onRoad = (x: number, z: number) => { const r = this.roads?.nearest(x, z, 14, undefined, e => e.cls !== 'foot' && !e.bridge && !e.tunnel); return !!r && Math.hypot(r.x - x, r.z - z) < this.roads!.edges[r.edge].w / 2 + 0.4 }
-    const pl: Plan = { onRoad, rec, st, si: own?.si ?? styleIndex(st.id), poly, area: Math.abs(area2(poly)) / 2, cx, cz, cell: cellOf(cx, cz), yb, foot: rec.y - 0.8, roof: yb + body, top: yb + body + par, lv, gh, fh, par, walls, front, street, scheme: h1 & 7, age: h1 >>> 3 & 3, pal: Math.min(7, Math.max(0, rec.col | 0) % st.palettes.length), seed, ox: f.dx, oz: f.dz, hw: (u1 - u0) / 2, hd: (v1 - v0) / 2, mx: um * f.dx - vm * f.dz, mz: um * f.dz + vm * f.dx }
+    const pl: Plan = { onRoad, rec, st, si: own?.si ?? styleIndex(st.id), poly, area: Math.abs(area2(poly)) / 2, cx, cz, cell: this.cell(cx, cz), yb, foot: rec.y - 0.8, roof: yb + body, top: yb + body + par, lv, gh, fh, par, walls, front, street, scheme: h1 & 7, age: h1 >>> 3 & 3, pal: Math.min(7, Math.max(0, rec.col | 0) % st.palettes.length), seed, ox: f.dx, oz: f.dz, hw: (u1 - u0) / 2, hd: (v1 - v0) / 2, mx: um * f.dx - vm * f.dz, mz: um * f.dz + vm * f.dx }
     if (room) pl.scheme = 7 // one plain colour, no bands or bays
     this.plans.set(n, pl); return pl
   }
