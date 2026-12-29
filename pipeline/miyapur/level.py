@@ -1,5 +1,5 @@
 """Height field, lakes, graph and Red Line viaduct for the Miyapur district.
-All geometry here uses the same local metric coordinates as the engine. Source
+All geometry here is in metres of the one map; numbers written as here(x, z) are Miyapur's own (frame.py). Source
 and estimate notes are in docs/MIYAPUR.md.
 """
 import math
@@ -13,6 +13,7 @@ from shapely import LineString, Point, Polygon, box
 from geo import (LAT0, LON0, MX, MZ, NX, NZ, PX0, PX1, PZ0, PZ1, RAW, STEP,
                  TX0, TX1, TZ0, TZ1, Y0_ASL, Clock, Grid, cum, ll2xz, load_osm, save, way_xz)
 from . import lakes, calvary, depot
+from .frame import OTHERS, OX, OZ, here
 from roads_graph import HW, KMH, fillet, norm_name, num, spaced
 
 EXTENT = box(TX0, TZ0, TX1, TZ1)
@@ -20,9 +21,9 @@ SCHOOL = 883215528
 PARK = 883215530
 DEPO = 230593448
 HIGHWAY = 13.4, 4  # metres and lanes of one carriageway of NH 65
-# The flyover works dug up the median in December 2026 (docs/research/landmarks/highway.json). guess: their sheets take the inner lane on both sides,
+# The flyover works dug up the median in December 2026 (docs/research/landmarks/nh65-works.json). guess: their sheets take the inner lane on both sides,
 # between these crossings of the map; by direction, x from and to. The outer kerbs stay where they are.
-WORKS, WORKS_X = (10.2, 3), {1: (-916, -427), -1: (-960, -384)}
+WORKS, WORKS_X = (10.2, 3), {1: (-916+OX, -427+OX), -1: (-960+OX, -384+OX)}
 MAIN = ('trunk', 'primary', 'secondary', 'tertiary', 'link')
 
 
@@ -35,7 +36,7 @@ def dem():
     # Remove the bulk of roofs, crowns and stray radar returns before interpolating.
     # GLO-30 posts are at the north-west corner of the 1/3600 degree cells.
     with Image.open(f'{RAW}/cop30.tif') as im:
-        col, row = round((LON0 - 78) * 3600), round((18 - LAT0) * 3600)
+        col, row = round((LON0 + OX / MX - 78) * 3600), round((18 - LAT0 + OZ / MZ) * 3600)     # the middle of Miyapur
         a = np.array(im.crop((col-300, row-300, col+301, row+301)), float) - Y0_ASL
     lo = percentile_filter(a, 24, size=5)
     base = gaussian_filter(.28 * np.clip(a, lo-2, lo+2) + .72 * lo, 1.45)
@@ -89,8 +90,8 @@ def hydro(ways):
         area = np.maximum(abs(x - cx) - half_x, abs(z - cz) - half_z)
         mix = smooth(area / margin)
         h[:] = mix * h + (1 - mix) * round(float(np.median(h[area < 0])), 2)
-    level(552, 152, 77, 87, 75)
-    level(1170, -170, 103, 52, 105)
+    level(*here(552, 152), 77, 87, 75)
+    level(*here(1170, -170), 103, 52, 105)
     # Limit isolated DSM steps without flattening the long climb to the metro.
     for _ in range(14):
         steep = np.hypot(*np.gradient(h)) / STEP
@@ -163,7 +164,7 @@ def highway(ways):
         ok = np.flatnonzero(~np.isnan(gap))
         if not len(ok): continue
         gap = np.interp(np.arange(len(p)), ok, gap[ok])
-        divider = np.interp(p[:, 0], [360, 395], [1.6, 3.4])
+        divider = np.interp(p[:, 0], [360+OX, 395+OX], [1.6, 3.4])
         shift = np.clip(gap/2 - divider/2 - HIGHWAY[0]/2, -1, 3)
         lo, hi = WORKS_X[1 if p[-1, 0] > p[0, 0] else -1]
         shift -= np.where((p[:, 0] > lo + 2) & (p[:, 0] < hi - 2), (HIGHWAY[0] - WORKS[0])/2, 0)
@@ -191,18 +192,21 @@ def roads(ways, g):
         shape = LineString(p)
         if not shape.intersects(EXTENT): continue
         clipped = shape if EXTENT.covers(shape) else shape.intersection(EXTENT)
-        for piece in shapely.get_parts(clipped):
+        # A road goes to the border of the neighbour's box, where the neighbour's begins; beyond it, it is only drawn on the ground (`out`).
+        pieces = [(q, False) for q in shapely.get_parts(clipped)] if not clipped.intersects(OTHERS) else [
+            (q, o) for o, s in ((False, clipped.difference(OTHERS)), (True, clipped.intersection(OTHERS))) for q in shapely.get_parts(s) if q.geom_type == 'LineString']
+        for piece, out in pieces:
             if piece.length < .5: continue
             path = shapely.remove_repeated_points(piece, tolerance=.05)
             xy = [tuple(q) for q in np.round(np.asarray(path.coords), 3)]
-            lines.append((xy, info))
+            lines.append((xy, dict(info, out=out)))
             shared.update(xy)
     vertices, graph, edges, seen = {}, [], [], set()
     def node(xz):
         if xz not in vertices:
             vertices[xz] = len(graph)
             x,z = map(float, xz)
-            flag = 0 if PX0 < x < PX1 and PZ0 < z < PZ1 else 8
+            flag = 0 if PX0 + .01 < x < PX1 - .01 and PZ0 + .01 < z < PZ1 - .01 else 8
             if any(math.hypot(x-a, z-b) < 3.2 for a,b in signals): flag |= 1
             graph.append([x, z, flag])
         return vertices[xz]
@@ -224,7 +228,7 @@ def roads(ways, g):
                 lo, hi = WORKS_X[1 if p[-1][0] > p[0][0] else -1]
                 if min(p[0][0], p[-1][0]) > lo and max(p[0][0], p[-1][0]) < hi: info = dict(info, w=WORKS[0], lanes=WORKS[1])
             edges.append(dict(**info, p=p, y=g.at(*p.T), a=a, b=b))
-            degrees.update((a,b))
+            if not info['out']: degrees.update((a,b))
             if info['rab']: graph[a][2] |= 2; graph[b][2] |= 2
     for i, v in enumerate(graph):
         if degrees[i] == 1: v[2] |= 4
@@ -237,7 +241,7 @@ def roads(ways, g):
     # Hand-placed traffic calming on the public sides of MDAV. The chosen
     # positions are level and at least a car length from each junction.
     def nearest(x,z):
-        q = Point(x,z)
+        q = Point(here(x,z))
         index = min(range(len(edges)), key=lambda i: LineString(edges[i]['p']).distance(q))
         l = LineString(edges[index]['p'])
         s = l.project(q)
@@ -256,15 +260,17 @@ def rail(ways, g):
     west = tracks[436410992][::-1].copy()
     west[:, 1] += 2.16
     east = tracks[1178126883].copy()
-    east = east[east[:, 0] < 2200]
+    east = east[east[:, 0] < 2200+OX]
     east[:, 1] -= 2.16
     p = spaced(fillet(np.vstack([west,east]), 60, 1), 2, 6)
     # Constant through the station, then ease into each grade. Viaduct rail
     # height is an estimate, with clearance above both carriageways.
     x,z = p.T
     y = gaussian_filter(g.at(x,z), 10) + 13.7
-    t = smooth((abs(x-1170)-90)/110)
-    y = y*t + (1-t)*(g.at(1170, -170)+13.7)
+    sx,sz = here(1170, -170)
+    t = smooth((abs(x-sx)-90)/110)
+    y = y*t + (1-t)*(g.at(sx, sz)+13.7)
+    y = depot.west_end(p, y)
     return dict(kind='metro', name='Miyapur Red Line', level=2, w=9.4, p=p,
                 y=y, fill=[], cover=[], i=None, e=None)
 

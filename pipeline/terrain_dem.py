@@ -49,7 +49,7 @@ def water_bodies():
 def raw_dem():
     nx, nz = int((TX1 - TX0 + 2 * M) / S) + 1, int((TZ1 - TZ0 + 2 * M) / S) + 1
     X, Z = np.meshgrid(TX0 - M + np.arange(nx) * S, TZ0 - M + np.arange(nz) * S)
-    lat, lon = xz2ll(X, Z); src = f'{RAW}/dem_cop30.npz'
+    lat, lon = xz2ll(X, Z); src = f'{RAW}/dem_cop30.npz'; src = src if os.path.exists(src) else f"{area_raw('hitec')}/dem_cop30.npz"      # the two blocks reach from 17.15 to 17.71 N, 78.28 to 78.57 E
     if os.path.exists(src):
         d = np.load(src); z = d['z'].astype(float)
         r, c = (lat - d['lat0']) / d['dlat'], (lon - d['lon0']) / d['dlon']      # PixelIsPoint: samples sit on the lattice

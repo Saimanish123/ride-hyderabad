@@ -2,16 +2,14 @@
 met every 2 m along the outline, `dy` how much it rises from there. Only records whose ground moved by more than 5 cm are touched.
 Can be run at any time; run refresh.py last.
 """
-import json, os, sys
+import json, sys
 from pathlib import Path
 import numpy as np
 import shapely
 
-os.environ['HYD_DISTRICT'] = 'miyapur'
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from miyapur.frame import WORLD
 import geo
-
-WORLD = Path(__file__).resolve().parents[2]/'public/miyapur/world'
 
 
 def grid(path=WORLD/'height.bin'):

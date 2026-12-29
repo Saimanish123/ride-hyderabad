@@ -25,7 +25,7 @@ def is_hole(x, z):
     """Cells where the raster says `hole`: no ground exists there (src/core/ground.ts), whatever height.bin holds."""
     x, z = np.ravel(x), np.ravel(z); i, j = np.floor(x / TILE).astype(int), np.floor(z / TILE).astype(int); out = np.zeros(len(x), bool)
     for t in {(int(a), int(b)) for a, b in zip(i, j)}:
-        f = f'{WORLD}/surf/t_{t[0]}_{t[1]}.bin'
+        f = f'{TILES}/surf/t_{t[0]}_{t[1]}.bin'
         if t not in _mm: _mm[t] = np.memmap(f, np.uint8, 'r', shape=(1024, 1024)) if os.path.exists(f) else None
         k = (i == t[0]) & (j == t[1])
         if _mm[t] is not None: out[k] = _mm[t][((z[k] - t[1] * TILE) * 4).astype(int).clip(0, 1023), ((x[k] - t[0] * TILE) * 4).astype(int).clip(0, 1023)] == HOLE
@@ -118,7 +118,7 @@ def ride(part=None):
     def surf(x, z):
         i, j = np.floor(x / TILE).astype(int), np.floor(z / TILE).astype(int); out = np.zeros(len(x), np.uint8)
         for t in {(int(a), int(b)) for a, b in zip(i, j)}:
-            f = f'{WORLD}/surf/t_{t[0]}_{t[1]}.bin'
+            f = f'{TILES}/surf/t_{t[0]}_{t[1]}.bin'
             if t not in mm: mm[t] = np.memmap(f, np.uint8, 'r', shape=(1024, 1024)) if os.path.exists(f) else None
             k = (i == t[0]) & (j == t[1])
             if mm[t] is not None: out[k] = mm[t][((z[k] - t[1] * TILE) * 4).astype(int).clip(0, 1023), ((x[k] - t[0] * TILE) * 4).astype(int).clip(0, 1023)]
@@ -153,9 +153,9 @@ G = {}
 def init():
     D = js('decks'); G['g'] = height()[0]; G['rib'] = [LineString(np.array(d['pts'])[:, [0, 2]]).buffer(d['w'] / 2 + .3, cap_style='square' if d['kind'] == 'underpass' else 'flat', join_style='mitre') for d in D if d['kind'] not in ('metro', 'foot')]; G['rt'] = STRtree(G['rib']); W = js('water'); G['wat'] = [(w['y'], shapely.union_all([Polygon(w['rings'][0], w['rings'][1:]).buffer(0)])) for w in W if len(w['rings'][0]) > 2]
 def tile(ij):
-    i, j = ij; g = G['g']; x0, z0 = i * TILE, j * TILE; f = f'{WORLD}/ground/t_{i}_{j}.bin'; v, t, y0, ys = read_mesh(f); rng = np.random.default_rng(abs(i * 97 + j)); x, z, y = v['x'] / 65535 * 256 + x0, v['z'] / 65535 * 256 + z0, v['y'] * ys + y0; s = v['s'][t[:, 0]]
+    i, j = ij; g = G['g']; x0, z0 = i * TILE, j * TILE; f = f'{TILES}/ground/t_{i}_{j}.bin'; v, t, y0, ys = read_mesh(f); rng = np.random.default_rng(abs(i * 97 + j)); x, z, y = v['x'] / 65535 * 256 + x0, v['z'] / 65535 * 256 + z0, v['y'] * ys + y0; s = v['s'][t[:, 0]]
     o = dict(ij=ij, tris=len(t), gz=len(gzip.compress(open(f, 'rb').read(), 6)), sgz=0); A, B, C = (np.stack([x[t[:, k]], z[t[:, k]]], 1) for k in range(3)); cr = (B[:, 0] - A[:, 0]) * (C[:, 1] - A[:, 1]) - (C[:, 0] - A[:, 0]) * (B[:, 1] - A[:, 1]); area = np.abs(cr) / 2; face = area < 1e-5; dy = np.ptp(y[t], axis=1); wall = face & (dy > .04); flat = ~face
-    o['up'] = int((cr[flat] > 1e-4).sum()); sr = np.fromfile(f'{WORLD}/surf/t_{i}_{j}.bin', np.uint8).reshape(1024, 1024); o['sgz'] = len(gzip.compress(sr.tobytes(), 6)); o['none'] = int((sr == 0).sum()); hole = sr == HOLE; o['area'] = float(area[flat].sum() + hole.sum() / 16 - TILE * TILE); o['hole'] = float(hole.sum() / 16)
+    o['up'] = int((cr[flat] > 1e-4).sum()); sr = np.fromfile(f'{TILES}/surf/t_{i}_{j}.bin', np.uint8).reshape(1024, 1024); o['sgz'] = len(gzip.compress(sr.tobytes(), 6)); o['none'] = int((sr == 0).sum()); hole = sr == HOLE; o['area'] = float(area[flat].sum() + hole.sum() / 16 - TILE * TILE); o['hole'] = float(hole.sum() / 16)
     # mesh against bilinear(height) + raise, at three random points in every triangle over 0.02 m2
     k = np.flatnonzero(flat & (area > .02)); r = rng.random((3, len(k), 2)); m = r.sum(2) > 1; r[m] = 1 - r[m]; e = np.zeros(len(k))
     for q in r: u, w = q[:, :1], q[:, 1:]; p = A[k] * (1 - u - w) + B[k] * u + C[k] * w; yy = y[t[k, 0]] * (1 - u - w)[:, 0] + y[t[k, 1]] * u[:, 0] + y[t[k, 2]] * w[:, 0]; e = np.maximum(e, np.abs(yy - RAISE[s[k]] - g.at(p[:, 0], p[:, 1])))
@@ -190,7 +190,7 @@ def tile(ij):
         for yw, pg in G['wat']:
             if pg.intersects(box(x0, z0, x0 + TILE, z0 + TILE)): m = shapely.contains_xy(pg.buffer(.6), X, Z); best[m] = yw
         h = g.at(X, Z); m = best > -1e8; o['wet'] = float((h[m] - best[m]).max(initial=-9)); o['stray'] = int((~m).sum()); o['dry'] = int((h[m] > best[m]).sum()); o['wn'] = int(m.sum())
-    pf = f'{WORLD}/paint/t_{i}_{j}.bin'; b = open(pf, 'rb').read(); o['pgz'] = len(gzip.compress(b, 6)); o['pt'] = 0
+    pf = f'{TILES}/paint/t_{i}_{j}.bin'; b = open(pf, 'rb').read(); o['pgz'] = len(gzip.compress(b, 6)); o['pt'] = 0
     if struct.unpack('<I', b[4:8])[0]:
         pv, pt, py0, pys = read_mesh(pf); px, pz, py = pv['x'] / 65535 * 256 + x0, pv['z'] / 65535 * 256 + z0, pv['y'] * pys + py0; o['pt'] = len(pt); m = pv['s'] != 4; bv = py - g.at(px, pz); m &= bv < .03; o['plift'] = (float(bv[m].min(initial=1)), float(bv[m].max(initial=-1)))
     return o
@@ -198,7 +198,7 @@ def tile(ij):
 PAVED = [SID[k][0] for k in ('asphalt', 'asphalt_old', 'concrete', 'footpath', 'kerb', 'kerb_bw', 'kerb_yb', 'median_hard', 'path', 'plaza')]
 def steep(ij):
     """Paved triangles steeper than 1 in 3 in one tile: x, z, area, slope, surface. Kerb faces are vertical and do not count; neither do slivers under 0.02 m2."""
-    i, j = ij; v, t, y0, ys = read_mesh(f'{WORLD}/ground/t_{i}_{j}.bin'); P = np.stack([v['x'] / 65535 * 256 + i * TILE, v['y'] * ys + y0, v['z'] / 65535 * 256 + j * TILE], 1)[t]; s = v['s'][t[:, 0]]
+    i, j = ij; v, t, y0, ys = read_mesh(f'{TILES}/ground/t_{i}_{j}.bin'); P = np.stack([v['x'] / 65535 * 256 + i * TILE, v['y'] * ys + y0, v['z'] / 65535 * 256 + j * TILE], 1)[t]; s = v['s'][t[:, 0]]
     n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); flat = np.abs(n[:, 1]) / 2; k = np.isin(s, PAVED) & (flat > .02); m = np.hypot(n[k, 0], n[k, 2]) / np.abs(n[k, 1]); q = m > 1 / 3
     return np.column_stack([P[k].mean(1)[q][:, [0, 2]], flat[k][q], m[q], s[k][q]]), float(flat[k].sum())
 

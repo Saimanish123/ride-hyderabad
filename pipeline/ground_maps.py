@@ -23,14 +23,14 @@ def view(cx, cz, r, name, size=1400, decks=True, tris=False, labels=True):
     g, _ = height(); k = size / 2 / r; px = (np.arange(size) + .5) / k; X, Z = np.meshgrid(cx - r + px, cz - r + px); sid = np.zeros((size, size), np.uint8)
     for i in range(math.floor((cx - r) / TILE), math.floor((cx + r) / TILE) + 1):
         for j in range(math.floor((cz - r) / TILE), math.floor((cz + r) / TILE) + 1):
-            f = f'{WORLD}/surf/t_{i}_{j}.bin'
+            f = f'{TILES}/surf/t_{i}_{j}.bin'
             if not os.path.exists(f): continue
             m = (X >= i * TILE) & (X < (i + 1) * TILE) & (Z >= j * TILE) & (Z < (j + 1) * TILE); a = np.fromfile(f, np.uint8).reshape(1024, 1024); sid[m] = a[((Z[m] - j * TILE) * 4).astype(int), ((X[m] - i * TILE) * 4).astype(int)]
     im = Image.fromarray(shaded(X, Z, sid, g)); D = ImageDraw.Draw(im, 'RGBA'); T = lambda x, z: ((x - cx + r) * k, (z - cz + r) * k)
     for i in range(math.floor((cx - r) / TILE), math.floor((cx + r) / TILE) + 1):
         for j in range(math.floor((cz - r) / TILE), math.floor((cz + r) / TILE) + 1):
             for d in (['ground'] if tris else []) + ['paint']:
-                f = f'{WORLD}/{d}/t_{i}_{j}.bin'
+                f = f'{TILES}/{d}/t_{i}_{j}.bin'
                 if not os.path.exists(f): continue
                 v, t, _, _ = read_mesh(f)
                 if not len(v): continue
@@ -55,7 +55,7 @@ def view(cx, cz, r, name, size=1400, decks=True, tris=False, labels=True):
 def whole(size=1500):
     g, _ = height(); st = 4; sid = np.zeros((int((TZ1 - TZ0) / st), int((TX1 - TX0) / st)), np.uint8); n = int(TILE / st)
     for i, j in tiles():
-        a = np.fromfile(f'{WORLD}/surf/t_{i}_{j}.bin', np.uint8).reshape(1024, 1024); sid[(j - TJ0) * n:(j - TJ0 + 1) * n, (i - TI0) * n:(i - TI0 + 1) * n] = a[8::16, 8::16]
+        a = np.fromfile(f'{TILES}/surf/t_{i}_{j}.bin', np.uint8).reshape(1024, 1024); sid[(j - TJ0) * n:(j - TJ0 + 1) * n, (i - TI0) * n:(i - TI0 + 1) * n] = a[8::16, 8::16]
     X, Z = np.meshgrid(TX0 + (np.arange(sid.shape[1]) + .5) * st, TZ0 + (np.arange(sid.shape[0]) + .5) * st); im = Image.fromarray(shaded(X, Z, sid, g, 3)); D = ImageDraw.Draw(im)
     for d in json.load(open(f'{WORLD}/decks.json')): D.line([((p[0] - TX0) / st, (p[2] - TZ0) / st) for p in d['pts']], fill={'metro': (170, 120, 255), 'underpass': (40, 220, 240)}.get(d['kind'], (255, 150, 40)), width=2)
     os.makedirs(OUT, exist_ok=True); im.save(f'{OUT}/whole.png'); print('  wrote', f'{OUT}/whole.png')

@@ -1,0 +1,16 @@
+"""footprints.bin: the houses of an area on the map screen."""
+import gzip, json, struct
+from pathlib import Path
+
+import numpy as np
+import geo
+
+
+def write():
+    rings = [b['p'] for b in json.loads(Path(geo.WORLD, 'buildings/all.json').read_text()) if 2 < len(b['p']) < 256]
+    # HITEC City's file counts in 1/8 m, which ends 4 km from the zero point. A file that begins with 0 says how many steps a metre has: here 1/4 m, good for 8 km.
+    per = 4; buf = bytearray(struct.pack('<HHH', 0, per, len(rings)))
+    for p in rings:
+        q = np.round(np.asarray(p) * per); assert abs(q).max() < 32768, 'an outline lies too far out for this file'
+        buf.extend(struct.pack('<B', len(p))); buf.extend(q.astype('<i2').tobytes())
+    Path(geo.WORLD, 'footprints.bin').write_bytes(gzip.compress(bytes(buf), 9, mtime=0)); return len(rings)

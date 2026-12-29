@@ -1,7 +1,7 @@
-"""Bake only the Miyapur district locally. See docs/MIYAPUR.md for sources."""
+"""Bakes Miyapur, one area of the map. See docs/MIYAPUR.md for sources."""
 import os
 import sys
-os.environ['HYD_DISTRICT'] = 'miyapur'
+os.environ['HYD_AREA'] = 'miyapur'
 
 def main():
     from geo import WORLD

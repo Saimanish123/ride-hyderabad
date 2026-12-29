@@ -20,10 +20,9 @@ def sides(line, left, right): return unary_union([side(line, left), side(line, -
 
 def zones(_z={}):
     if _z: return _z
-    if MIYAPUR:
-        # guess: black and white at the station, plain concrete along the colony boundary.
-        _z.update(green=Polygon(), white=box(1075, -210, 1260, -132), plain=box(475, 68, 631, 235))
-        return _z
+    if AREA == 'miyapur': from miyapur.surfaces import KERBS; _z.update(green=Polygon(), white=Polygon(), plain=Polygon()); _z.update(KERBS); return _z
+    if not HITEC:      # yellow and black everywhere, apart from what the area's own list says
+        o = own('local'); _z.update(green=Polygon(), white=Polygon(), plain=Polygon()); _z.update(o.kerb_zones() if o else {}); return _z
     from ground_mindspace import park
     # guess: the reach across the road in every strip below; the dossiers give the reach along it.
     ne = Polygon([(-617, -178), (-617, -260), (-520, -260), (-520, -178)])                                        # north-east entry of the rotary: black and yellow (mindspace-junction.md)

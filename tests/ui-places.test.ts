@@ -3,10 +3,11 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { RoadGraph } from '../src/core/roads.ts'
+import { whole } from './ride-world.ts'
 import { join, type Folder } from '../src/ui/places.ts'
 import type { Place } from '../src/ui/map/painter.ts'
 
-const own: Place[] = JSON.parse(readFileSync('public/assets/ui/map.json', 'utf8')).places
+const own: Place[] = ['public/assets/ui/map.json', 'public/world/areas/miyapur/map.json'].flatMap(f => existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).places : [])
 const model = (name: string, x = 0, z = 0, r = 100): Folder['model'] => ({ name, at: [x, z], r })
 /** the folders of the sixteen places modelled on 25 December 2026 */
 const NEW = ['commerzone', 'ilabs', 'knowledge-park', 'skyview', 'raidurg-north', 'vega', 't-hub', 'galaxy', 'flyover-offices', 'bhooja', 'nexity', 'spire-abhra', 'westin', 'deloitte', 'itc-kohenur', 'orbit']
@@ -25,11 +26,17 @@ test('places.ts of a folder adds and corrects, and never loses what we knew', ()
   const b = all.find(p => p.id === 'cable-bridge')!, was = own.find(p => p.id === 'cable-bridge')!; assert.equal(b.name, 'Cable bridge'); assert.equal(b.te, was.te); assert.equal(b.kind, 'bridge'); assert.equal(was.name, 'Durgam Cheruvu cable bridge', 'the table itself stays as it was')
   const warn = console.warn; console.warn = () => {}; try { assert.equal(join(own, [{ id: 'x', places: [{ name: '', x: 1, z: 1 }, { name: 'Nowhere', x: NaN, z: 0 }] }]).length, own.length) } finally { console.warn = warn }
 })
-test('every landmark folder of today stands on the map under a name', () => {
-  const said: string[] = []; for (const id of readdirSync('src/landmarks')) { const f = `src/landmarks/${id}/index.ts`; if (!existsSync(f) || /^(zz-|corridor-)/.test(id)) continue; const name = new RegExp(`'${id}',\\s*(?:name: )?'([^']+)'`).exec(readFileSync(f, 'utf8') + (existsSync(`src/landmarks/${id}/model.ts`) ? readFileSync(`src/landmarks/${id}/model.ts`, 'utf8') : ''))?.[1] ?? own.find(p => p.lm?.includes(id))?.name; assert.ok(name, `${id}: no name found in its index.ts`); const all = join(own, [{ id, model: model(name) }]); if (all.length > own.length) said.push(all.at(-1)!.name) }
+test('every landmark folder of today stands on the map under a name', async () => {
+  const said: string[] = []
+  for (const id of readdirSync('src/landmarks')) {
+    if (!existsSync(`src/landmarks/${id}/index.ts`) || /^(zz-|corridor-)/.test(id)) continue
+    // Several models and none for the whole folder: the map has their names from map.json alone.
+    const l = (await import(`../src/landmarks/${id}/index.ts`)).default; if (!l) continue
+    assert.ok(l.name, `${id}: no name`); const all = join(own, [{ id, model: model(l.name) }]); if (all.length > own.length) said.push(all.at(-1)!.name)
+  }
   console.log('brought by their folders:', said.join(', ') || 'none')
 })
-test('one can start from every place: a road for traffic is near, and the rider is put down on it', { skip: !existsSync('public/world/roads.json') }, () => {
-  const g = new RoadGraph(); g.load(JSON.parse(readFileSync('public/world/roads.json', 'utf8'))); const far: string[] = []
+test('one can start from every place: a road for traffic is near, and the rider is put down on it', { skip: !existsSync('public/world/roads.json') }, async () => {
+  const g = new RoadGraph(); g.load(await whole('roads.json')); const far: string[] = []
   for (const p of own) { const r = g.nearest(p.x, p.z, 260, undefined, e => !/foot|service/.test(e.cls) && !e.tunnel && e.len > 12); if (!r) far.push(p.name) } assert.deepEqual(far, [], 'no road within 260 m')
 })

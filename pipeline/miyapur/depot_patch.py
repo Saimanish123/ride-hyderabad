@@ -7,34 +7,33 @@ back: ground, paint and surface tiles, plants, buildings, the lead's deck, the
 little maps and the manifest. What it draws is in depot.py and layout.json. It
 may be run again and again: a tile that is right already is left alone.
 
-    HYD_DISTRICT=miyapur python pipeline/miyapur/depot_patch.py
+    data/.venv/bin/python pipeline/miyapur/depot_patch.py
 """
 import gzip
 import json
-import os
+import math
 import re
 import struct
-import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
 
-os.environ['HYD_DISTRICT'] = 'miyapur'
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import mapbox_earcut as earcut
 import shapely
 from shapely import LineString, Point, Polygon, STRtree, box
 from shapely.ops import unary_union
-from geo import ROOT, WORLD, TX0, TZ0, surfaces
+from scipy.ndimage import gaussian_filter
 from miyapur import depot
+from miyapur.frame import OX, OZ, TILES, WORLD as W, area, here, local, ring, rows, tile_files
+from geo import ROOT, TX0, TX1, TZ0, TZ1, surfaces
 
 TILE, Q = 256, 65535/256
 SID = {k:v[0] for k,v in surfaces().items()}
 VERT = np.dtype([('x','<u2'),('z','<u2'),('y','<u2'),('s','u1'),('ao','u1'),('nx','i1'),('nz','i1'),('u','u1'),('w','u1')])
 # Paved, raised and edged surfaces that a soft area never covers.
 HARD = [SID[k] for k in ('asphalt','asphalt_old','concrete','footpath','kerb','kerb_yb','kerb_bw','median','median_hard','water')]
-W = Path(WORLD)
 LAY = depot.LAYOUT
 # Naineni Kunta, the pond west of the depot: outline from m10.png; level and depth are guesses from the lowest bank.
 POND = Polygon(LAY['pond']['ring']).buffer(2,quad_segs=3).buffer(-2,quad_segs=3)
@@ -79,6 +78,28 @@ class Heights:
 
 
 # ---- plan
+def speckle(seed,size,lo,hi=9.,cell=3.):
+    """Patches where an even noise of the given grain (metres) lies between two values, in units of its own spread. guess: their places; what share of the land they take is read off the pictures."""
+    x0 = TX0+2048     # nothing of this lies farther west
+    nx,nz = round((TX1-x0)/cell),round((TZ1-TZ0)/cell)
+    dice = np.random.default_rng(seed); n = sum(k*(q-q.mean())/q.std() for k,q in ((1,gaussian_filter(dice.normal(size=(nz,nx)),size/cell)),(.5,gaussian_filter(dice.normal(size=(nz,nx)),1.1)))); n /= n.std()
+    out = []
+    for j in range(nz):
+        i = 0
+        while i<nx:
+            if not lo<n[j,i]<hi: i += 1; continue
+            k = i
+            while k<nx and lo<n[j,k]<hi: k += 1
+            out.append(box(x0+i*cell,TZ0+j*cell,x0+k*cell,TZ0+(j+1)*cell)); i = k
+    return unary_union(out).buffer(1.6,quad_segs=2).buffer(-3,quad_segs=2).buffer(1.4,quad_segs=2).simplify(.7)
+
+
+
+def frayed(zone,seed,by=4.5):
+    """The zone with an uneven edge."""
+    return zone.buffer(-by*.6,quad_segs=2).union(zone.buffer(by*.6,quad_segs=2).intersection(speckle(seed,4,.05))).buffer(0)
+
+
 class Plan:
     """Areas to repaint: hard ones replace everything, soft ones spare roads and kerbs."""
     def __init__(self,greens):
@@ -93,11 +114,18 @@ class Plan:
                 if p.geom_type=='Polygon' and p.area>.05: self.items.append((key,p,line,soft))
             done = done.union(geom).buffer(0)
         self.yard = depot.yard()
-        for key,p,line in depot.areas(): add(key,p,line)
-        east = Polygon([(1262,-238),(1286,-225),(1374,-251),(1470,-274),(1492,-420),(1504,-590),(1512,-700),(1540,-840),(1560,-1024),(1379,-1010),(1370,-950),(1343,-789),(1322,-647),(1319,-621),(1313,-487),(1299,-364)]).buffer(0)
-        west = Polygon([(550,-566),(431,-566),(401,-651),(427,-777),(497,-1050),(741,-1049),(664,-765),(675,-768),(1042,-698),(1212,-347),(1262,-238),(1212,-262),(1150,-232),(776,-233),(584,-219)]).buffer(0)
+        open_ = []
+        for key,p,line in depot.areas():
+            if key=='soil': open_.append(p)
+            else: add(key,p,line)
+        # Inside the walls: brown earth with dead grass, broken stone spilt from the tracks and round the concrete yard, scraped earth where things are stored.
+        open_ = unary_union(open_); stock = unary_union([depot.rect(*g[:4]) for g in L['girders']]).buffer(4,quad_segs=2)
+        add('ballast',open_.intersection(speckle(14,5,.5).intersection(unary_union([stock,depot.beds().buffer(2.5,quad_segs=2)]))))
+        add('dirt',open_.intersection(frayed(stock.buffer(3).buffer(-3),15))); add('soil',open_)
+        east = Polygon(ring([(1262,-238),(1286,-225),(1374,-251),(1470,-274),(1492,-420),(1504,-590),(1512,-700),(1540,-840),(1560,-1024),(1379,-1010),(1370,-950),(1343,-789),(1322,-647),(1319,-621),(1313,-487),(1299,-364)])).buffer(0)
+        west = Polygon(ring([(550,-566),(431,-566),(401,-651),(427,-777),(497,-1050),(741,-1049),(664,-765),(675,-768),(1042,-698),(1212,-347),(1262,-238),(1212,-262),(1150,-232),(776,-233),(584,-219)])).buffer(0)
         # The real walls bound the wild land, the mapped polygons run through the depot.
-        self.wild = unary_union([west,east]).union(Polygon([(664,-765),(675,-768),(700,-757),(850,-720),(1042,-698),(1130,-659),(1219,-636),(1225,-560),(1212,-347),(1040,-340),(780,-240)]).buffer(0)).difference(self.yard)
+        self.wild = unary_union([west,east]).union(Polygon(ring([(664,-765),(675,-768),(700,-757),(850,-720),(1042,-698),(1130,-659),(1219,-636),(1225,-560),(1212,-347),(1040,-340),(780,-240)])).buffer(0)).difference(self.yard)
         add('water',POND.buffer(-SHORE)); add('soil',POND)
         add('soil',HUTS.difference(self.yard),soft=True)
         # Mapped service ways through the open land are trodden earth.
@@ -106,7 +134,7 @@ class Plan:
         for e in roads:
             line = LineString([(p[0],p[2]) for p in e['pts']])
             self.rideable.append((line,e['w']))
-            if e['cls']=='service' and self.wild.contains(line.interpolate(.5,normalized=True)) and line.centroid.x<1260 and not self.lane(e):
+            if e['cls']=='service' and self.wild.contains(line.interpolate(.5,normalized=True)) and line.centroid.x<1260+OX and not self.lane(e):
                 w = e['w'] if e['w']<4 else 3.2
                 add('dirt',line.buffer(w/2,cap_style='round',quad_segs=3).intersection(self.wild),(line,w))
                 add('soil',line.buffer(e['w']/2+1.4,quad_segs=3).intersection(self.wild))
@@ -119,18 +147,33 @@ class Plan:
         walk = LineString(L['park']['walk']); add('path',walk.buffer(.6,quad_segs=2)); add('grass',Polygon(L['park']['lawn']),soft=True)
         self.bare = unary_union([Polygon(p).buffer(0) for p in L['bare']])
         add('soil',self.bare.difference(unary_union([l.buffer(w/2+1.2) for l,w in self.rideable if l.distance(self.bare)<1])),soft=True)
+        # Both sides of the depot road, from the substation to the first houses: bare earth, gravel, rubble. Trees stand only in the walled grove with the tanks.
+        way = L['road']; self.grove = Polygon(way['grove']).buffer(0)
+        self.side = box(-882,TZ0,-575,-6930).union(Polygon([(-900,-6930),(-575,-6930),(-575,-6640),(-600,-6572),(-770,-6530),(-893,-6540)])).difference(self.grove).difference(self.yard.buffer(.5)).difference(land)
+        for q in way['trails']: line = LineString(q); add('dirt',line.buffer(.8,quad_segs=2),(line,1.6))
+        self.stony = unary_union([Polygon(q).buffer(0) for q in way['rubble']]).intersection(self.side)
+        self.open = unary_union([Polygon(q).buffer(4).buffer(-4) for q in way['bare']+way['fill']]).intersection(self.side)
+        fill = frayed(unary_union([Polygon(q).buffer(5).buffer(-3) for q in way['fill']]),21,8).intersection(self.side)
+        add('ballast',speckle(22,5,.45).intersection(self.stony),soft=True); add('plot',fill.union(frayed(self.stony,25,9).intersection(speckle(26,6,-.6))).intersection(self.side),soft=True)
+        # Scraped red earth, and the dusty strip along the footpaths where lorries turn and tip.
+        edge = unary_union([l.buffer(w/2+8,quad_segs=2) for l,w in self.rideable if w==7 and l.length>150 and -760<l.centroid.x<-600])
+        add('dirt',frayed(self.open.union(edge),23,9).intersection(self.side),soft=True)
         # Bare earth and low scrub in patches of some twenty metres.
         cells = []
-        for x in np.arange(396,1560,12.):
-            for z in np.arange(-1032,-216,12.):
-                if greens(x+6,z+6) < .8: cells.append(box(x,z,x+12,z+12))
+        for x in np.arange(396,1560,12.)+OX:
+            for z in np.arange(-1056,-216,12.)+OZ:
+                if greens(x+6,z+6) < .95: cells.append(box(x,z,x+12,z+12))
         rough = unary_union(cells).buffer(5,quad_segs=2).buffer(-10,quad_segs=2).buffer(5,quad_segs=2).simplify(1.6)
-        world = box(-3000,-1024,3000,3000)
+        world = box(TX0,TZ0,TX1,TZ1)
         wild = self.wild.intersection(world)
-        add('soil',rough.intersection(wild),soft=True)
-        add('scrub',wild,soft=True)
+        # Dry in the pictures: bare earth where little grows, weeds and dead grass on red soil elsewhere, green below the thick groves only.
+        dry = unary_union([wild,self.side.intersection(world)])
+        add('dirt',rough.intersection(speckle(12,12,.9)).intersection(dry.difference(self.side)),soft=True)
+        thick = unary_union([box(x,z,x+12,z+12) for x in np.arange(396,1560,12.)+OX for z in np.arange(-1056,-216,12.)+OZ if greens(x+6,z+6)>1.35]).buffer(5,quad_segs=2).buffer(-5,quad_segs=2)
+        add('scrub',thick.intersection(wild).difference(self.side),soft=True)
+        add('soil',wild.union(self.side.intersection(world)),soft=True)
         # Green verge under the lead and beside the highway, west to the station.
-        verge = Polygon([(1050,-216),(1262,-212),(1262,-236),(1212,-262),(1150,-234),(1050,-233)])
+        verge = Polygon(ring([(1050,-216),(1262,-212),(1262,-236),(1212,-262),(1150,-234),(1050,-233)]))
         add('scrub',verge.buffer(0),soft=True)
         self.area = done
         self.items = [(k,p.intersection(world),l,s) for k,p,l,s in self.items if p.intersects(world)]
@@ -139,7 +182,8 @@ class Plan:
     def lane(e):
         # The lane into the car park keeps its tarmac.
         (x0,_,z0),(x1,_,z1) = e['pts'][0],e['pts'][-1]
-        return abs(x0-1026)<6 and abs(z0+211)<6
+        x,z = here(1026,-211)
+        return abs(x0-x)<6 and abs(z0-z)<6
 
 
 # ---- ground
@@ -202,6 +246,13 @@ def across(line,w,P):
     return np.clip(127.5+side/w*255,0,255).reshape(P.shape[:-1])
 
 
+HIGH = .17      # a kerb over the tarmac
+def stones(foot,P):
+    """The number that the material reads as a black or a white stone, from the way along the kerb."""
+    s = shapely.line_locate_point(foot,shapely.points(P.reshape(-1,2))).reshape(P.shape[:-1])
+    return (s/depot.STRIPE*255/64).clip(0,255)
+
+
 def raster(items,i,j,old):
     """0.25 m surface raster of a tile with the new areas laid over it."""
     xs = i*TILE+(np.arange(1024)+.5)/4; zs = j*TILE+(np.arange(1024)+.5)/4
@@ -211,7 +262,7 @@ def raster(items,i,j,old):
         i0,i1 = np.searchsorted(xs,[a,c]); j0,j1 = np.searchsorted(zs,[b,d])
         if i0>=i1 or j0>=j1: continue
         X,Z = np.meshgrid(xs[i0:i1],zs[j0:j1])
-        m = shapely.contains_xy(p,X,Z)
+        m = shapely.contains_xy(p.buffer(.05) if key=='kerb_bw' else p,X,Z)
         if soft: m &= ~hard[j0:j1,i0:i1]
         out[j0:j1,i0:i1][m] = SID[key]
     return out
@@ -221,7 +272,7 @@ def ground(plan,g):
     polys = np.array([p for _,p,_,_ in plan.items],dtype=object)
     tree = STRtree(polys)
     changed = []
-    for f in sorted((W/'ground').glob('t_*.bin')):
+    for f in tile_files('ground'):
         i,j = map(int,re.match(r't_(-?\d+)_(-?\d+)',f.name).groups())
         x0,z0 = i*TILE,j*TILE
         tile = box(x0,z0,x0+TILE,z0+TILE)
@@ -229,7 +280,7 @@ def ground(plan,g):
         if not len(sel): continue
         sel.sort()
         items = [plan.items[k] for k in sel]
-        sf = W/f'surf/{f.name}'
+        sf = TILES/f'surf/{f.name}'
         old = np.frombuffer(unzip(sf),np.uint8).reshape(1024,1024)
         new = raster(items,i,j,old)
         if np.mean(new!=old)<2e-5 and (new!=old).sum()<40: continue
@@ -252,6 +303,7 @@ def ground(plan,g):
             ids = [b for b in ids if not (items[b][3] and hard[k])]
             s,ao,nx,nz,u,w = [c[0] for c in att([k])]
             y = H[t[k]]
+            if s[0]==SID['kerb_bw'] and area[k]>=1e-3 and plan.yard.contains(Point(A[k].mean(0))): y = y-HIGH     # laid by an earlier run
             if area[k]<1e-3:
                 # Side of a kerb: goes with the road that it edged.
                 c = Point(A[k].mean(0))
@@ -266,9 +318,24 @@ def ground(plan,g):
                     w1 = ((T[...,0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(T[...,1]-a[1]))/det
                     w2 = ((b[0]-a[0])*(T[...,1]-a[1])-(T[...,0]-a[0])*(b[1]-a[1]))/det
                     mix = lambda q: q[0]*(1-w1-w2)+q[1]*w1+q[2]*w2
-                    if key is None: sheet.add(T,hollow(T[...,0],T[...,1],mix(y)),np.full(T.shape[:2],s[0]),mix(ao),mix(nx),mix(nz),mix(u).clip(0,255),mix(w))
+                    if line and line[1]=='kerb':
+                        o = np.ones(T.shape[:2])
+                        sheet.add(T,mix(y)+HIGH,o*SID[key],o*255,o*0,o*0,stones(line[0],T),o*169)     # 169: white and black
+                        # The two sides of the stone, where the piece touches the tarmac or the land behind.
+                        R = np.asarray(p.exterior.coords); mid = (R[1:]+R[:-1])/2; d_ = shapely.distance(line[0],shapely.points(mid)); c0 = np.asarray(p.centroid.coords[0])
+                        for m_ in np.flatnonzero((d_<.012)|(d_>depot.KERB-.012)):
+                            e,f_ = R[m_],R[m_+1]; l_ = np.hypot(*(f_-e))
+                            if l_<.02: continue
+                            nrm = np.array([-(f_-e)[1],(f_-e)[0]])/l_
+                            if nrm@(mid[m_]-c0)<0: nrm = -nrm
+                            V = np.array([[e,f_,f_],[e,f_,e]]); v1 = ((V[...,0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(V[...,1]-a[1]))/det; v2 = ((b[0]-a[0])*(V[...,1]-a[1])-(V[...,0]-a[0])*(b[1]-a[1]))/det
+                            low = y[0]*(1-v1-v2)+y[1]*v1+y[2]*v2; up = np.array([[-.03,-.03,HIGH],[-.03,HIGH,HIGH]]); o = np.ones((2,3))
+                            # Front side to the outside.
+                            if (f_-e)[0]*nrm[1]-(f_-e)[1]*nrm[0]<0: V,low,up = V[:,::-1],low[:,::-1],up[:,::-1]
+                            sheet.add(V,low+up,o*SID[key],o*235,o*nrm[0]*127,o*nrm[1]*127,stones(line[0],V),o*169)
+                    elif key is None: sheet.add(T,hollow(T[...,0],T[...,1],mix(y)),np.full(T.shape[:2],s[0]),mix(ao),mix(nx),mix(nz),mix(u).clip(0,255),mix(w))
                     else:
-                        side = across(line[0],line[1],T) if line else np.full(T.shape[:2],128. if key in ('concrete','asphalt','ballast') else 255.)
+                        side = across(line[0],line[1],T) if line else np.full(T.shape[:2],128. if key in ('concrete','asphalt','ballast','plot','dirt') else 255.)
                         sheet.add(T,hollow(T[...,0],T[...,1],mix(y)),np.full(T.shape[:2],SID[key]),np.full(T.shape[:2],255.),mix(nx),mix(nz),side,np.full(T.shape[:2],119. if key=='asphalt' else 170.))
             rest = tri[k]
             for b_ in ids:
@@ -288,33 +355,31 @@ def ground(plan,g):
 
 
 def strokes(plan):
-    """Broken centre lines and the pale blocks of the painted kerbs. Lengths by eye from m8.png and m11.png."""
+    """Lines on the tarmac: broken and unbroken centre lines, parking bays, zebra crossings. Lengths from the picture from above."""
     out = []
     lines = [(LineString(r['p']),r) for r in LAY['roads']]
     lane = [p.buffer(r['w']/2-.1) for p,r in lines]
+    def bar(a,b,w):
+        a,b = np.array(a,float),np.array(b,float); l = np.hypot(*(b-a))
+        if l<.1: return
+        d = (b-a)/l; n = np.array([-d[1],d[0]])*w/2; k = max(1,int(np.ceil(l/8)))
+        for i in range(k): p,q = a+(b-a)*i/k,a+(b-a)*(i+1)/k; out.append((Polygon([p-n,q-n,q+n,p+n]),p,d))
     for k,(line,r) in enumerate(lines):
-        other = unary_union([b for i,b in enumerate(lane) if i!=k])
-        def quad(s,l,off,w):
-            a,b = line.interpolate(s),line.interpolate(s+l)
-            d = np.array([b.x-a.x,b.y-a.y]); d /= max(np.hypot(*d),1e-9); n = np.array([-d[1],d[0]])
-            q = [np.array(a.coords[0])+n*(off-w/2),np.array(b.coords[0])+n*(off-w/2),np.array(b.coords[0])+n*(off+w/2),np.array(a.coords[0])+n*(off+w/2)]
-            if not other.contains(Point(np.mean(q,0))): out.append((Polygon(q),np.array(a.coords[0]),d))
-        if r['dash']:
-            for s in np.arange(1.5,line.length-3,7.5): quad(s,3,0,.14)
-        if r['kerb']:
-            for s in np.arange(.5,line.length-1,2.):
-                for e in (-1,1): quad(s,1,e*(r['w']/2-.14),.26)
-    # The wide yards are edged the same way, except where a road, a floor or a shed joins them.
-    inner = unary_union([Polygon([depot.pos(u,v) for u,v in y['p']]).buffer(1) for y in LAY['yards']]).buffer(-1)
-    out = [s for s in out if s[0].area<.2 and s[0].length>5 or not inner.contains(s[0])]
-    joined = unary_union([p.buffer(r['w']/2+.3) for p,r in lines]+[depot.rect(a-1,b+1,c-1,d+1) for a,b,c,d in depot.SITE['sheds']]+[LineString(q['p']).buffer(2.4) for q in depot.TRACKS])
-    rings = [inner.buffer(-.14).exterior if inner.geom_type=='Polygon' else g.buffer(-.14).exterior for g in getattr(inner,'geoms',[inner])]
-    rings += [Polygon([depot.pos(u,v) for u,v in y['island']]).buffer(.14).exterior for y in LAY['yards'] if y['island']]
-    for ring in rings:
-        for s in np.arange(.5,ring.length-1,2.):
-            a,b = ring.interpolate(s),ring.interpolate(s+1)
-            l = LineString([a,b])
-            if l.length>.8 and not joined.intersects(l): out.append((l.buffer(.13,cap_style='flat'),np.array(a.coords[0]),(np.array(b.coords[0])-np.array(a.coords[0]))/l.length))
+        other = unary_union([b for i,b in enumerate(lane) if i!=k]); full = r['solid']
+        for s in np.arange(1.5,line.length-2.6,7.5):
+            if any(a-3<s<b for a,b in full) or other.contains(line.interpolate(s+1.3)): continue
+            bar(line.interpolate(s).coords[0],line.interpolate(s+2.6).coords[0],.15)
+        for a,b in full:
+            for s in np.arange(a,b,2.): bar(line.interpolate(s).coords[0],line.interpolate(min(b,s+2.02)).coords[0],.15)
+    for u0,u1,v0,v1,n in LAY['bays']:
+        for i in range(n+1): u = u0+(u1-u0)*i/n; bar(depot.pos(u,v0+.3),depot.pos(u,v1),.12)
+        bar(depot.pos(u0,v0+.3),depot.pos(u1,v0+.3),.12)
+    # Bars of a zebra crossing lie along the road; `turn` for a road that runs north to south.
+    for u0,u1,v0,v1,turn in LAY['zebra']:
+        a,b = (u0,u1) if turn else (v0,v1); n = int((b-a)/1.0)
+        for i in range(n):
+            c = a+(i+.5)*(b-a)/n
+            bar(depot.pos(c,v0),depot.pos(c,v1),.5) if turn else bar(depot.pos(u0,c),depot.pos(u1,c),.5)
     return out
 
 
@@ -324,14 +389,14 @@ def paint(plan,name,v,t,y0,ys,x0,z0):
     if STROKES is None:
         q = strokes(plan); STROKES = (q,STRtree([a[0] for a in q]))
     q,tree = STROKES
-    f = W/'paint'/name
+    f = TILES/'paint'/name
     P,T,py,_ = read_mesh(f)
     sheet = Sheet()
     if len(T):
         X = np.stack([P['x']/Q+x0,P['z']/Q+z0],1)[T]
         c = X.mean(1); keep = ~shapely.contains_xy(plan.hard,c[:,0],c[:,1])
         if keep.any(): sheet.add(X[keep],(py+P['y']*ys)[T[keep]],*[P[n][T[keep]].astype(float) for n in ('s','ao','nx','nz','u','w')])
-    road = np.isin(v['s'][t[:,0]],[1]) 
+    road = np.isin(v['s'][t[:,0]],[SID['asphalt'],SID['concrete']])
     A = np.stack([v['x']/Q+x0,v['z']/Q+z0],1)[t[road]]; H = (y0+v['y']*ys)[t[road]]
     if len(A):
         tri = shapely.polygons(np.concatenate([A,A[:,:1]],1))
@@ -377,6 +442,9 @@ def lead(g):
     p = np.array(d['pts'])
     t = np.r_[0,np.cumsum(np.hypot(*np.diff(p[:,[0,2]],axis=0).T))]
     main = np.array(decks[0]['pts'])
+    main[:,1] = depot.west_end(main[:,[0,2]],main[:,1])
+    decks[0]['pts'] = [[a,round(float(h),3),c] for (a,_,c),h in zip(decks[0]['pts'],main[:,1])]
+    print('main line: western end at',round(float(main[0,1]),2))
     y0 = float(np.interp(p[0,0],main[:,0],main[:,1]))
     y = depot.profile(t,y0,float(g.at(p[-1,0],p[-1,2])))
     d['pts'] = [[a,round(float(h),3),c] for (a,_,c),h in zip(d['pts'],y)]
@@ -392,7 +460,7 @@ def buildings(plan):
     land, in the bus and car park and in the scrub north of the highway."""
     path = W/'buildings/all.json'
     houses = json.loads(path.read_text())
-    empty = Polygon([(735,-528),(748,-236),(1015,-233),(1262,-232),(1240,-345),(1226,-560),(1222,-640),(1150,-648),(1042,-690),(945,-690),(950,-528)]).union(plan.yard)
+    empty = Polygon(ring([(735,-528),(748,-236),(1015,-233),(1262,-232),(1240,-345),(1226,-560),(1222,-640),(1150,-648),(1042,-690),(945,-690),(950,-528)])).union(plan.yard)
     # In the substation only the low white house is real; the shed before the station is drawn with it.
     sub = Polygon(LAY['substation']['land'])
     def false(b):
@@ -405,7 +473,7 @@ def buildings(plan):
     for b in houses:
         if b.get('lm') or not HUTS.contains(c:=Polygon(b['p']).buffer(0).centroid): continue
         if b['style']=='tin_shed' or b.get('lv',1)>1 or b['h']>4.6:
-            col = 0 if b['seed']%100<(45 if c.x>680 else 15) else 1
+            col = 0 if b['seed']%100<(45 if c.x>680+OX else 15) else 1
             if b['style']!='tin_shed' or b.get('col')!=col: tinted += 1
             b['col'] = col
         if b['h']<=3.4 and b.get('lv',1)<2: continue
@@ -420,20 +488,14 @@ def buildings(plan):
 
 
 def little_maps():
-    houses = json.loads((W/'buildings/all.json').read_text())
-    outlines = [b['p'] for b in houses if 2<len(b['p'])<256]
-    buf = bytearray(struct.pack('<H',len(outlines)))
-    for p in outlines:
-        buf.extend(struct.pack('<B',len(p)))
-        buf.extend(np.round(np.asarray(p)*8).astype('<i2').tobytes())
-    (W.parent/'footprints.bin').write_bytes(gzip.compress(bytes(buf),9,mtime=0))
-    subprocess.run(['node','tools/intro-map.mjs','--miyapur'],cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
+    from miyapur import maps
+    maps.outlines()
 
 
 def footway():
     """The mapped way to the north-west stair runs through its covered landing: lead it round the open end."""
     path = W/'roads.json'; text = path.read_text()
-    old = [(1105.1,-200.1),(1101.2,-195.6),(1097.3,-191.1)]; new = [(1102.5,-199.6),(1096,-196.2),(1091.9,-192)]
+    old = ring([(1105.1,-200.1),(1101.2,-195.6),(1097.3,-191.1)]); new = [(round(x,2),round(z,2)) for x,z in ring([(1102.5,-199.6),(1096,-196.2),(1091.9,-192)])]
     d = json.loads(text)
     for e in d['edges']:
         if e['cls']!='foot' or len(e['pts'])!=5 or any(abs(q[0]-a)>.2 or abs(q[2]-b)>.2 for q,(a,b) in zip(e['pts'][1:4],old)): continue
@@ -457,10 +519,10 @@ class Plants:
         d = P[2].astype(int)|P[3].astype(int)<<8
         self.y = np.cumsum(np.where(d&1,-((d+1)>>1),d>>1))
         self.k,self.t,self.s = P[4].astype(int),P[5].astype(int),P[6].astype(int)
-        self.green = np.frombuffer(b,np.uint8,288*320,B+7*n).reshape(320,288)
+        self.green = np.frombuffer(b,np.uint8,4*cells,B+7*n).reshape(2*self.nz,2*self.nx)       # every 16 m
         self.tail = b[B+7*n:]
     def cover(self,x,z):
-        i = np.clip(np.rint((np.asarray(x)+2296)/16).astype(int),0,287); j = np.clip(np.rint((np.asarray(z)+2552)/16).astype(int),0,319)
+        i = np.clip(np.rint((np.asarray(x)-self.x0-8)/16).astype(int),0,2*self.nx-1); j = np.clip(np.rint((np.asarray(z)-self.z0-8)/16).astype(int),0,2*self.nz-1)
         return self.green[j,i]/255.
     def write(self,x,z,y,k,t,s):
         x = self.x0+(np.floor((x-self.x0)*8+1e-6)+.5)/8; z = self.z0+(np.floor((z-self.z0)*8+1e-6)+.5)/8
@@ -477,7 +539,8 @@ class Plants:
 
 def ragged(x,z):
     """Moves a place a little to and fro, so that a grove measured as a rectangle has no straight edge."""
-    return x+9*np.sin(z*.09)+5*np.sin(z*.23+1),z+8*np.sin(x*.08+2)+5*np.sin(x*.21)
+    a,b = local(x,z)
+    return x+9*np.sin(b*.09)+5*np.sin(b*.23+1),z+8*np.sin(a*.08+2)+5*np.sin(a*.21)
 
 
 def structures():
@@ -489,6 +552,8 @@ def structures():
     out += [LineString(r['p']).buffer(r['w']/2+1.2) for r in L['roads']]
     out += [LineString(t['p']).buffer(3.4) for t in depot.TRACKS]
     out += [LineString(w).buffer(1.3) for w in L['walls']]
+    out += [depot.shape(y['p']).difference(depot.shape(y['island']) if y['island'] else Polygon()) for y in L['yards']]+[R(*s) for s in L['slabs']]+[depot.shape(p) for p in L['pits']]
+    out += [LineString(w).buffer(1.3) for w in L['road']['trails']]
     out += [box(x0,z0,x1,z1).buffer(1) for x0,x1,z0,z1,*_ in L['plinths']]
     out += [Polygon(p) for p in L['bare']]+[POND]
     out += [Polygon(p).buffer(1.5) for p in L['substation']['gravel']]+[LineString(w).buffer(1.2) for w in L['substation']['walls']]
@@ -499,36 +564,49 @@ def plants(plan,P,g,surface):
     rng = np.random.default_rng(20261228)
     keepers = np.isin(P.k,[P.KINDS[n][0] for n in ('reeds','hyacinth')])
     station = station_arms()
-    trees = unary_union([Point(x,z).buffer(3.6,quad_segs=3) for _,x,z,_ in STATION_TREES]+[Polygon([(1046,-188.8),(1096,-188.8),(1096,-184),(1046,-184)])]+[Point(p).buffer(1) for p in NO_TREE])
-    area = unary_union([plan.wild,plan.yard,plan.sub,Polygon([(1050,-216),(1262,-212),(1262,-262),(1050,-262)])])
-    shapely.prepare(area); shapely.prepare(station); shapely.prepare(trees)
-    drop = shapely.contains_xy(area,P.x,P.z)&~keepers | shapely.contains_xy(POND,P.x,P.z) | shapely.contains_xy(station,P.x,P.z) | shapely.contains_xy(trees,P.x,P.z)
+    trees = unary_union([Point(x,z).buffer(3.6,quad_segs=3) for _,x,z,_ in STATION_TREES]+[area(1046,-188.8,1096,-184)]+[Point(p).buffer(1) for p in NO_TREE])
+    land = unary_union([plan.wild,plan.yard,plan.sub,plan.side,Polygon(ring([(1050,-216),(1262,-212),(1262,-262),(1050,-262)]))])
+    shapely.prepare(land); shapely.prepare(station); shapely.prepare(trees)
+    drop = shapely.contains_xy(land,P.x,P.z)&~keepers | shapely.contains_xy(POND,P.x,P.z) | shapely.contains_xy(station,P.x,P.z) | shapely.contains_xy(trees,P.x,P.z)
     keep = ~drop
     rows = []
     class G:
         def plant(self,name,x,z,scale,h=None,hand=False): rows.append((name,x,z,scale))
     depot.plants(G())
-    solid = structures().union(unary_union([l.buffer(w/2+.9) for l,w in plan.rideable if l.distance(area)<3])).union(station)
+    solid = structures().union(unary_union([l.buffer(w/2+.9) for l,w in plan.rideable if l.distance(land)<3])).union(station)
     # Trees by the station that the pictures show: north verge, south forecourt.
     for name,x,z,s in STATION_TREES: rows.append((name,x,z,s))
+    # Along the depot road: small gulmohars on the east side, a low hedge on the median. guess: every one of them; the picture shows red crowns 25 to 40 m apart.
+    ways = [l for l,w in plan.rideable if w==7 and l.length>150 and -760<l.centroid.x<-600]
+    for l in ways:
+        for s in np.arange(12,l.length-10,33.):
+            a,b = np.array(l.interpolate(s).coords[0]),np.array(l.interpolate(s+1).coords[0]); n = np.array([-(b-a)[1],(b-a)[0]]); n *= np.sign(n[0]); q = a+n*8.2
+            if all(o is l or o.distance(Point(q))>7 for o in ways) and not plan.grove.contains(Point(q)): rows.append(('gulmohar',*q,rng.uniform(.38,.6)))
     n0 = len(rows)
-    xs,zs = np.meshgrid(np.arange(402,1560,4.),np.arange(-1022,-214,4.))
-    xs = (xs+rng.uniform(-1.8,1.8,xs.shape)).ravel(); zs = (zs+rng.uniform(-1.8,1.8,zs.shape)).ravel()
-    inside = shapely.contains_xy(area,xs,zs); yard = shapely.contains_xy(plan.yard,xs,zs)
+    xs,zs = np.meshgrid(np.arange(402,1660,4.),np.arange(-1050,-214,4.))
+    xs = (xs+rng.uniform(-1.8,1.8,xs.shape)).ravel()+OX; zs = (zs+rng.uniform(-1.8,1.8,zs.shape)).ravel()+OZ
+    inside = shapely.contains_xy(land,xs,zs); yard = shapely.contains_xy(plan.yard,xs,zs)
     cover = P.cover(xs,zs)
     rate = np.full(len(xs),.2); rx,rz = ragged(xs,zs)
     for x0,x1,z0,z1,q in reversed(LAY['groves']): rate[(rx>=x0)&(rx<x1)&(rz>=z0)&(rz<z1)] = q
     # Clumps: a slow noise gathers the trees, the satellite's green weights them.
-    clump = np.sin(xs*.071+2.1*np.sin(zs*.043))+np.sin(zs*.083+1.7*np.sin(xs*.037+1))
+    a,b = local(xs,zs)
+    clump = np.sin(a*.071+2.1*np.sin(b*.043))+np.sin(b*.083+1.7*np.sin(a*.037+1))
     rate = rate*(.45+1.1*np.clip(cover/.55,0,1.3))*np.where(clump>0,1.5,.55)
     rate[yard] = .012
     rate[shapely.contains_xy(HUTS,xs,zs)] = .035
-    north = (zs>-262)&(zs<-208)&(xs>1050)&(xs<1262); rate[north] = .3
+    north = (b>-262)&(b<-208)&(a>1050)&(a<1262); rate[north] = .3
     rate[shapely.contains_xy(plan.sub,xs,zs)] = .07
+    # The land along the depot road is open: weeds and single bushes, more of them in one belt across its middle, nothing on scraped earth and gravel.
+    side = shapely.contains_xy(plan.side,xs,zs); near = shapely.distance(unary_union(ways),shapely.points(xs,zs))
+    rate[side] = np.where((zs[side]>-7095)&(zs[side]<-7000)&(xs[side]<-740),.2,.045)*np.where(clump[side]>0,1.5,.5)
+    rate[side&shapely.contains_xy(plan.stony,xs,zs)] = .03; rate[side&shapely.contains_xy(plan.open,xs,zs)] = .003
+    rate[side&(near<9)] = 0
     hit = np.flatnonzero(inside&(rng.random(len(xs))<rate))
     r = rng.random(len(hit)); q = rng.uniform(0,1,len(hit))
     for i,a,b in zip(hit,r,q):
         if yard[i]: name,s = ('lantana',.7+.5*b) if a<.8 else ('prosopis',.4+.3*b)
+        elif side[i]: name,s = ('prosopis',.35+.35*b) if a<.2 and near[i]>22 else ('lantana',.6+.7*b) if a<.85 else ('castor',.6+.5*b)
         elif a<.34: name,s = 'prosopis',.4+.5*b
         elif a<.42: name,s = 'neem',.3+.3*b
         elif a<.47: name,s = 'pongamia',.35+.25*b
@@ -540,20 +618,21 @@ def plants(plan,P,g,surface):
     free = ~shapely.contains_xy(solid,x,z)
     bed = np.array([a[0] in ('foxtail','duranta') for a in rows])
     sf = np.array([surface(a,b) for a,b in zip(x,z)])
-    free &= np.isin(sf,[SID[k] for k in ('soil','scrub','grass','plot','plaza','ballast','path','shoulder')])
+    free &= np.isin(sf,[SID[k] for k in ('soil','dirt','scrub','grass','plot','plaza','ballast','path','shoulder')])
     free |= bed
     # Only where a second run clears first.
-    cleared = unary_union([area,station,trees]).buffer(-.2); shapely.prepare(cleared)
-    free &= (z>-1023)&shapely.contains_xy(cleared,x,z)
+    cleared = unary_union([land,station,trees]).buffer(-.2); shapely.prepare(cleared)
+    free &= (z>TZ0+1)&shapely.contains_xy(cleared,x,z)
     rows = [a for a,f in zip(rows,free) if f]; x,z = x[free],z[free]
     y = np.rint((g.at(x,z)+[.17 if a[0]=='duranta' else 0 for a in rows])*50).astype(int)
     # Weeds on the pond: thick on its south-east side and in islands, reeds along the west bank.
     px,pz = np.meshgrid(np.arange(610,730,1.9),np.arange(-524,-402,1.9)); px = (px+rng.uniform(-.8,.8,px.shape)).ravel(); pz = (pz+rng.uniform(-.8,.8,pz.shape)).ravel()
-    d = np.where(shapely.contains_xy(POND,px,pz),shapely.distance(POND.exterior,shapely.points(px,pz)),0)
+    qx,qz = here(px,pz)
+    d = np.where(shapely.contains_xy(POND,qx,qz),shapely.distance(POND.exterior,shapely.points(qx,qz)),0)
     n_ = np.sin(px*.13+np.sin(pz*.09)*1.7)+np.sin(pz*.15+1.3*np.sin(px*.07))+(px-665)/60
-    for a,b,q,w in zip(px,pz,d,n_):
+    for a,b,q,w in zip(qx,qz,d,n_):
         if q>3 and w>.75 and rng.random()<.8: rows.append(('hyacinth',a,b,rng.uniform(.9,1.4))); y = np.r_[y,round(LEVEL*50)]
-        elif 1.6<q<9 and a<635 and rng.random()<.35: rows.append(('reeds',a,b,rng.uniform(.6,1))); y = np.r_[y,round((LEVEL-.35)*50)]
+        elif 1.6<q<9 and a<635+OX and rng.random()<.35: rows.append(('reeds',a,b,rng.uniform(.6,1))); y = np.r_[y,round((LEVEL-.35)*50)]
     x = np.array([a[1] for a in rows]); z = np.array([a[2] for a in rows])
     k = np.array([P.KINDS[a[0]][0] for a in rows]); s = np.rint(np.array([a[3] for a in rows])*25).clip(1,127).astype(int)
     s = np.where(rng.random(len(s))<.16,s|128,s)
@@ -563,7 +642,7 @@ def plants(plan,P,g,surface):
 
 
 # Station frame: s to the east from the middle of the platforms, v to the south.
-A,B = np.array([1099.72,-170.47]),np.array([1241.12,-169.4])
+A,B = np.array(here(1099.72,-170.47)),np.array(here(1241.12,-169.4))
 E_ = (B-A)/np.hypot(*(B-A)); N_ = np.array([-E_[1],E_[0]])
 def at_station(s,v): return tuple((A+B)/2+E_*s+N_*v)
 def station_arms():
@@ -572,7 +651,7 @@ def station_arms():
         out.append(Polygon([at_station(s0,k*9),at_station(s1,k*9),at_station(s1,k*23.4),at_station(s0,k*23.4)]).buffer(0))
     return unary_union(out)
 # Middle of each crown at the ground (+-3 m), from m7.png, m8.png and m9.png: the
-# lean of a crown 5 to 8 m up is taken off. World x, z; kinds and sizes by eye.
+# lean of a crown 5 to 8 m up is taken off. x, z in Miyapur's own numbers; kinds and sizes by eye.
 STATION_TREES = [
     ('neem',1126,-145.4,.85),('pongamia',1133,-145,.8),('neem',1143,-145.6,.9),('pongamia',1151,-148.5,.75),('raintree',1163,-148,.62),('pongamia',1171,-147.5,.7),('neem',1184,-148.5,.8),('pongamia',1215,-145.2,.85),('neem',1224,-145,.8),('pongamia',1233,-145.4,.6),('neem',1254,-148.5,.75),('pongamia',1262,-149,.6),
     ('pongamia',1104,-145,.65),('neem',1112,-144.6,.6),('raintree',1141,-124,.6),('neem',1134,-119,.8),('pongamia',1213,-128.3,.8),('neem',1206,-127,.8),('pongamia',1148,-128,.7),
@@ -590,7 +669,54 @@ STATION_TREES += [(('bougpink','bougpink','bougwhite','lantana')[i*7%4],1251.5+i
 # Leaves of the marigold bed behind the brown railing; the heads are drawn by the station (faces.ts).
 STATION_TREES += [('duranta',1046.7+i*.42,-187.01+i*.0032-(i*7%5)*.03,(.32,.36,.28,.32)[i%4]) for i in range(108)]
 # Two trees of the first bake on the small park and before it: m7.png shows lawn and a path of slabs there.
-NO_TREE = [(1067.7,-191.4),(1064.4,-198.6)]
+NO_TREE = ring([(1067.7,-191.4),(1064.4,-198.6)])
+STATION_TREES = [(k,*here(x,z),s) for k,x,z,s in STATION_TREES]
+
+
+LOOSE = {'boulder_a':1.3,'boulder_b':1.62,'boulder_c':2.43,'boulder_s':.75,'gravel_pile':1.5,'soil_pile':1.5,'brick_pile':1.4,'garbage_heap':1.1,'litter':.5}
+def rubble(plan):
+    """Broken stone, rubble, heaps and litter on the open land along the depot road and beside its tracks. Where it lies thick is read off the picture from above; each single place is a guess."""
+    src = (Path(ROOT)/'src/core/kinds.ts').read_text(); names = re.findall(r"'(\w+)'",src[src.index('export const PROPS = ['):src.index('] as const')])
+    path = W/'scatter/props.bin'; d = unzip(path); n,nt = struct.unpack_from('<II',d,4)
+    tiles = [struct.unpack_from('<hhI',d,12+8*k) for k in range(nt)]; o = 12+8*nt; cols = []
+    for ty in ('<f4','<u2','<u2','<u2','<i2','<u2','<u2','<u2','<i2'): cols.append(np.frombuffer(d,ty,n,o)); o += n*int(ty[2])
+    ti,tj = (np.repeat([q[k] for q in tiles],[q[2] for q in tiles]) for k in (0,1))
+    x,z = (ti+cols[2]/65535)*TILE,(tj+cols[3]/65535)*TILE; ids = {k:100+names.index(k) for k in LOOSE}
+    built = unary_union([Polygon(b['p']).buffer(1.4) for b in json.loads((W/'buildings/all.json').read_text()) if -900<b['p'][0][0]<-560 and b['p'][0][1]<-6500])
+    land = plan.side.difference(built).difference(unary_union([l.buffer(w/2+3.4) for l,w in plan.rideable]+[LineString(q).buffer(1.5) for q in LAY['road']['trails']]+[LineString(q).buffer(1.2) for q in LAY['walls']]))
+    keep = ~(np.isin(cols[1],list(ids.values()))&shapely.contains_xy(plan.side,x,z))
+    solid = STRtree(shapely.points(x[keep],z[keep]));
+    rng = np.random.default_rng(29); new = []; placed = []
+    near = unary_union([l.buffer(w/2+9) for l,w in plan.rideable if w==7 and l.length>150 and -760<l.centroid.x<-600]).intersection(land)
+    def put(kind,a,b,s):
+        r = LOOSE[kind]*s
+        if not land.contains(Point(a,b)) or len(solid.query(Point(a,b).buffer(r+.8),predicate='intersects')): return
+        if any(math.hypot(a-p,b-q)<(r+e)*.8 for p,q,e in placed[-60:]): return
+        y = (float(HEIGHTS.at(a,b))+min(float(HEIGHTS.at(a+k*r,b+m*r)) for k,m in ((1,0),(-1,0),(0,1),(0,-1))))/2
+        placed.append((a,b,r)); new.append((int(a//TILE),int(b//TILE),ids[kind],a,b,y,rng.random()*360,s,int(rng.integers(1,65535))))
+    def group(a,b,spread,k,big):
+        for m in range(k):
+            t_,e = rng.random()*6.283,(0 if m==0 else .9+rng.random()**.6*spread)
+            if m==0 and rng.random()<big: put(str(rng.choice(['boulder_a','boulder_a','boulder_b','boulder_c'],p=[.4,.3,.2,.1])),a,b,.45+.6*rng.random())
+            else: put('boulder_s',a+math.cos(t_)*e,b+math.sin(t_)*e,.35+rng.random()**2*1.1)
+    x0,z0,x1,z1 = land.bounds
+    # Square metres for one group, and for one heap, on each kind of land.
+    for zone,one,heap in ((plan.stony,45,260),(near,70,420),(plan.open,700,2600),(land,240,3000)):
+        zone = zone.intersection(land); area_ = (x1-x0)*(z1-z0); shapely.prepare(zone)
+        for a,b in rng.uniform([x0,z0],[x1,z1],(int(area_/one),2)):
+            if zone.contains(Point(a,b)): group(a,b,3.4,int(rng.integers(3,8)),.16)
+        for a,b in rng.uniform([x0,z0],[x1,z1],(int(area_/heap),2)):
+            if zone.contains(Point(a,b)): put(str(rng.choice(['gravel_pile','soil_pile','brick_pile','garbage_heap'],p=[.35,.35,.18,.12])),a,b,.6+.7*rng.random())
+        for a,b in rng.uniform([x0,z0],[x1,z1],(int(area_/heap*2.4),2)):
+            if zone.contains(Point(a,b)): put('litter',a,b,.7+.7*rng.random())
+    rows_ = defaultdict(list)
+    for q in np.flatnonzero(keep): rows_[int(ti[q]),int(tj[q])].append(tuple(c[q] for c in cols))
+    for i,j,k,a,b,y,h,s,seed in new: rows_[i,j].append((0.,k,round((a/TILE-i)*65535),round((b/TILE-j)*65535),round(y*100),round(h/360*65536)%65536,round(s*1000),seed,-32768))
+    order = sorted(rows_); flat = [r for q in order for r in rows_[q]]
+    raw = b'PRP1'+struct.pack('<II',len(flat),len(order))+b''.join(struct.pack('<hhI',i,j,len(rows_[i,j])) for i,j in order)
+    raw += b''.join(np.array([r[k] for r in flat],ty).tobytes() for k,ty in enumerate(('<f4','<u2','<u2','<u2','<i2','<u2','<u2','<u2','<i2')))
+    rezip(path,raw)
+    print('stones and heaps:',len(new),{k:sum(r[2]==v for r in new) for k,v in ids.items()},'instead of',int((~keep).sum()))
 
 
 def main():
@@ -599,12 +725,12 @@ def main():
     P = Plants()
     zone = np.random.default_rng(77).random((200,300))
     def greens(x,z):
-        a,b = ragged(x,z)
+        a,b = ragged(x,z); lx,lz = local(x,z)
         # The groves are measured as rectangles; each one fades out over about 40 m, or its straight edge shows from the air.
         soft = lambda v,lo,hi: 1/(1+np.exp(-(v-lo)/11))*1/(1+np.exp(-(hi-v)/11))
         near = [(soft(a,x0,x1)*soft(b,z0,z1),q) for x0,x1,z0,z1,q in LAY['groves']]
         rate = .2+sum(w*(q-.2) for w,q in near)/max(1,sum(w for w,_ in near))
-        n = zone[int((z+1100)//8)%200,int(x//8)%300]*.35+.33*(np.sin(x*.05+np.sin(z*.031)*2)+np.sin(z*.057+x*.013))
+        n = zone[int((lz+1100)//8)%200,int(lx//8)%300]*.35+.33*(np.sin(lx*.05+np.sin(lz*.031)*2)+np.sin(lz*.057+lx*.013))
         return .32+rate*.75+float(P.cover(x,z))*.35+n*.5
     plan = Plan(greens)
     plan.hard = unary_union([p for _,p,_,s in plan.items if not s])
@@ -614,16 +740,12 @@ def main():
     cache = {}
     def surface(x,z):
         i,j = int(x//TILE),int(z//TILE)
-        if (i,j) not in cache: cache[i,j] = np.frombuffer(unzip(W/f'surf/t_{i}_{j}.bin'),np.uint8).reshape(1024,1024)
+        if (i,j) not in cache: cache[i,j] = np.frombuffer(unzip(TILES/f'surf/t_{i}_{j}.bin'),np.uint8).reshape(1024,1024)
         return cache[i,j][int((z-j*TILE)*4),int((x-i*TILE)*4)]
     plants(plan,P,Heights(),surface)   # read again: the pond is in them now
+    rubble(plan)
     footway()
     if buildings(plan): little_maps()
-    if tiles:
-        subprocess.run([sys.executable,'src/ground/bake/far_bake.py','overview'],cwd=ROOT,check=True)
-        from PIL import Image
-        with Image.open(W/'far/overview.webp') as img:
-            img.resize((img.width//2,img.height//2),Image.Resampling.LANCZOS).save(W/'far/overview.s.webp',quality=72,method=6)
     from bake_ground import manifest
     manifest()
 

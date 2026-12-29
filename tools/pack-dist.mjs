@@ -7,11 +7,12 @@ import { join, sep } from 'node:path'
 import { gzip, gunzipSync } from 'node:zlib'
 import { promisify, isDeepStrictEqual } from 'node:util'
 import { packBytes, packJson, parts } from './pack-codec.mjs'
+import { inArea } from '../src/core/join.ts'
 import { unpackBytes, unpackJson } from '../src/core/pack.ts'
 const dir = process.argv[2] ?? 'dist', gz = promisify(gzip), sum = {}, walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]), json = p => JSON.parse(readFileSync(join(dir, p), 'utf8'))
 const files = walk(dir), name = f => f.slice(dir.length + 1).split(sep).join('/'), TABLES = new Set(['world/roads.json', 'world/buildings/all.json', 'world/towers.json', 'world/decks.json']) // read through openJson everywhere
-// Another district's files have the form of the first one's: miyapur/world/x like world/x, its two for the map like those in assets/ui, its sounds like assets/audio.
-const like = n => n.startsWith('miyapur/') ? n.slice(8).replace(/^audio\//, 'assets/audio/').replace(/^footprints\.bin$/, 'assets/ui/footprints.bin') : n, place = n => n.startsWith('miyapur/') ? p => json('miyapur/' + p.replace(/^assets\/(ui\/)?/, '')) : json
+// The tables of an area have the form of the first one's: world/areas/miyapur/x like world/x, its map like assets/ui, its sounds like assets/audio (inArea in src/core/join.ts).
+const AREA = /^world\/areas\/([^/]+)\/(.*)$/, like = n => { const a = AREA.exec(n); return !a ? n : a[2].startsWith('audio/') ? 'assets/' + a[2] : /^(map\.json|footprints\.bin)$/.test(a[2]) ? 'assets/ui/' + a[2] : 'world/' + a[2] }, place = n => { const a = AREA.exec(n); return a ? p => json(inArea(p, a[1])) : json }
 const zipped = b => b[0] === 0x1f && b[1] === 0x8b, own = b => b.buffer.slice(b.byteOffset, b.byteOffset + b.length)
 // Files directly in assets/ are bundled from src/ by Vite and read as they are; everything from public/ goes through loaders that know a packed file.
 const todo = files.filter(f => TABLES.has(like(name(f))) || /\.bin(\.gz)?$/.test(f) && !/^assets\/[^/]+$/.test(name(f))); let at = 0, before = 0, after = 0, checked = 0, columns = 0

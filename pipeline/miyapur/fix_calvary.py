@@ -1,16 +1,15 @@
 """Records of the Calvary Temple campus in the baked world: which plain buildings the model stands in for, and which never existed.
 
-The model (src/districts/miyapur/landmarks/calvary) draws the whole campus as the pictures of December 2026 show it. A few small shapes of the open
+The model (src/landmarks/calvary) draws the whole campus as the pictures of December 2026 show it. A few small shapes of the open
 footprint sets lie on lawns, gates, garden kiosks and open earth: those go. Can be run again at any time; a full bake reads the same lists from calvary.py.
 """
-import hashlib, json, os, sys
+import hashlib, json, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-os.environ["HYD_DISTRICT"] = "miyapur"
 from miyapur.calvary import GONE, DRAWN, HEIGHTS
+from miyapur.frame import WORLD
 
-WORLD = Path(__file__).resolve().parents[2]/'public/miyapur/world'
 PATH = WORLD/'buildings/all.json'
 
 

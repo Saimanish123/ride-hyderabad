@@ -11,8 +11,9 @@ const LOOK: Record<string, Look> = {
   dark_ribs: { of: 'it_glass_dark', groundH: 4.8, floorH: 4, bay: 2.4, fins: [4.8, 0.3], parapet: 2.2, pal: [['#2a3136', '#a07c58', '#161d22', '#b98a4a'], ['#77796e', '#2c3a36', '#1c3733', '#4d8a57']] },
   /** upright white (0) or dark grey (1) piers, glass nearly from floor to floor between them */
   piers: { of: 'office_small', pattern: 'punched', floorH: 3.6, bay: 3.2, glass: 0.6, win: [2.2, 2.7, 0.35], pal: [['#eceeee', '#d9dddd', '#1b3c50', '#9aa1a5'], ['#6f7375', '#c9ccce', '#1b2c36', '#4a90a8']] },
-  /** white frame, dark bands of glass from side to side */
-  bands: { of: 'office_small', pattern: 'ribbon', floorH: 3.1, bay: 3.1, glass: 0.6, win: [3, 1.8, 0.8], pal: [['#eef0ef', '#dfe2e2', '#1b2c36', '#8c9498']] },
+  /** bands of glass from side to side: 0 white frame; shop fronts in strong paint, seen from the street in Kondapur and Hafeezpet: 1 signal red, 2 maroon, 3 blue, 4 bottle green, 5 mustard, 6 sky blue, 7 olive */
+  bands: { of: 'office_small', pattern: 'ribbon', floorH: 3.1, bay: 3.1, glass: 0.6, win: [3, 1.8, 0.8], pal: [['#eef0ef', '#dfe2e2', '#1b2c36', '#8c9498'], ['#c0282a', '#e9e4dc', '#23343c', '#d8b24a'], ['#8a394a', '#d9cfc4', '#1f4d7a', '#c9b8a4'], ['#33619c', '#e4e6e6', '#1b2c36', '#c43530'],
+    ['#27503a', '#e2ddd0', '#1b2c36', '#c9a54a'], ['#cfa347', '#f1e8d6', '#2c3a40', '#8a4a2e'], ['#4187ab', '#ecece8', '#1b2c36', '#d8b24a'], ['#9b8750', '#e9e6dc', '#33434a', '#6a5a34']] },
   /** square windows in a plain wall, the same on all sides: 0 white, 1 dark grey, 2 white with apricot, 3 grey */
   squares: { of: 'it_acp_ribbon', pattern: 'punched', ground: 'wall', roof: 'terrace', groundH: 3.6, floorH: 3.4, bay: 3.1, glass: 0.3, win: [1.5, 1.5, 0.95], parapet: 1.1, metal: 0, rough: 0.85, dirt: 0.45, pal: [['#eceeee', '#dcdfdf', '#33434a', '#5b83a5'], ['#696d70', '#8f9496', '#1b2c36', '#4a90a8'], ['#ebe8e3', '#e6b283', '#33434a', '#c98a5a'], ['#8d8f8e', '#5f6263', '#2b3438', '#77797a']] },
   /** N Heights: sand-coloured stone with rows of small square holes */

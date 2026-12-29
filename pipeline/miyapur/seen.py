@@ -1,6 +1,6 @@
 """Puts what was seen on pictures into the baked district: seen.json holds the readings, docs/research/miyapur-buildings.md how they were made.
 
-    python pipeline/miyapur/seen.py            corrects buildings/all.json and towers.json in public/miyapur/world
+    python pipeline/miyapur/seen.py            corrects buildings/all.json and towers.json in public/world/areas/miyapur
     python pipeline/miyapur/seen.py --dry      only says what it would do
 
 Can be run again at any time, on any all.json: an id that is not there any more is passed over. Buildings that belong to a landmark (`lm`) are never
@@ -10,17 +10,16 @@ import json, math, sys, zlib
 from pathlib import Path
 from shapely import Polygon
 
-sys.path.insert(0, str(Path(__file__).parent))
-sys.path.insert(0, str(Path(__file__).parents[1]))
-import boards
-import settle
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from miyapur import boards, settle
+from miyapur.frame import WORLD, local
 
 HERE = Path(__file__).resolve().parent
-WORLD = HERE.parents[1]/'public/miyapur/world'
 FIELDS = ('lv', 'h', 'use', 'style', 'look', 'col', 'p', 'shop')
 
 
 def crowded(x, z):  # Allwyn X Roads, done building by building in allwyn.py
+    x, z = local(x, z)
     return x < -850 and abs(z-120) < 160
 
 

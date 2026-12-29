@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BALLS, BALL, CONTACT, EARLY, LATE, PLANT, WICKET, Over, drive, incoming, outgoing, serve } from '../src/districts/miyapur/cricket/over.ts'
-import { Stroke, OFFSET } from '../src/districts/miyapur/cricket/pose.ts'
+import { BALLS, BALL, CONTACT, EARLY, LATE, PLANT, WICKET, Over, drive, incoming, outgoing, serve } from '../src/areas/miyapur/cricket/over.ts'
+import { Stroke, OFFSET } from '../src/areas/miyapur/cricket/pose.ts'
 import { Rig } from '../src/bike/rig.ts'
-import plan from '../src/districts/miyapur/landmarks/matrusri-park/site.json' with { type:'json' }
+import plan from '../src/landmarks/matrusri-park/site.json' with { type:'json' }
 
 const near=(a:number,b:number,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,`${a} should be within ${eps} of ${b}`)
 const oval=(x:number,z:number)=>(x/plan.radius[0])**2+(z/plan.radius[1])**2

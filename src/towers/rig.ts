@@ -4,11 +4,17 @@ import { BASE, FAR, metal, NEAR, solid, type K } from './facade.ts'
 import { disc } from './ground.ts'
 import { local } from './roof.ts'
 import type { V3 } from '../core/mesh.ts'
-export interface RigR { kind: 'deck' | 'flues' | 'tank' | 'room'; /** middle, metres east and south */ at: [number, number]; /** along the building, across it, height */ w: number; d: number; h: number; /** metres its foot lies below the main roof */ low?: number; /** coolers in a row, flues */ n?: number }
+export interface RigR { kind: 'deck' | 'flues' | 'tank' | 'room' | /** rows of solar panels */ 'solar' | /** white frame of beams on posts */ 'grid' | /** concrete placing boom on its post */ 'boom'; /** middle, metres east and south */ at: [number, number]; /** along the building, across it, height */ w: number; d: number; h: number; /** metres its foot lies below the main roof */ low?: number; /** coolers in a row, flues */ n?: number }
 /** `ux`, `uz`: direction of the wall the plant stands along. */
 export function rig(k: K, q: RigR, roof: number, ux: number, uz: number) {
   const m = k.m, y = roof - (q.low ?? 0), { w, d, h } = q, far = k.lv === FAR, base = k.lv === BASE, near = k.lv === NEAR; if (!far && !base && !near) return
   local(k, q.at[0], y, q.at[1], ux, uz, () => {
+    if (q.kind === 'solar') { // sloping south, whichever way the plant is turned
+      const n = Math.max(1, Math.round(d / 2.1)), s = ux > 0 ? 1 : -1, X = w / 2; if (far) { solid(k, 0x20293a, 0.4); m.box(0, 0.4, 0, w, 0.25, d); return } if (near) return
+      for (let i = 0; i < n; i++) { const c = (i + 0.5) * d / n - d / 2, a: V3 = [-X * s, h, c + 0.66 * s], b: V3 = [X * s, h, c + 0.66 * s], e: V3 = [X * s, h + 0.5, c - 0.66 * s], f: V3 = [-X * s, h + 0.5, c - 0.66 * s]; m.look({ col: 0x18294a, rough: 0.18, metal: 0.5, age: 0.1 }); m.quad(a, b, e, f); solid(k, 0x9aa0a2, 0.6); m.quad(b, a, f, e); for (let x = -X + 0.6; x < X; x += 3) m.box(x, 0, c, 0.06, h + 0.2, 0.06) } return
+    }
+    if (q.kind === 'boom') { solid(k, 0x3f9a52, 0.55); m.box(0, 0, 0, 0.5, h, 0.5); m.bar([0, h, 0], [w * 0.55, h + 2.6, 0], 0.22, 0.22, 4); m.bar([w * 0.55, h + 2.6, 0], [w, h + 0.6, 0], 0.16, 0.16, 4); return }
+    if (q.kind === 'grid') { if (!base) return; solid(k, 0xecece8, 0.7); const n = Math.max(1, Math.round(w / 4.5)), r = Math.max(1, Math.round(d / 1.4)); for (const z of [-d / 2, d / 2]) { m.box(0, h, z, w, 0.32, 0.28, ''); for (let i = 0; i <= n; i++) m.box(-w / 2 + i * w / n, 0, z, 0.28, h, 0.28) } for (let i = 0; i <= n; i++) m.box(-w / 2 + i * w / n, h, 0, 0.28, 0.32, d, ''); for (let i = 1; i < r; i++) m.box(0, h + 0.1, -d / 2 + i * d / r, w, 0.14, 0.1, ''); return }
     if (q.kind === 'room') { if (!near) { solid(k, 0xeeeeea, 0.7, 0, { age: 0.4 }); m.box(0, 0, 0, w, h, d); return } metal(k, 0x5c6468); m.box(w * 0.36, 0, d / 2 + 0.02, 1, 2.1, 0.05); solid(k, 0xd4d5d1, 0.7); m.box(0, h, 0, w + 0.3, 0.16, d + 0.3, ''); return }
     if (q.kind === 'tank') { const r = Math.min(w, d) / 2; if (!near) { metal(k, 0xb9bec0, { rough: 0.3 }); m.lathe(0, 0, 0, [[r, 0], [r, h - r * 0.35], [r * 0.7, h - 0.12], [0.02, h]], far ? 8 : 20); if (base) m.box(r * 0.95, 0, -r * 0.2, r * 0.8, h * 0.9, r * 1.1) } else { metal(k, 0x8f9597); for (let e = 1.6; e < h - 1; e += 1.6) m.lathe(0, e, 0, [[r + 0.01, 0], [r + 0.05, 0.03], [r + 0.01, 0.06]], 20); for (const e of [-0.22, 0.22]) m.bar([e, 0, r + 0.12], [e, h + 0.8, r + 0.12], 0.025, 0.025, 4); for (let e = 0.3; e < h; e += 0.35) m.bar([-0.22, e, r + 0.12], [0.22, e, r + 0.12], 0.012, 0.012, 4) } return }
     if (q.kind === 'flues') { // upright pipes with flared ends, held by level frames; two of them behind cross bracing on the right

@@ -2,7 +2,6 @@ import { Box2, BufferAttribute, BufferGeometry, DataTexture, LinearFilter, Mesh,
 import { LAYER, type Ctx, type System } from '../core/types'
 import { groundMaterials, type GroundMats } from './material'
 import { FarGround } from './far'
-import { workerName } from '../districts/active.ts'
 import type { Packed } from './worker'
 import { TEX_SETS, TexArrays } from '../core/texindex'
 import { Spray } from './spray'
@@ -34,12 +33,15 @@ function apply(m: any, ctx: Ctx) {
   }
   settle(s)
 }
+/** The ground shader wets and greens the shore of one lake: the one nearest to the rider. Box and level of each. */
+let shores: number[][] = [], shore = -1
+function shoreAt(x: number, z: number) { let best = -1, near = 1e9; for (let i = 0; i < shores.length; i++) { const s = shores[i], d = Math.hypot(Math.max(s[0] - x, 0, x - s[2]), Math.max(s[1] - z, 0, z - s[3])) + (i === shore ? -20 : 0); if (d < near) { near = d; best = i } } if (best < 0 || best === shore) return; shore = best; const s = shores[best]; mats.u.lake.value.set(s[0], s[1], s[2], s[3]); mats.u.lakeY.value = s[4] }
 const sys: System = {
   name: 'ground', first: true,
   async init(ctx) {
     synth = ctx.params.has('synth'); sorted = ctx.params.has('gsort'); { const g = ctx.params.get('ground'), trial = (import.meta.glob<typeof import('./material')>('./material2.ts') as Record<string, (() => Promise<typeof import('./material')>) | undefined>)['./material2.ts'], make2 = trial && g ? (await trial()).groundMaterials : groundMaterials; mats = g === '2' ? make2(ctx) : groundMaterials(ctx)
       if (g === 'both') (window as any).__ground = { mats, add: (gx: string, shipped = false) => { ctx.params.set('gx', gx); const m = (shipped ? groundMaterials : make2)(ctx); ctx.params.delete('gx'); if (noise) m.setNoise(noise); ctx.renderer.copyTextureToTexture(mats.info as any, m.info as any); m.u.info.value = mats.u.info.value; m.full(true); return m }, use: (m: GroundMats | null) => { alt = m; for (const s of slots.values()) if (s.mesh) s.mesh.material = s.have === 0 ? nearOf() : midOf(); for (const c of chunks) c.mesh.material = c.fine || Math.hypot(c.x - ctx.player.x, c.z - ctx.player.z) - c.r < 180 ? deckOf() : midOf() } } }
-    far = new FarGround(ctx, mats); worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: workerName('ground') })
+    far = new FarGround(ctx, mats); worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'ground' })
     const g = ctx.ground, base = new URL(ctx.assets.url(''), location.href).href, edges = ctx.roads.edges
     worker.onmessage = ev => {
       const m = ev.data
@@ -51,7 +53,7 @@ const sys: System = {
       else if (m.t === 'error') { console.error('[ground worker]', m.of, m.i, m.j, m.text); const s = slots.get(`${m.i}_${m.j}`); if (s) settle(s); if (m.of === 'init') { for (const f of waiting) f(); waiting.length = 0 } }
     }
     worker.onerror = e => { console.error('[ground worker]', e.message); for (const f of waiting) f(); waiting.length = 0; for (const s of slots.values()) settle(s) }
-    fetch(ctx.assets.url('world/water.json')).then(r => r.ok ? r.json() : []).then((b: { y: number; rings: [number, number][][] }[]) => { const a = b[0]?.rings[0]; if (!a) return; const x = a.map(p => p[0]), z = a.map(p => p[1]); mats.u.lake.value.set(Math.min(...x) - 15, Math.min(...z) - 15, Math.max(...x) + 15, Math.max(...z) + 15); mats.u.lakeY.value = b[0].y }).catch(() => {}) // the lake is the first body; without the file its shore is dry ground
+    ctx.assets.json('world/water.json').then((b: { y: number; rings: [number, number][][] }[]) => { shores = b.flatMap(q => { const a = q.rings[0]; if (!a) return []; const x = a.map(p => p[0]), z = a.map(p => p[1]); return [[Math.min(...x) - 15, Math.min(...z) - 15, Math.max(...x) + 15, Math.max(...z) + 15, q.y]] }); shoreAt(ctx.player.x, ctx.player.z) }).catch(() => {}) // without the file the shores are dry ground
     const flatEdges = edges.map(e => ({ pts: e.pts, w: e.w, cls: e.cls, surf: e.surf ?? 1, oneway: e.oneway, flat: !e.bridge && !e.tunnel && !(e.layer > 0), a: e.a, b: e.b, tone: toneOf(e) })), h = g.h.slice()
     const ready = new Promise<void>(r => waiting.push(r))
     worker.postMessage({ t: 'init', base, synth, fit: ctx.params.has('fit') /* near ground follows the grid that feet stand on: a trial until it was seen and timed */, light: (ctx.params.get('gx') ?? '').split('-').includes('aerial'), H: { x0: g.x0, z0: g.z0, nx: g.nx, nz: g.nz, step: g.step }, h, edges: flatEdges, decks: synth ? [] : withRoads(g.decks, edges), under: flatEdges.filter(e => e.flat && e.cls !== 'foot') }, [h.buffer])
@@ -72,6 +74,7 @@ const sys: System = {
     lastUpdate = performance.now(); const p = ctx.player
     if (queue.length) { apply(queue.shift(), ctx); applyMs = performance.now() - lastUpdate; if (applyMs > applyMax) applyMax = applyMs }
     if (sorted && (ctx.frame & 7) === 0) { const near = (m: Mesh) => { const q = m.geometry.boundingSphere!; m.renderOrder = 400 + Math.min(9, Math.max(0, Math.hypot(q.center.x - p.x, q.center.z - p.z) - q.radius) / 400) }; for (const s of slots.values()) if (s.mesh) near(s.mesh); for (const c of chunks) near(c.mesh) } // ?gsort=1, for measuring
+    if ((ctx.frame & 31) === 0) shoreAt(p.x, p.z)
     if ((ctx.frame & 7) === 0) for (const c of chunks) { const d = Math.hypot(c.x - p.x, c.z - p.z) - c.r; if (c.fine) c.mesh.visible = d < 150; else { const m = d < 180 ? deckOf() : midOf(); if (c.mesh.material !== m) c.mesh.material = m } }
     // The rider's own lamp, for the glass beads in the paint.
     if (level !== ctx.quality.level) { level = ctx.quality.level; mats.u.detail.value = [0.02, 0.3, 1, 1][level] }

@@ -133,7 +133,7 @@ def layers(y, w=.7, least=4):
 class Heights:
     """Open Buildings 2.5D height above ground, mid 2023, 1 m grid (pipeline/buildings_fetch_heights.py)."""
     def __init__(s):
-        z = np.load(f'{geo.RAW}/open_buildings/height_2023.npz'); s.h, s.x0, s.z0 = z['h'].astype('f4'), int(z['x0']), int(z['z0'])
+        z = np.load(f'{geo.RAW}/open_buildings/height_2023.npz'); s.h, s.x0, s.z0 = z['h'].astype('f4'), float(z['x0']), float(z['z0'])
     def at(s, x, z):
         i = np.floor(np.asarray(x) - s.x0).astype(int); j = np.floor(np.asarray(z) - s.z0).astype(int); o = np.full(np.shape(x), -1.0)
         k = (i >= 0) & (j >= 0) & (i < s.h.shape[1]) & (j < s.h.shape[0]); o[k] = s.h[j[k], i[k]]; return o

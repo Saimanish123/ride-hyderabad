@@ -7,10 +7,12 @@ SIG, REACH, NUG = 1.6, 90.0, 1.1         # metres: size and reach of the error o
 def points():
     """x, z, y, sd, pass number. Leaves out water, and single passes that disagree with everything else (building sites)."""
     P, ps = [], {}
-    for r in csv.DictReader(l for l in open(f'{ROOT}/data/survey/ground_points.csv') if not l.startswith('#')):
+    F = [f'{ROOT}/data/survey/ground_points.csv'] + ([] if HITEC else [f'{ROOT}/pipeline/{AREA}/ground_points.csv'])
+    for r in (r for f in F if os.path.exists(f) for r in csv.DictReader(l for l in open(f) if not l.startswith('#'))):
         if 'water' in r['note'] or 'one pass' in r['note']: continue
         k = ps.setdefault((r['source'], r['date']), len(ps)); x, z = ll2xz(float(r['lat']), float(r['lon'])); P.append((float(x), float(z), float(r['asl_m']) - Y0_ASL, max(float(r['sd_m']), .3), k))
-    return np.array(P)
+    P = np.array(P)
+    return P if HITEC else P[(P[:, 0] > TX0 - 300) & (P[:, 0] < TX1 + 300) & (P[:, 1] > TZ0 - 300) & (P[:, 1] < TZ1 + 300)]
 
 def runs_(P, gap=25., step=.8):
     """Neighbouring points of one pass that agree in height: a number for each point."""

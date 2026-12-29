@@ -14,14 +14,15 @@ import shapely
 from scipy.ndimage import gaussian_filter
 from shapely import Point, Polygon
 from shapely.affinity import scale, translate
-from geo import ROOT, load
+from geo import load
+from .frame import MODELS, local, ring
 
-SITES = json.loads(Path(ROOT, 'src/districts/miyapur/landmarks/lakes/sites.json').read_text())
+SITES = json.loads((MODELS/'miyapur-lakes/sites.json').read_text())
 BY_WAY = {s['way']: s for s in SITES.values()}
 MIYAPUR, PATEL = SITES['miyapur-cheruvu'], SITES['patel']
 TANK = MIYAPUR['tank']
 PAVING, STEPS, RAMP = (Polygon(TANK[k]) for k in ('paving', 'steps', 'ramp'))
-APRON = Polygon([(-449,-516.1),(-448.5,-551),(-456.6,-551),(-456.6,-511),(-441,-511)])
+APRON = Polygon(ring([(-449,-516.1),(-448.5,-551),(-456.6,-551),(-456.6,-511),(-441,-511)]))
 PAVED = PAVING.union(APRON).buffer(2, join_style='mitre').buffer(-2, join_style='mitre')
 CREST = 1.2, 4.6    # the earth path: metres outside the outline
 
@@ -48,9 +49,9 @@ def bed(way, p, x, z, d, y):
     for a, b, r in s.get('pits', []):
         k = np.hypot(x-a, z-b)/r
         h = h - 1.05*np.exp(-(k/.62)**4) + .55*np.exp(-((k-1)/.24)**2)
-    for ring in s.get('islands', []):
-        e = shapely.distance(q, Polygon(ring))
-        i = shapely.distance(q, Polygon(ring).exterior) * (e == 0)
+    for shore in s.get('islands', []):
+        e = shapely.distance(q, Polygon(shore))
+        i = shapely.distance(q, Polygon(shore).exterior) * (e == 0)
         h = h + np.where(e > 0, .75*np.exp(-(e/2.6)**2), np.minimum(.75+.16*i, 1.35)) * (d < 0)
     e = shapely.distance(q, pool)
     deep = shapely.distance(q, pool.exterior) * (e == 0)
@@ -79,7 +80,7 @@ def grounds(layer, basins):
             layer('shoulder', p.buffer(CREST[1], quad_segs=3))
             layer('scrub', p.buffer(8.4, quad_segs=3))
         else:
-            for ring in s['islands']: layer('soil', Polygon(ring).buffer(1.5))
+            for shore in s['islands']: layer('soil', Polygon(shore).buffer(1.5))
             layer('grass', p.buffer(-3, quad_segs=3))
             layer('soil', p.buffer(1.4, quad_segs=3))
             layer('scrub', p.buffer(9, quad_segs=3))
@@ -109,7 +110,8 @@ def plants(g):
                 for z in np.arange(z0, z1, 4.2):
                     u, v = x+rng.uniform(-1.9, 1.9), z+rng.uniform(-1.9, 1.9)
                     if not p.contains(Point(u, v)) or g.surface(u, v) != 16: continue
-                    k = math.sin(u*.043+1.3)*math.sin(v*.057)+.5*math.sin(u*.11-v*.09)
+                    a, b_ = local(u, v)
+                    k = math.sin(a*.043+1.3)*math.sin(b_*.057)+.5*math.sin(a*.11-b_*.09)
                     tall = k > .55 or k > .1 and rng.random() < .2
                     if not tall and rng.random() < .3: continue
                     g.plant('reeds' if tall else 'hyacinth', u, v, rng.uniform(.45, .85) if tall else rng.uniform(.9, 1.7), hand=True)

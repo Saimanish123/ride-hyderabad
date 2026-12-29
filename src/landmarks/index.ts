@@ -26,8 +26,7 @@ export interface Landmark {
   /** anything Mesher cannot do (own meshes); returned group is shown while near */ extra?(ctx: Ctx, y: number): Promise<Group> | Group
 }
 export type Part = (m: Mesher, ctx: Ctx, y: number) => void
-import { MIYAPUR } from '../districts/active.ts'
-const found = MIYAPUR ? import.meta.glob<{ default: Landmark; each?: Landmark[] }>('../districts/miyapur/landmarks/*/index.ts') : import.meta.glob<{ default: Landmark; /** several places from one folder, each loaded for itself, instead of the default */ each?: Landmark[] }>('./*/index.ts')
+const found = import.meta.glob<{ default: Landmark; /** several places from one folder, each loaded for itself, instead of the default */ each?: Landmark[] }>('./*/index.ts')
 interface Live { l: Landmark; /** near(), then its parts; the same for close */ pieces: Part[]; more: Part[]; y: number; far: Group; near: Group | null; close: Group | null; level: number; busy: boolean; ms: number; tris: [number, number, number]; /** plan.ts */ cells: number[] }
 const all: Live[] = []
 const group = (ctx: Ctx, l: Landmark, y: number, f: (m: Mesher) => void, name: string, shadow: number) => { const m = new Mesher(); f(m); return grouped(ctx, l, y, m, name, shadow) }
@@ -59,7 +58,8 @@ const steer = (dt: number, ctx: Ctx) => {
       // The one shadow map reaches 44 m from the rider: houses farther off cast nothing into it that he would see.
       for (const s of spots) { const v = live.get(s)!; for (const g of [v.near, v.close]) if (g) for (const k of g.children) if (s.gap < 45) k.layers.enable(LAYER.SHADOW_NEAR); else k.layers.disable(LAYER.SHADOW_NEAR) } }
     for (const s of spots) { const v = live.get(s)!; if (s.want >= s.level || v.busy) continue
-      drop(ctx, v.close); v.close = null; if (!s.want) { drop(ctx, v.near); v.near = null; show(v, true) } s.level = s.want }
+      drop(ctx, v.close); v.close = null; if (!s.want) { drop(ctx, v.near); v.near = null; show(v, !s.out) } s.level = s.want }
+    for (const s of spots) { const v = live.get(s)!; if (!v.near && !v.busy) show(v, !s.out) }
   }
   // Behind the loading screen what must not appear before the rider's eyes comes first, and the screen waits for it.
   const lacks = !ride && spots.some(s => owes(s) || live.get(s)!.busy); if (E && lacks !== owed) { owed = lacks; E.pending += lacks ? 1 : -1 }

@@ -15,7 +15,7 @@ Accurate buildings are the [top priority](../CONTRIBUTING.md#the-top-priority-ac
 
 ### 1. More of Hyderabad, until it is the whole city
 
-This is what the project is open source for. Today the map is one rectangle of 4.5 by 4.9 km (latitude 17.416 to 17.460, longitude 78.362 to 78.404). Next could come the neighbours, Gachibowli, the Financial District, Kondapur or Jubilee Hills, or a second map somewhere else, such as Charminar or Tank Bund.
+This is what the project is open source for. Today the map is HITEC City (4.5 by 4.9 km) with the road through Kondapur and Hafeezpet to Miyapur, about 34 km² in three areas that touch each other ([AREAS.md](AREAS.md)). Next could come the neighbours, Gachibowli, the Financial District or Jubilee Hills, or a place farther away, such as Charminar or Tank Bund.
 
 - **Say which area, and collect what belongs there:** the ten places nobody may leave out, your own photos, how the traffic behaves. This needs no code.
 - **Model a place** in code, one folder each: [how to make one](../src/landmarks/README.md). A place inside today's map can go in at once.

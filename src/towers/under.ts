@@ -31,8 +31,8 @@ export function skeleton(k: K, g: Ring, y0: number, n: number, fh: number, net: 
   } void ledge; void CLOSE
 }
 /** Fixed mast of the crane beside the tower; returns nothing, but notes where the slewing half sits. */
-export function craneMast(k: K, x: number, z: number, y0: number, top: number, jib: number) {
-  const m = k.m, w = 0.95, col = [0xd9a520, 0xc8452c, 0xe6e4dc][k.seed % 3]; if (k.lv === FAR) { metal(k, col, { metal: 0.2 }); m.box(x, y0, z, 0.9, top - y0, 0.9, 'b'); return }
+export function craneMast(k: K, x: number, z: number, y0: number, top: number, jib: number, paint = -1) {
+  const m = k.m, w = 0.95, col = paint >= 0 ? paint : [0xd9a520, 0xc8452c, 0xe6e4dc][k.seed % 3]; if (k.lv === FAR) { metal(k, col, { metal: 0.2 }); m.box(x, y0, z, 0.9, top - y0, 0.9, 'b'); return }
   if (k.lv === 5) { k.out.cranes.push(x, top, z, jib, rnd(k.seed, 640)); k.out.lights.push(x, top + 7.6, z, 0.3) }
   if (k.lv !== BASE) return; metal(k, col, { metal: 0.25, rough: 0.55 }); for (const [u, v] of [[w, w], [w, -w], [-w, w], [-w, -w]]) m.box(x + u, y0, z + v, 0.2, top - y0, 0.2, 'b'); const n = Math.round((top - y0) / 2.2), h = (top - y0) / n
   for (let i = 0; i < n; i++) { const a = y0 + i * h, b = a + h, f = i % 2 ? 1 : -1; m.bar([x - w * f, a, z + w], [x + w * f, b, z + w], 0.06, 0.06, 3).bar([x - w * f, a, z - w], [x + w * f, b, z - w], 0.06, 0.06, 3).bar([x + w, a, z - w * f], [x + w, b, z + w * f], 0.06, 0.06, 3).bar([x - w, a, z - w * f], [x - w, b, z + w * f], 0.06, 0.06, 3) }

@@ -1,7 +1,9 @@
-// Use the district's worker projection before any geographic module loads.
-// Node isolates each test file. Other test files keep their original world.
-Object.defineProperty(globalThis, 'self', {value:{name:'hyd:miyapur'}, configurable:true})
-export const {loadWorld, tags, file, where} = await import('./ride-world.ts')
-export const {BOUNDS, toLat, toLon, toX, toZ} = await import('../src/core/geo.ts')
-export const {MIYAPUR} = await import('../src/districts/active.ts')
-if (!MIYAPUR) throw Error('Load miyapur-world before importing any modules which select the district')
+// Miyapur as a part of the one map: its box, its own files, and a rider's start at the gate of the school.
+import { AREAS } from '../src/core/geo.ts'
+export { loadWorld, tags, file, where, whole } from './ride-world.ts'
+export { toLat, toLon, toX, toZ } from '../src/core/geo.ts'
+const [x0, z0, x1, z1] = AREAS.find(a => a.id === 'miyapur')!.box
+export const BOX = { x0, z0, x1, z1 }
+/** A file of this area alone, under public/world. */
+export const OWN = 'areas/miyapur/'
+export const start = { lat: 17.493718, lon: 78.367953, heading: 265 }

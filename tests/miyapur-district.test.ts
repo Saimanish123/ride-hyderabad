@@ -1,68 +1,64 @@
-// The district is selected at module load. Keep value imports of game
-// modules after miyapur-world installs the worker's name and projection.
+// Miyapur on the one map: what its recipes baked, its models, jobs, courses and finds. Numbers of places: `here` turns those of the notes into metres of the map.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { gunzipSync } from 'node:zlib'
-import { loadWorld, BOUNDS, file, toLat, toLon, toX, toZ } from './miyapur-world.ts'
+import { loadWorld, BOX, OWN, file, start, toLat, toLon, toX, toZ, whole } from './miyapur-world.ts'
+import { AREAS, areaAt, BOUNDS, inside, toEnd } from '../src/core/geo.ts'
+import { here } from '../src/areas/miyapur/frame.ts'
 import type { Ctx } from '../src/core/types.ts'
 import type { Landmark } from '../src/landmarks/index.ts'
 
-const { isMiyapur, otherDistrict, districtPath, workerName, start } = await import('../src/districts/active.ts')
 const { read, write, KEY } = await import('../src/game/save.ts')
 const { Bike, EV, MODE } = await import('../src/bike/physics.ts')
 const { OnFoot } = await import('../src/bike/onfoot.ts')
 const { Router, join } = await import('../src/game/route.ts')
 const { Atlas } = await import('../src/game/atlas.ts')
-const { JOBS } = await import('../src/game/jobs.ts')
-const { TRIALS, viaSpots, VIA } = await import('../src/game/trials.ts')
-const { MIYAPUR_SECRETS } = await import('../src/districts/miyapur/routes.ts')
-const { atView, albums, compose, earnedViews } = await import('../src/districts/miyapur/views.ts')
-const { easeTurn, paceLesson, schoolProgress } = await import('../src/districts/miyapur/lesson.ts')
-const { CENTRE, OUTLINE, world, ROOF, COMPOUND } = await import('../src/districts/miyapur/landmarks/mdav/campus.ts')
+const { MIYAPUR_JOBS: JOBS } = await import('../src/areas/miyapur/jobs.ts')
+const every = (await import('../src/game/jobs.ts')).JOBS
+const { viaSpots, VIA } = await import('../src/game/trials.ts')
+const { MIYAPUR_SECRETS, MIYAPUR_TRIALS: TRIALS } = await import('../src/areas/miyapur/routes.ts')
+const { atView, albums, compose, earnedViews } = await import('../src/areas/miyapur/views.ts')
+const { CENTRE, OUTLINE, world, ROOF, COMPOUND } = await import('../src/landmarks/mdav/campus.ts')
 const { Mesher } = await import('../src/core/mesh.ts')
 const { DT, IDS } = await import('./ride-lib.ts')
 const W = await loadWorld()
 const { roads, ground, solids } = W
 const router = new Router(roads)
 const atlas = Atlas.of(roads, router)
-const json = (name:string) => JSON.parse(readFileSync(file(name),'utf8'))
+const json = (name:string) => JSON.parse(readFileSync(file(OWN+name),'utf8'))
+/** Tiles are numbered over the whole map and lie together in public/world. */
+const tile = (path:string) => /^(ground|paint|surf)\//.test(path)
 
-test('Miyapur · the named worker, rider, map and ambient grid use one district', () => {
-  assert.ok(isMiyapur('?hour=8&district=miyapur'))
-  for (const s of ['', '?district=miyapur2', '?to=miyapur']) assert.ok(!isMiyapur(s))
-  assert.equal(workerName('ground'),'hyd:miyapur')
-  assert.ok(readFileSync(new URL('../index.html',import.meta.url),'utf8').includes([start.lat,start.lon,start.heading].join(',')))
-  assert.equal(districtPath('world/roads.json'),'miyapur/world/roads.json')
-  assert.equal(districtPath('assets/ui/footprints.bin'),'miyapur/footprints.bin')
-  assert.equal(districtPath('assets/audio/places.bin.gz'),'miyapur/audio/places.bin.gz')
-  assert.equal(districtPath('assets/people/rider.glb'),'assets/people/rider.glb')
-  for (const axis of [BOUNDS.x0, 0, BOUNDS.x1]) assert.ok(Math.abs(toX(toLon(axis))-axis)<1e-7)
-  for (const axis of [BOUNDS.z0, 0, BOUNDS.z1]) assert.ok(Math.abs(toZ(toLat(axis))-axis)<1e-7)
-})
-
-test('Switching scenes preserves a no-save ride and GPU fallback without moving the spawn', () => {
-  assert.equal(otherDistrict(''), './?district=miyapur')
-  assert.equal(otherDistrict('?district=miyapur'), './')
-  const there = otherDistrict('?nosave&gl=1&lean=2&q=0&ll=17.44,78.38&view=free&hour=1')
-  assert.equal(there, './?district=miyapur&nosave=&gl=1&lean=2&q=0')
-  assert.equal(otherDistrict(there.slice(2)), './?nosave=&gl=1&lean=2&q=0')
+test('Miyapur · one zero point and one map with HITEC City: its roads, places and jobs are in the joined lists', async () => {
+  assert.equal(areaAt(toX(start.lon),toZ(start.lat))?.id,'miyapur')
+  assert.ok(inside(BOX.x0+1,BOX.z0+1) && BOUNDS.z0===BOX.z0)
+  assert.ok(toEnd(toX(start.lon),toZ(start.lat))>400)
+  for (const axis of [BOX.x0, 0, BOX.x1]) assert.ok(Math.abs(toX(toLon(axis))-axis)<1e-7)
+  for (const axis of [BOX.z0, 0, BOX.z1]) assert.ok(Math.abs(toZ(toLat(axis))-axis)<1e-7)
+  const map=await whole('../assets/ui/map.json')
+  for (const id of ['mdav','miyapur-metro','inorbit']) assert.equal(map.places.filter((p:{id:string})=>p.id===id).length,1,id)
+  for (const job of JOBS) assert.ok(every.includes(job),job.id)
+  assert.ok(every.length>JOBS.length)
 })
 
 test('Miyapur · shipped terrain covers the ride area, all files match the bake', () => {
   const files: Record<string,[number,string]> = json('manifest.json').files
+  // A tile on the border holds ground of two areas; whichever was baked last wrote it.
+  const shared = (x:number,z:number) => AREAS.filter(({box:b})=>(x+1)*256>b[0]&&x*256<b[2]&&(z+1)*256>b[1]&&z*256<b[3]).length>1
   for (const [path, [bytes, digest]] of Object.entries(files)) {
-    const data = readFileSync(file(path))
+    if (tile(path)) { const [,x,z]=/t_(-?\d+)_(-?\d+)/.exec(path)!; if (shared(+x,+z)) continue }
+    const data = readFileSync(file(tile(path)?path:OWN+path))
     assert.equal(data.length,bytes,path)
     assert.equal(createHash('sha1').update(data).digest('hex').slice(0,12),digest,path)
   }
-  for (let x=Math.floor(BOUNDS.x0/256); x<BOUNDS.x1/256; ++x) {
-    for (let z=Math.floor(BOUNDS.z0/256); z<BOUNDS.z1/256; ++z) {
+  for (let x=Math.floor(BOX.x0/256); x<BOX.x1/256; ++x) {
+    for (let z=Math.floor(BOX.z0/256); z<BOX.z1/256; ++z) {
       for (const part of ['ground','paint','surf']) {
-        const name = part+'/t_'+x+'_'+z+'.bin'
-        assert.ok(files[name],name)
-        assert.ok(gunzipSync(readFileSync(file(name))).length>0,name)
+        const name = part+'/t_'+x+'_'+z+'.bin', data = readFileSync(file(name))
+        assert.ok(files[name]||shared(x,z),name)
+        assert.ok((data[0]===0x1f&&data[1]===0x8b?gunzipSync(data):data).length>0,name)
       }
     }
   }
@@ -93,7 +89,7 @@ test('Miyapur · the MDAV block follows the mapped U, with a separate closed per
 test('Miyapur · all detail levels fit their culling radii and triangle budgets', async () => {
   const seen=new Set<string>()
   const ctx={ground,params:new URLSearchParams()} as Ctx
-  const dir = new URL('../src/districts/miyapur/landmarks/',import.meta.url)
+  const dir = new URL('../src/landmarks/',import.meta.url)
   for (const entry of readdirSync(dir,{withFileTypes:true})) {
     if(!entry.isDirectory()) continue
     const mod = await import(new URL(entry.name+'/index.ts',dir).href)
@@ -101,6 +97,7 @@ test('Miyapur · all detail levels fit their culling radii and triangle budgets'
     for (const l of list) {
       assert.ok(l.id && !seen.has(l.id),l.id)
       seen.add(l.id)
+      if (areaAt(...l.at)?.id!=='miyapur') continue // HITEC City's own have their limits in tests/landmark-*.test.ts
       for (const [limit, draws] of [
         [3000,[l.far]], [45000,[l.near,...l.parts??[]]], [25000,[l.close,...l.closeParts??[]]],
       ] as const) {
@@ -137,10 +134,11 @@ function clearance(x:number,z:number) {
 
 test('Miyapur · each pickup is reachable, outside a wall and connected for all three vehicles', () => {
   assert.equal(Atlas.of(roads),atlas)
-  assert.ok(atlas.halts.size>=19)
-  assert.deepEqual(new Set(JOBS.map(j=>j.from)),new Set(atlas.halts.keys()))
-  assert.equal(new Set(JOBS.map(j=>j.id)).size,JOBS.length)
-  for (const h of atlas.halts.values()) {
+  const halts=[...atlas.halts.values()].filter(h=>areaAt(h.mx,h.mz)?.id==='miyapur')
+  assert.ok(halts.length>=19)
+  assert.deepEqual(new Set(JOBS.map(j=>j.from)),new Set(halts.map(h=>h.id)))
+  assert.equal(new Set(every.map(j=>j.id)).size,every.length)
+  for (const h of halts) {
     assert.ok(clearance(h.mx,h.mz)>.85,h.id+' marker is obstructed')
     assert.equal(ground.waterAt(h.mx,h.mz),-Infinity,h.id)
   }
@@ -173,60 +171,30 @@ test('Miyapur · collectibles sit on roads, timed courses avoid the school', () 
   }
 })
 
-test('Miyapur · the actual first ride can be completed with two held right turns and a stop', () => {
-  const dest=atlas.get('community')
-  for (const id of IDS) for (const analogue of [true,false]) {
-    const b=new Bike(id), I=b.input, o=b.out
-    const x=toX(start.lon), z=toZ(start.lat)
-    b.reset(W.world,x,z,start.heading*Math.PI/180,ground.base(x,z)+.32)
-    let stage=0, lesson=0
-    for (let i=0;i<120*90;i++) {
-      if (stage===0 && o.x<608.9) stage++
-      if (stage===1 && o.z<135) stage++
-      if (stage===2 && o.z< -52) stage++
-      if (stage===3 && o.x>602) stage++
-      if (stage===4 && o.x>616) stage++
-      I.analogue=analogue
-      I.throttle=stage<5 ? (analogue?.62:1) : 0
-      I.steer=stage===1||stage===3 ? 1 : 0
-      I.brake=stage===5 ? .62 : 0
-      paceLesson(I,o.x,o.z,o.heading,o.speed)
-      easeTurn(I,o.x,o.z,o.heading,o.yawRate)
-      b.step(DT,W.world)
-      assert.equal(o.mode,MODE.RIDE,id)
-      for(let j=0;j<o.eventCount;j++) assert.notEqual(o.events[j].type,EV.HIT,id)
-      b.clearEvents()
-      const distance=Math.hypot(o.x-dest.x,o.z-dest.z)
-      if (schoolProgress(lesson,o.x,o.z,o.speed,I.brake,distance)===1) lesson++
-      if(lesson===8) break
-    }
-    assert.equal(lesson,8,id+' / '+(analogue?'thumb':'keys')+' at '+[o.x,o.z])
-  }
-})
-
 test('Miyapur · seven lakes use local levels and low streets stay walkable', () => {
   const levels=json('height.json').waters as number[][]
   assert.ok(levels.length>=7)
   for (const [x,z,x1,z1,y] of levels) {
     let found=false
-    for(let u=Math.max(x,BOUNDS.x0)+2;u<Math.min(x1,BOUNDS.x1)&&!found;u+=4) {
-      for(let v=Math.max(z,BOUNDS.z0)+2;v<Math.min(z1,BOUNDS.z1);v+=4) {
+    for(let u=Math.max(x,BOX.x0)+2;u<Math.min(x1,BOX.x1)&&!found;u+=4) {
+      for(let v=Math.max(z,BOX.z0)+2;v<Math.min(z1,BOX.z1);v+=4) {
         if(ground.waterAt(u,v)===y){found=true;break}
       }
     }
     assert.ok(found,'missing water at '+[x,z,y])
   }
   // Downhill near Patel Cheruvu, several metres below the other lake.
-  const f=new OnFoot(), w={ground,solids,movers:W.movers,bounds:BOUNDS}
+  const f=new OnFoot(), w={ground,solids,movers:W.movers}
   const wish={ahead:1,right:0,run:false,lock:true}
-  assert.equal(ground.waterAt(-873,-29),-Infinity)
-  assert.ok(ground.base(-873,-29)<ground.lakeY-.7)
-  f.start(-873,ground.base(-873,-29),-29,-Math.PI/2)
+  const [X,Z]=here(-873,-29)
+  assert.equal(ground.waterAt(X,Z),-Infinity)
+  assert.ok(ground.base(X,Z)<json('height.json').lakeY-.7)
+  f.start(X,ground.base(X,Z),Z,-Math.PI/2)
   for(let i=0;i<360;++i) f.step(DT,wish,w)
-  assert.ok(f.x< -879,f.x+' stuck on a dry street')
+  assert.ok(f.x<X-6,f.x+' stuck on a dry street')
 })
 
-test('Miyapur · the project unlock survives a reload and leaves the other district alone', () => {
+test('Miyapur · the project unlock is kept in the one saved game, beside what was earned in HITEC City', () => {
   const old=JSON.stringify({rupees:578,taught:true})
   const slots=new Map([['hyd3d.ride',old]])
   const store={
@@ -234,14 +202,15 @@ test('Miyapur · the project unlock survives a reload and leaves the other distr
     removeItem:(k:string)=>{slots.delete(k)},
   }
   const save=read(store)
-  assert.equal(save.rupees,0)
+  assert.equal(save.rupees,578)
   const album=atView(toX(start.lon),toZ(start.lat))
   assert.ok(album && album.id==='mdav')
   const before=earnedViews(album,Object.keys(save.jobs))
   save.jobs['science-fair']={n:1,best:82}
   assert.ok(write(store,save))
-  assert.ok(slots.has(KEY))
-  assert.equal(slots.get('hyd3d.ride'),old)
+  assert.equal(KEY,'hyd3d.ride')
+  assert.deepEqual([...slots.keys()],[KEY])
+  assert.equal(read(store).rupees,578)
   const after=earnedViews(album,Object.keys(read(store).jobs))
   assert.equal(after.views.length,before.views.length+2)
   assert.ok(after.views.some(v=>v.title.includes('planets')))
@@ -255,11 +224,11 @@ test('Miyapur · the project unlock survives a reload and leaves the other distr
 
 test('Miyapur · each illustrated stamp has a destination inside its own photo area', async () => {
   const { dropPoint } = await import('../src/ui/map/arrival.ts')
-  const { designs } = await import('../src/districts/miyapur/postmarks.ts')
+  const { designs } = await import('../src/areas/miyapur/postmarks.ts')
   const ids=albums.map(a=>a.id)
   assert.equal(new Set(ids).size,10)
   assert.deepEqual(new Set(Object.keys(designs)),new Set(ids))
-  const map=json('../map.json')
+  const map=json('map.json')
   for (const id of ids) {
     const site=map.places.find((p:{id:string})=>p.id===id)
     assert.ok(site,id)
@@ -275,7 +244,7 @@ test('Miyapur · each illustrated stamp has a destination inside its own photo a
 })
 
 test('Miyapur · stamp books ignore unknown stops, duplicates and damaged local storage', async () => {
-  const { Stamps } = await import('../src/districts/miyapur/stamps.ts')
+  const { Stamps } = await import('../src/areas/miyapur/stamps.ts')
   let value='["unknown","mdav",false,"mdav"]'
   const store={
     getItem:(k:string)=>k===KEY+'.stamps'?value:null,
@@ -296,16 +265,6 @@ test('Miyapur · stamp books ignore unknown stops, duplicates and damaged local 
   assert.equal(new Stamps().total,0)
 })
 
-test('Miyapur · its files carry the version of their own folder, not that of HITEC City', async () => {
-  (globalThis as any).__DATED__='world/roads.json=aaaa,miyapur/world=bbbb,miyapur/map.json=cccc,assets/people=dddd'
-  const { dated } = await import('../src/core/dated.ts?versions' as string)
-  delete (globalThis as any).__DATED__
-  assert.equal(dated('world/roads.json'),'miyapur/world/roads.json?v=bbbb')
-  assert.equal(dated('assets/ui/map.json'),'miyapur/map.json?v=cccc')
-  assert.equal(dated('assets/people/rider.glb'),'assets/people/rider.glb?v=dddd')
-  assert.equal(dated(''),'')
-})
-
 test('Binary assets · packed and raw readers agree, including files already decoded by HTTP', async () => {
   const { open: unpackBin } = await import('../src/core/pack.ts')
   const { gzipSync } = await import('node:zlib')
@@ -319,7 +278,7 @@ test('Binary assets · packed and raw readers agree, including files already dec
 })
 
 test('Miyapur · pinching keeps the same point under the fingers and panning stays in frame', async () => {
-  const {Lens}=await import('../src/districts/miyapur/lens.ts')
+  const {Lens}=await import('../src/areas/miyapur/lens.ts')
   const l=new Lens(), from={x:.31,y:.56}, to={x:.35,y:.5}
   l.focus(2.5,from,to)
   assert.ok(Math.abs(l.left+to.x/l.scale-from.x)<.00001)
@@ -336,8 +295,8 @@ test('Miyapur · pinching keeps the same point under the fingers and panning sta
 
 test('Miyapur · the west-lane find puts the paper kite in the sky and adds the park view', async () => {
   const {game}=await import('../src/game/store.ts')
-  const {kites}=await import('../src/districts/miyapur/landmarks/matrusri-park/kites.ts')
-  const {AT}=await import('../src/districts/miyapur/landmarks/matrusri-park/garden.ts')
+  const {kites}=await import('../src/landmarks/matrusri-park/kites.ts')
+  const {AT}=await import('../src/landmarks/matrusri-park/garden.ts')
   const item=MIYAPUR_SECRETS.find(s=>s.id==='kite')!
   const park=atView(item.x,item.z)!
   assert.equal(park.id,'matrusri-park')
@@ -374,7 +333,7 @@ test('Miyapur · the west-lane find puts the paper kite in the sky and adds the 
 })
 
 // ---- Sai Ranga, X Roads and NH 65: what is there, and what was invented and is gone ----
-const PLACES=new URL('../src/districts/miyapur/landmarks/',import.meta.url)
+const PLACES=new URL('../src/landmarks/',import.meta.url)
 const models=async(name:string)=>{ const m=await import(new URL(name+'/index.ts',PLACES).href); return (m.each??[m.default]) as Landmark[] }
 /** Corners of the full model in world metres, three for each triangle. */
 function shape(l:Landmark,draws=[l.near,...l.parts??[]]) {
@@ -392,7 +351,7 @@ function walls(l:Landmark) {
 const LANE=new Set([1,2,3,4])
 
 test('NH 65 · two footbridges and the flyover works; the arches, place letters and fenced yard are gone', async () => {
-  const ids=(await models('highway')).map(l=>l.id)
+  const ids=(await models('nh65-works')).map(l=>l.id)
   assert.deepEqual(ids.filter(i=>i.startsWith('footbridge')),['footbridge-miyapur-x','footbridge-allwyn'])
   assert.equal(ids.filter(i=>i.startsWith('flyover-works')).length,6)
   assert.ok(!ids.some(i=>i.startsWith('nh65')))
@@ -400,23 +359,23 @@ test('NH 65 · two footbridges and the flyover works; the arches, place letters 
   assert.ok(!files.includes('yard.ts'))
   const [x]=await models('miyapur-x')
   assert.ok(x.r<10,'only the booth is left at the crossing')
-  const own=['highway','miyapur-x','sai-ranga'].flatMap(d=>readdirSync(new URL(d+'/',PLACES)).filter(f=>f.endsWith('.ts')).map(f=>readFileSync(new URL(d+'/'+f,PLACES),'utf8'))).join('')
+  const own=['nh65-works','miyapur-x','sai-ranga'].flatMap(d=>readdirSync(new URL(d+'/',PLACES)).filter(f=>f.endsWith('.ts')).map(f=>readFileSync(new URL(d+'/'+f,PLACES),'utf8'))).join('')
   for(const gone of ['MIYAPUR X ROADS','GO SLOW','KEEP DISTANCE','MATINEE','FIRST SHOW','70 MM'])assert.ok(!own.includes("'"+gone),gone)
   for(const there of ['CAR PARKING','WAY TO','BALCONY & DRESS CIRCLE','SAI','RANGA'])assert.ok(own.includes("'"+there+"'"),there)
 })
 
 test('NH 65 · the footbridges leave 5.5 m over every lane and stand on the mapped line', async () => {
-  const {SPANS}=await import(new URL('highway/footbridge.ts',PLACES).href)
+  const {SPANS}=await import(new URL('nh65-works/footbridge.ts',PLACES).href)
   const x=SPANS[0]
-  for(const [p,q] of [[x.south,[-141.5,-149.8]],[x.north,[-149.3,-189]],[x.foot[0],[-159,-147]],[x.foot[1],[-164.9,-185.9]]])assert.ok(Math.hypot(p[0]-q[0],p[1]-q[1])<3.4,String(p)) // the four lanes measured in the pictures reach 2 m further than the mapped foot allows
-  for(const l of (await models('highway')).filter(l=>l.id.startsWith('footbridge'))) {
+  for(const [p,q] of [[x.south,here(-141.5,-149.8)],[x.north,here(-149.3,-189)],[x.foot[0],here(-159,-147)],[x.foot[1],here(-164.9,-185.9)]])assert.ok(Math.hypot(p[0]-q[0],p[1]-q[1])<3.4,String(p)) // the four lanes measured in the pictures reach 2 m further than the mapped foot allows
+  for(const l of (await models('nh65-works')).filter(l=>l.id.startsWith('footbridge'))) {
     for(const draws of [undefined,[l.far]])for(const [px,py,pz] of shape(l,draws))
       if(LANE.has(ground.surfaceAt(px,pz)))assert.ok(py>ground.base(px,pz)+5.5,l.id+' hangs at '+(py-ground.base(px,pz)).toFixed(2)+' over a lane at '+[px,pz].map(v=>v.toFixed(1)))
   }
 })
 
 test('NH 65 · works, piers and stairs keep every lane free, and walls stand where something is drawn', async () => {
-  for(const name of ['highway','miyapur-x'])for(const l of await models(name)) {
+  for(const name of ['nh65-works','miyapur-x'])for(const l of await models(name)) {
     const list=walls(l),all=shape(l),drawn:number[][]=[]
     for(let i=0;i<all.length;i+=3){ const t=all.slice(i,i+3),up=t.map(([x,y,z])=>y-ground.base(x,z)); if(Math.min(...up)<2.2&&Math.max(...up)>.25)drawn.push(...t) }
     assert.ok(list.length>3,l.id)
@@ -432,15 +391,16 @@ test('NH 65 · works, piers and stairs keep every lane free, and walls stand whe
 })
 
 test('X Roads · the plot is overgrown ground again, without stalls, lamps, barriers or a house under the stairs', () => {
-  for(const [x,z] of [[-128,-135],[-95,-125],[-69,-162],[-75,-150],[-110,-145]])assert.equal(ground.surfaceAt(x,z),17,'surface at '+[x,z])
+  for(const [x,z] of [[-128,-135],[-95,-125],[-69,-162],[-75,-150],[-110,-145]].map(([x,z])=>here(x,z)))assert.equal(ground.surfaceAt(x,z),17,'surface at '+[x,z])
   assert.ok(!json('buildings/all.json').some((b:{id:string})=>b.id==='v080473aaf0'))
-  const d=gunzipSync(readFileSync(file('scatter/props.bin'))),n=d.readUInt32LE(4),t=d.readUInt32LE(8)
+  const d=gunzipSync(readFileSync(file(OWN+'scatter/props.bin'))),n=d.readUInt32LE(4),t=d.readUInt32LE(8)
   assert.equal(d.toString('latin1',0,4),'PRP1')
   let k=0
+  const [W0,N0]=here(-139,-149),[E0,S0]=here(-46,-98)
   const at=12+8*t,left:number[][]=[]
   for(let i=0;i<t;i++)for(let j=0;j<d.readUInt32LE(16+8*i);j++,k++) {
     const x=(d.readInt16LE(12+8*i)+d.readUInt16LE(at+6*n+2*k)/65535)*256,z=(d.readInt16LE(14+8*i)+d.readUInt16LE(at+8*n+2*k)/65535)*256
-    if(x>-139&&x<-46&&z>-149&&z<-98)left.push([d.readUInt16LE(at+4*n+2*k),x,z])
+    if(x>W0&&x<E0&&z>N0&&z<S0)left.push([d.readUInt16LE(at+4*n+2*k),x,z])
   }
   assert.equal(k,n)
   assert.ok(left.length<12,'things on the plot: '+left.length)

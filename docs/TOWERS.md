@@ -20,6 +20,21 @@ the list by zone into `data/dossier/towers/todo_<zone>.json`, most prominent fir
   "state": "built|construction",
   "evidence": { "h": "measured", "floors": "counted", "sides": "counted", "col": "estimated" }, "source": ["..."], "seen": ["north", "east"] } }
 ```
+Fields added since are marked `(+)` in `src/towers/recipe.ts`, each with a line of its own. The ones that came with the high-rises of Miyapur (`pipeline/miyapur/highrise.py`):
+
+| Field | What it does |
+|---|---|
+| `far: "storeys"` | the stand-in for far away keeps every strip of the wall and the true number of storeys, for towers on the horizon of a road |
+| `detail: 24` | metres above the ground up to which small things are drawn: pots, sills, level window bars, tops of balcony floors and parapets. Higher up a rider sees none of them; it halves what a tall block of flats costs from close by |
+| `roofCol` | colour of the flat roof |
+| `veil: { h, col }` | scaffold net over the last `h` metres of a shell that is still being built |
+| `masts: [{ at, top, jib, col }]` | tower cranes: foot in metres east and south, absolute height of the slewing ring, length of the jib |
+| `ground.face: "blank"` | closed ground floor without windows or side doors |
+| `ground.bare: true` | no porch and no car ramp: a shell still being built, a wing without a door, a block right at a lane |
+| `veranda: { deep, rail, col }` | in `zones` and `boxes`: one balcony from end to end on every floor; `d` sets it back into the wall |
+| `mosaic: { cell, cols }` | in `zones` and `boxes`: closed strip patched with triangles in these colours |
+| `rig` kinds `solar`, `grid`, `boom` | solar tables, a frame of beams, a concrete boom on the roof |
+
 `sys`: curtain (glass wall), ribbon (bands of windows and panels), punched (windows in a wall), balcony (apartments), louvre, frame (open concrete), panel.
 Leave out what you do not know: the generator fills gaps from the building's style. **Never fill a gap with an invention marked as fact**: `evidence`
 says measured, counted, estimated or guess, as in docs/ACCURACY.md. `pipeline/towers_bake.py` (by the towers agent) joins everything into

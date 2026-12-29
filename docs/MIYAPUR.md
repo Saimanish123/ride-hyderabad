@@ -8,15 +8,15 @@
 
 ## Ride in Miyapur
 
-The district runs locally in a browser with the same renderer and shared assets as HITEC City. From the repository root, use Node 24 and run `npm ci` once if dependencies are missing. Then run the following command.
+Miyapur is the northern part of the one map ([how the areas fit together](AREAS.md)). From the repository root, use Node 24 and run `npm ci` once if dependencies are missing. Then run the following command.
 
 ```sh
-npm run miyapur
+npm run dev
 ```
 
-It opens [Miyapur on this computer](http://127.0.0.1:5199/?district=miyapur). Leave the terminal open while you ride. Stop with **Control-C**. The server listens on loopback. The link works on the host computer, including browser device emulation. The district switch is under **Pause → Ride**. A plain `npm run dev` at the root still opens HITEC City.
+Open [Miyapur on this computer](http://127.0.0.1:5199/?ll=17.4955,78.3570,254), or start in HITEC City and ride north on the Gachibowli–Miyapur Road, or press **M** and pick a place there. Leave the terminal open while you ride. Stop with **Control-C**. The server listens on loopback; the link works on the host computer, including browser device emulation.
 
-### Explore the district
+### Explore the area
 
 1. **Choose a destination.** Open **Pause → Stamps** and pick a stop. Choose **Show me the way** for directions or **Go there now** for a shortcut. Try Miyapur X Roads, the metro station or either lake.
 2. **Take a ride.** Hold a thumb on the road, slide sideways to steer and release to coast. On a keyboard, use W or ↑ to ride, A/D or ←/→ to steer and S or ↓ to brake. Stop at the community book exchange to pick up a job.
@@ -27,11 +27,13 @@ If you wedge the bike against a wall, **R** puts you back on a nearby road. On a
 
 ### Local progress
 
-Miyapur uses `hyd3d.ride.miyapur`, `.stamps` and `.cricket` under that key prefix. The base game keeps `hyd3d.ride`. The two districts share general preferences. Save data belongs to the browser origin, including the port. The stamp book holds stop IDs. Downloaded photos stay in the browser's downloads folder. For a throwaway run use [a ride without saving](http://127.0.0.1:5199/?district=miyapur&nosave). The district switch carries this setting and any explicit rendering options. For a first practice lap with light traffic, try [Miyapur with four traffic slots](http://127.0.0.1:5199/?district=miyapur&cars=4&hour=8.25&nosave).
+There is one save for the whole map, `hyd3d.ride`, with `.stamps` for the stamp book and `.cricket` for the scores of the park. Save data belongs to the browser origin, including the port. The stamp book holds stop IDs. Downloaded photos stay in the browser's downloads folder. For a throwaway run use [a ride without saving](http://127.0.0.1:5199/?ll=17.4955,78.3570,254&nosave). For a first practice lap with light traffic, try [Miyapur with four traffic slots](http://127.0.0.1:5199/?ll=17.4955,78.3570,254&cars=4&hour=8.25&nosave).
 
 ## What was modelled
 
-The ride area is 3,456 × 2,016 m, about 6.97 km². Its local origin is 17.495° N, 78.362° E with x east and z south. There are 112 terrain tiles, 132.5 km of road centre lines in the road scan, 9,641 building records, seven water levels, two metro decks, roughly 13,200 street props and 57,800 plants. Some road geometry extends past the riding area to connect traffic at the edges. The menu switches between two separate scenes. There is no road linking them.
+The ride area is 3,456 × 2,016 m, about 6.97 km². The files the game reads hold metres of the whole map; the notes and some tables keep the metres the area was measured in, x east and z south of 17.495° N, 78.362° E, and `src/areas/miyapur/frame.ts` turns one into the other. There are 112 terrain tiles, 132.5 km of road centre lines in the road scan, 9,641 building records, seven water levels, two metro decks, roughly 13,200 street props and 57,800 plants. In the south the roads run on into Kondapur and Hafeezpet.
+
+The one-line facts shown at the places were written for this area and do not quote a source each, as those of HITEC City do. Whoever finds one that is wrong or can be proven is asked to say so.
 
 There are 21 map destinations, 19 job locations, 19 jobs, four trials, twelve hidden finds and ten photo stops with 33 starting compositions. The first delivery adds two. Finding the paper kite adds one more. The jobs, shop stories, painted walls, stamps and cricket are original game content. The scene uses a mixture of open geographic data, measured references and artistic estimates.
 
@@ -44,15 +46,15 @@ There are 21 map destinations, 19 job locations, 19 jobs, four trials, twelve hi
 
 ## Working on Miyapur
 
-The prepared world in [public/miyapur](../public/miyapur/) is ready to load. A normal TypeScript change needs neither Python nor a city build.
+The prepared tables in [public/world/areas/miyapur](../public/world/areas/miyapur/) and the tiles in `public/world` are ready to load. A normal TypeScript change needs neither Python nor a city build.
 
 | Change | Start here |
 | --- | --- |
-| District and world selection | [Projection](../src/districts/miyapur.json), [page and worker selection](../src/districts/active.ts) |
-| Jobs and pickups | [Jobs](../src/districts/miyapur/jobs.ts), [curbs](../src/districts/miyapur/curbs.ts), [locations](../src/districts/miyapur/places.json), [trials and finds](../src/districts/miyapur/routes.ts) |
-| A postcard stop | [Views](../src/districts/miyapur/views.ts), [stamp designs](../src/districts/miyapur/postmarks.ts), [map arrival](../src/ui/map/arrival.ts) |
-| Park | [Site](../src/districts/miyapur/landmarks/matrusri-park/site.json), [geometry](../src/districts/miyapur/landmarks/matrusri-park/), [cricket](../src/districts/miyapur/cricket/) |
-| Land, water and the road graph | [Bake stages](../pipeline/miyapur_bake.py) and [district recipes](../pipeline/miyapur/) |
+| The area on the map | [List of areas](../src/core/areas.json), [Miyapur's own metres](../src/areas/miyapur/frame.ts) |
+| Jobs and pickups | [Jobs](../src/areas/miyapur/jobs.ts), [curbs](../src/areas/miyapur/curbs.ts), [locations](../src/areas/miyapur/places.json), [trials and finds](../src/areas/miyapur/routes.ts) |
+| A postcard stop | [Views](../src/areas/miyapur/views.ts), [stamp designs](../src/areas/miyapur/postmarks.ts), [map arrival](../src/ui/map/arrival.ts) |
+| Park | [Site](../src/landmarks/matrusri-park/site.json), [geometry](../src/landmarks/matrusri-park/), [cricket](../src/areas/miyapur/cricket/) |
+| Land, water and the road graph | [Bake stages](../pipeline/miyapur_bake.py) and [the area's recipes](../pipeline/miyapur/) |
 
 Keep a shared ID across the place, pickup, map record, stamp and album. Check the actual point where the map puts the bike. A large building may have a centre more than 100 m from its nearest road. Include the landmark's distant mesh, collision walls and close details in a change. The Miyapur tests enforce 3,000 distant, 45,000 near and 25,000 extra close triangles per landmark, including its parts. Add a source and an uncertainty note to the [research directory](research/landmarks/).
 
@@ -64,7 +66,7 @@ npm run check
 npm run build
 ```
 
-For an optional packed-build touch test, install the Playwright Chromium browser once in a local cache. The script uses a temporary browser profile and a short-lived loopback server. It visits all ten photo stops through the game UI, exports two PNGs, opens cricket, turns the phone and switches to HITEC City and back. The second tour exercises the lower WebGL 2 settings.
+For an optional packed-build touch test, install the Playwright Chromium browser once in a local cache. The script uses a temporary browser profile and a short-lived loopback server. It visits all ten photo stops through the game UI, exports two PNGs, opens cricket, turns the phone and then starts in HITEC City, where the stamp book must still hold its stamps. The second tour exercises the lower WebGL 2 settings.
 
 ```sh
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/.run/playwright"
@@ -88,19 +90,19 @@ done
 
 ### Check a landmark
 
-Download the Miyapur building outlines once, then run the same checks used for the original district.
+Download the Miyapur building outlines once, then run the same checks used for the other areas.
 
 ```sh
-node tools/fetch-osm.mjs --miyapur buildings
+node tools/fetch-osm.mjs --area=miyapur buildings
 npm run accuracy -- miyapur-metro
-npm run accuracy -- --miyapur
+npm run accuracy -- --area=miyapur
 ```
 
-An individual name selects the district. With no arguments, the default remains HITEC City. Keep districts in separate runs because the coordinate origins differ. Each scan writes an overlay under `shots/accuracy/`. Green marks the intersection, red the model alone and blue the mapped footprint alone.
+With no arguments all places of the map are measured, which needs the outlines of every area. Corners in the notes about Miyapur keep the metres they were measured in, east and south of 17.495 N, 78.362 E; the tool moves them to the map's (`src/areas/miyapur/frame.ts`). Each scan writes an overlay under `shots/accuracy/`. Green marks the intersection, red the model alone and blue the mapped footprint alone.
 
 The Metro check includes the elevated track slab drawn by the ground system under the gap between the two canopy halves. The facts files explain the height cutoffs. Some models currently report mesh budgets only. The outlines cannot establish the appearance of an elevation. Street-facing bays, colours and signs still need comparison with freely licensed photographs.
 
-To compare frame times from the same local server, use `npm run perf -- --route start,miyapur --rides 3`. The default performance routes are unchanged.
+To compare frame times from the same local server, use `npm run perf -- --route start,miyapur --rides 3`; `kondapur`, `flyover` and `depot` are the other routes north of HITEC City. The default performance routes are unchanged.
 
 ### Where the building heights come from
 
@@ -118,30 +120,33 @@ Shop names come from OpenStreetMap and from [boards.json](../pipeline/miyapur/bo
 
 [names.py](../pipeline/miyapur/names.py) puts the names of hospitals, schools, places of worship, hotels, halls and cinemas from OpenStreetMap on the building in which their point lies.
 
-### Rebuild the district only
+### Rebuild this area only
 
-The local raw data cache is ignored by Git. With it in place, run `data/.venv/bin/python pipeline/miyapur_bake.py` from the repository root. This regenerates `public/miyapur/` and uses `data/build/miyapur/` for intermediate data. Run the full sequence when editing streets or ground. For a place label alone, run `data/.venv/bin/python pipeline/miyapur_bake.py maps`. Run `streets` before `plants` to rebuild the exclusion list and finish world changes with `pack` to refresh checksums. A full bake runs the following stages.
+The local raw data cache is ignored by Git. With it in place, run `data/.venv/bin/python pipeline/miyapur_bake.py` from the repository root. This regenerates `public/world/areas/miyapur/` with the area's tiles and uses `data/build/miyapur/` for intermediate data. Run the full sequence when editing streets or ground. For a place label alone, run `data/.venv/bin/python pipeline/miyapur_bake.py maps`. Run `streets` before `plants` to rebuild the exclusion list and finish world changes with `pack` to refresh checksums. A full bake runs the following stages.
 
 The ground can be baked again without the building downloads (heights, Overture). The building records then stay as they are and are only set on the new ground:
 
 ```sh
-export HYD_DISTRICT=miyapur
+export HYD_AREA=miyapur
 "$py" pipeline/miyapur_bake.py level surfaces paint tables mesh
 "$py" pipeline/miyapur/nh65_works.py
 "$py" pipeline/miyapur/fix_cine.py
 "$py" pipeline/miyapur/fix_calvary.py
 "$py" pipeline/miyapur/allwyn.py
 "$py" pipeline/miyapur/seen.py
+"$py" pipeline/miyapur/highrise.py
 "$py" pipeline/miyapur_bake.py streets plants walks overview pack
 "$py" pipeline/miyapur/crossroads_patch.py
 "$py" pipeline/miyapur/forecourts.py
 "$py" pipeline/miyapur/depot_patch.py
-"$py" pipeline/miyapur_bake.py maps
 "$py" pipeline/miyapur/settle.py
+"$py" pipeline/miyapur/highrise.py
+"$py" src/ground/bake/far_bake.py blocks
+"$py" pipeline/miyapur_bake.py maps
 "$py" pipeline/miyapur/refresh.py
 ```
 
-`maps` comes after `crossroads_patch.py`, because it draws the overview from the finished building list. `depot_patch.py` lays the roads, garden, scrub and pond of the metro depot over the ground; after a change to its `layout.json`, bake the ground first, so that it starts from clean tiles. With the building downloads in place, run `miyapur_bake.py buildings` before `fix_cine.py`.
+`maps` comes after `crossroads_patch.py` and `highrise.py`, because it draws the overview from the finished building list. [highrise.py](../pipeline/miyapur/highrise.py) puts the towers along Bachupally Road (Candeur 40, Vertex Viraat, Indis Sia Prospera and their neighbours) where the pictures show them and writes their recipes. It runs after `seen.py`, so that plants and streets keep clear of the corrected outlines, and again after `settle.py`, which moves buildings up and down; running it twice changes nothing. A few of its towers stand north of the area's edge, where the far view draws plain boxes: `far_bake.py blocks` leaves out the boxes under them. That step is only needed when one of these outlines has changed; it reads the boxes that `src/ground/bake/ring_fetch.py` downloads. `depot_patch.py` lays the roads, garden, scrub and pond of the metro depot over the ground; after a change to its `layout.json`, bake the ground first, so that it starts from clean tiles. With the building downloads in place, run `miyapur_bake.py buildings` before `fix_cine.py`.
 
 ```text
 level surfaces paint tables mesh buildings streets plants maps neighbourhood far pack
@@ -154,13 +159,13 @@ uv venv --python 3.13 data/.venv
 py=data/.venv/bin/python
 uv pip install --python "$py" -r pipeline/requirements.txt
 mkdir -p data/raw/miyapur
-node tools/fetch-osm.mjs --miyapur roads buildings land lines nodes
-"$py" tools/fetch-overture.py building --miyapur
-"$py" tools/fetch-overture.py place --miyapur
+node tools/fetch-osm.mjs --area=miyapur roads buildings land lines nodes
+"$py" tools/fetch-overture.py building --area=miyapur
+"$py" tools/fetch-overture.py place --area=miyapur
 tile=Copernicus_DSM_COG_10_N17_00_E078_00_DEM
 curl -fsSL "https://copernicus-dem-30m.s3.amazonaws.com/$tile/$tile.tif" -o data/raw/miyapur/cop30.tif
 (
-  export HYD_DISTRICT=miyapur
+  export HYD_AREA=miyapur
   export SSL_CERT_FILE=$("$py" -m certifi)
   "$py" pipeline/buildings_fetch_heights.py
   "$py" pipeline/terrain_sat.py
@@ -172,7 +177,7 @@ curl -fsSL "https://copernicus-dem-30m.s3.amazonaws.com/$tile/$tile.tif" -o data
 "$py" pipeline/miyapur_bake.py
 ```
 
-Only when changing three-dimensional lettering, install the shaping tools and rebuild [the sign outlines](../src/districts/miyapur/signs.json).
+Only when changing three-dimensional lettering, install the shaping tools and rebuild [the sign outlines](../src/areas/miyapur/signs.json).
 
 ```sh
 uv pip install --python data/.venv/bin/python fonttools==4.69.1 brotli==1.2.1 uharfbuzz==0.57.0

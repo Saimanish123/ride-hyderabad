@@ -5,8 +5,6 @@
 # Read only with their version in the address (src/core/dated.ts). A week and not a year: should a server hand out an old file in the minute of an update, it is gone again by itself.
 /world/*
   Cache-Control: public, max-age=604800
-/miyapur/*
-  Cache-Control: public, max-age=604800
 /assets/audio/*
   Cache-Control: public, max-age=604800
 /assets/people/*

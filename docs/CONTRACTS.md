@@ -7,7 +7,7 @@ Changed only by the lead. If something here blocks you, say so in your report.
 - `x = (lon - LON0) * 106212.0`, `z = -(lat - LAT0) * 110668.0` (metres per degree at this latitude, WGS84).
 - `y = 0` is 560 m above sea level.
 - Heading in degrees: 0 = north (-z), 90 = east (+x), clockwise. Direction = `(sin h, 0, -cos h)`.
-- Play area: lat 17.416..17.460, lon 78.362..78.404. So x is -2230..+2230 and z is -2435..+2435.
+- Play area: three areas that touch each other, `src/core/areas.json` and [AREAS.md](AREAS.md). HITEC City is lat 17.416..17.460, lon 78.362..78.404, so x is -2230..+2230 and z is -2435..+2435; Kondapur and Miyapur lie north of it, down to z -7316.
 - Tiles are 256 m. Tile `(i, j)` covers `x` from `i*256`, `z` from `j*256`. File name `t_<i>_<j>`.
 - `src/core/geo.ts` has the conversions. Python: `pipeline/geo.py`. Same constants.
 

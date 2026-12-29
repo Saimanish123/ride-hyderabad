@@ -1,7 +1,7 @@
 // From footprint + recipe to a complete building. Pure geometry with the shared Mesher, safe in a worker.
 // Coordinates are world metres; the caller moves the Mesher so that numbers stay small.
 import { hedge, TONES } from './green.ts'
-import { ROOMS } from '../core/mesh.ts'
+import { BUCKET, PATTERN, ROOMS } from '../core/mesh.ts'
 import type { Mesher } from '../core/mesh.ts'
 import { BASE, clad, CLOSE, FAR, metal, NEAR, resolve, solid, wall, type Extra, type K, type Side, type Tier } from './facade.ts'
 import { board, boardSize, clearSpot, frontsOn, lineWidth } from './names.ts'
@@ -40,14 +40,14 @@ export function sideAt(p: Plan, R: Run): Side {
   if (!p.shafts.length) return sideOf(p, R.face); const m = at(R, R.L / 2, 0)
   for (const q of p.shafts) { const dx = m[0] - (q.a[0] + q.b[0]) / 2, dz = m[1] - (q.a[1] + q.b[1]) / 2, d = -(dx * q.nx + dz * q.nz), u = Math.abs(-dx * q.nz + dz * q.nx), w = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) / 2; if (d > 0.5 && d < q.deep + 0.5 && u < w + 0.3) { let v = p.sides.get('shaft'); if (!v) { v = { ...resolve({ ...(p.t.r.sides?.all ?? {}), zones: undefined, boxes: undefined, bands: undefined, cols: undefined, surround: undefined, ...(p.t.r.shaft?.wall ?? {}) }, p.t.r, p.use), bal: null }; p.sides.set('shaft', v) } return v } }
   const c = p.cuts.find(c => Math.hypot(c.x - m[0], c.z - m[1]) < 1.5), o = c && p.t.r.parts?.find(v => v.side === c.side && v.i === c.i); if (!c || !o) return sideOf(p, R.face); const key = `${c.side}#${c.i}`; let v = p.sides.get(key)
-  if (!v) { const s = p.t.r.sides ?? {}; v = { ...resolve({ ...(s.all ?? {}), ...(s[c.side] ?? {}), ...o }, p.t.r, p.use), bal: null }; p.sides.set(key, v) } return v
+  if (!v) { const s = p.t.r.sides ?? {}; v = { ...resolve({ ...(s.all ?? {}), ...(s[c.side] ?? {}), ...o }, p.t.r, p.use) }; if (!v.open) v.bal = null; p.sides.set(key, v) } return v
 }
 const TARGET: Record<string, number> = { apartments: 3.05, hotel: 3.35, hospital: 3.8, mall: 4.8, school: 3.5 }
 /** Which description a wall gets: the named side it faces, laid over "all". */
 export function sideOf(p: Plan, face1: number): Side {
   const s = p.t.r.sides ?? {}, key = Object.keys(s).filter(q => q !== 'all' && onSide(q, face1)).sort((a, b) => apart(headingOf(a)!, face1) - apart(headingOf(b)!, face1))[0] ?? 'all'; let v = p.sides.get(key)
   if (!v) { const r = { ...(s.all ?? {}), ...(key === 'all' ? {} : s[key]) } as SideR; v = resolve(r, p.t.r, p.use); p.sides.set(key, v) }
-  const b = p.t.r.balcony, on = v.sys === 'balcony' && b && (!b.sides?.length || b.sides.some(q => onSide(q, face1))); v = { ...v, bal: on || v.sys === 'balcony' && !b ? { every: Math.max(1, Math.round(b?.every ?? 1)), deep: b?.deep ?? 1.4, rail: b?.rail ?? 'bars', col: hex(b?.col, v.col), fin: !!b?.fin } : null }; return v
+  if (v.open) return v; const b = p.t.r.balcony, on = v.sys === 'balcony' && b && (!b.sides?.length || b.sides.some(q => onSide(q, face1))); v = { ...v, bal: on || v.sys === 'balcony' && !b ? { every: Math.max(1, Math.round(b?.every ?? 1)), deep: b?.deep ?? 1.4, rail: b?.rail ?? 'bars', col: hex(b?.col, v.col), fin: !!b?.fin } : null }; return v
 }
 /** Half the width of the main entrance, as `entrance` builds it. */
 const doorHalf = (t: Tower, R: Run) => Math.min(t.use === 'apartments' || t.use === 'school' ? 5.5 : 11, R.L * 0.7) / 2
@@ -103,7 +103,7 @@ export function build(m: Mesher, p: Plan, lv: number, gy: (x: number, z: number)
     if (!p.pod && p.podPoly !== p.poly && lv === BASE) { clad(k, 0xd8cdb8, 'plaster', { tex: 0, glow: 0.05 }); cap(m, p.poly, p.ground.y1, false) }   // underside of what reaches out
     if (p.pod) podium(k, p.pod.ring, p.pod, S, r.podium!.use ?? 'parking', r.podium!.face ?? 'louvre', hex(r.podium!.col, 0xb9b4a8))
     if (p.pod && (p.podPoly !== p.poly || p.pod.last)) terrace(k, p.pod.ring, p.pod.y1, S, p.tiers[0]?.ring.p ?? null)
-    const d = p.door; if (d) { const eR = inner ? gRing.runs.reduce((a, c) => apart(c.face, d.R.face) - apart(a.face, d.R.face) < -1 || apart(c.face, d.R.face) < 8 && c.L > a.L ? c : a) : d.R, eS = inner ? Math.min(eR.L - 1, Math.max(1, d.s / d.R.L * eR.L)) : d.s, big = !flat && t.use !== 'school'; entrance(k, eR, eS, p.ground, S(eR), 0, { canopy: r.ground?.canopy !== false, name: r.signs?.some(s => s.at === 'entrance') ? r.signs.find(s => s.at === 'entrance')!.text : '', big, kind }) }
+    const d = r.ground?.bare ? null : p.door; if (d) { const eR = inner ? gRing.runs.reduce((a, c) => apart(c.face, d.R.face) - apart(a.face, d.R.face) < -1 || apart(c.face, d.R.face) < 8 && c.L > a.L ? c : a) : d.R, eS = inner ? Math.min(eR.L - 1, Math.max(1, d.s / d.R.L * eR.L)) : d.s, big = !flat && t.use !== 'school'; entrance(k, eR, eS, p.ground, S(eR), 0, { canopy: r.ground?.canopy !== false, name: r.signs?.some(s => s.at === 'entrance') ? r.signs.find(s => s.at === 'entrance')!.text : '', big, kind }) }
     if (d && t.tenants?.length && !(t.site && gatesOf(ring(clean(t.site.ring, false, 0.3)), t.site.gates).some((q, i) => !i && hasPlate(q)))) directory(k, p, gRing, d, S, kind)
     if (!flat && d) for (const R of p.ground.ring.runs) if (kind !== 'shops' && t.site) beds(k, R, R === d.R ? [[d.s - 9, d.s + 9]] : [], p.zero, t.site.ring, inner ? 0.4 : 0.6)
     if (d && p.poly.length < 60 && areaOf(p.poly) > 500) { const o = p.ground.ring.runs.filter(R => R !== d.R && R.L > 14).sort((a, b) => b.L - a.L)[0]; if (o && kind !== 'shops') ramp(k, o, o.L * (0.25 + 0.5 * rnd(t.seed, 77)), p.zero) }
@@ -121,8 +121,10 @@ export function build(m: Mesher, p: Plan, lv: number, gy: (x: number, z: number)
   for (const T of p.court) for (const R of T.ring.runs) { const s = S(R); wall(k, R, T, { ...s, zones: undefined, frame: null, led: null, bal: null, fins: null }, p.use) }
   if (p.shafts.length && (lv === BASE || lv === FAR)) bridges(k, p); if (p.pav.length && (lv === BASE || lv === FAR)) for (const q of p.pav) pavilion(k, q, p.roofY, p.crown)
   // Roof
-  const cr = p.crown; if (cr.type !== 'slope' && (lv === BASE || lv === FAR)) { solid(k, flat ? 0xc9c1b2 : 0xbdb9b0, 0.9, 0, { tex: tex.concrete ?? 0, age: 0.65 }); cap(m, roofRing.p, p.roofY, true, p.tiers.length <= 1 ? p.holes : []) }
+  const cr = p.crown; if (cr.type !== 'slope' && (lv === BASE || lv === FAR)) { solid(k, hex(r.roofCol, flat ? 0xc9c1b2 : 0xbdb9b0), 0.9, 0, { tex: tex.concrete ?? 0, age: 0.65 }); cap(m, roofRing.p, p.roofY, true, p.tiers.length <= 1 ? p.holes : []) }
   crown(k, roofRing, p.roofY, S, cr); const items = r.roof ?? (flat ? ['lift', 'tank', 'solar'] : ['lift', 'chiller', 'mast']); if (cr.type !== 'slope') plant(k, roofRing, p.roofY, sideOf(p, 0), items, p.topY, p.topY - t.y > 45, p.holes)
+  if (r.veil && (lv === BASE || lv === FAR)) for (const R of roofRing.runs) { m.look({ tex: PATTERN.net, pitch: 0.05, fill: 0.72, col: hex(r.veil.col, 0x2c4a4c), rough: 0.9, age: 0.5 }, BUCKET.CUT); face(m, R, 0, R.L, p.roofY - r.veil.h, p.roofY + 1.3, 1) }
+  for (const q of r.masts ?? []) craneMast(k, q.at[0], q.at[1], Math.min(t.y, gy(q.at[0], q.at[1])), q.top, q.jib, hex(q.col, 0xc8602c))
   if (r.rig) { const a = (r.rig.heading + 90) * Math.PI / 180; for (const q of r.rig.items) rig(k, q, p.roofY, -Math.sin(a), Math.cos(a)) }
   if (cr.type === 'slope' && lv === INFO && p.topY - t.y > 45) { const Y = slopeAt(roofRing, cr), q = roofRing.p.reduce((a, b) => Y(b[0], b[1]) > Y(a[0], a[1]) ? b : a); out.lights.push(q[0], p.topY + 0.6, q[1], rnd(t.seed, 5)) }
   // Names

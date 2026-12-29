@@ -5,12 +5,12 @@ import json, sys
 from pathlib import Path
 from shapely import Polygon
 
-sys.path.insert(0, str(Path(__file__).parent))
-import settle
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from miyapur import settle
+from miyapur.cinemas import SITE
+from miyapur.frame import WORLD, here
 
-ROOT = Path(__file__).resolve().parents[2]
-WORLD = ROOT/'public/miyapur/world'
-SITE = json.loads((ROOT/'src/districts/miyapur/landmarks/cine-town/site.json').read_text())
+ring = lambda p: [[round(v, 2) for v in here(x, z)] for x, z in p]
 
 
 def main():
@@ -23,11 +23,11 @@ def main():
     h.update(id='w1598059420', p=SITE['hotel'], h=20.4, lv=5, lm='cine-town', src='dossier')
     by['vf6aca6f2e8'].update(lm='cine-town')  # its arched front, drawn with it
     # OpenStreetMap way 356294462, as mapped in December 2026.
-    by['w356294462'].update(p=[[-826.8,-89.7],[-813.2,-86.2],[-818.9,-68.2],[-832,-72.5]])
+    by['w356294462'].update(p=ring([[-826.8,-89.7],[-813.2,-86.2],[-818.9,-68.2],[-832,-72.5]]))
     # The long white-roofed shed north of the cinema, on no map: corners from the same two pictures, about 3 m good; no name is claimed.
     shed = by.get('gCineShed')
     if not shed: bs.append(shed := dict(id='gCineShed'))
-    shed.update(p=[[-868.5,-72.3],[-869.8,-84.8],[-915.2,-80],[-914,-67.6]], y=0, dy=0, h=7, lv=1, use='shed', style='tin_shed', seed=20417, col=1, src='dossier')
+    shed.update(p=ring([[-868.5,-72.3],[-869.8,-84.8],[-915.2,-80],[-914,-67.6]]), y=0, dy=0, h=7, lv=1, use='shed', style='tin_shed', seed=20417, col=1, src='dossier')
     mine = (c, h, by['w356294462'], shed)
     G = settle.grid()
     for b in mine:

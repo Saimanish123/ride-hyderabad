@@ -167,8 +167,8 @@ The roof posts lean outwards as struts about every 5 m. All other long walls: no
 | Doors per side and car | **4**, two leaves each, hung outside | C, photo hyderabad_metro_blue_line_14042019.jpg |
 | Windows per side and car | 3 large ones, one between each two doors; a narrow one at every end with a gangway | C, same |
 | End cars | cab door behind the black windscreen; round badge beside it; red, green and blue line from the first door to the nose | C |
-| Roof | ribbed, two grey air-conditioning units per car | C |
-| Size of a car | 22.6 x 2.9 x 3.8 m | E, third-party page |
+| Roof | ribbed, two grey air-conditioning units per car, a small one more over the cab | M, ltmetro.in |
+| Size of a car | 22 x 2.9 x 3.85 m, 0.6 m between two cars; the whole train is described in `metro-train.md` | M length and width, E height |
 | Colours | silver-white body, grey doors, blue-grey band at the roof edge, blue nose; many trains carry advertising | E |
 | First and last train | 06:00; 23:00 from the terminals, every day | M, hmrl.co.in (undated), press Nov 2025 |
 | Headway in the peak (08:00 to 10:30, 17:00 to 20:00) | **3 min 40 s** | M, Telangana Today 22 Apr 2026; Deccan Chronicle 22 Sep 2026 says about 4 min |

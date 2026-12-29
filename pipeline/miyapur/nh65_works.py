@@ -1,33 +1,35 @@
 """Where the flyover works fit: the median of NH 65, measured from the baked ground.
 
-Writes src/districts/miyapur/landmarks/highway/median.json: a station every
+Writes src/landmarks/nh65-works/median.json: a station every
 4 m from Allwyn X Roads to Miyapur X Roads with its middle [x, z], the
 direction across to the north [nx, nz] and half the width between the outer
 edges of the kerbs, all read from the surface raster that the game rides on.
 The model of the works and its walls follow these stations, so after a change
-of the road run this again (standard library and numpy):
+of the road run this again:
 
   data/.venv/bin/python pipeline/miyapur/nh65_works.py
 """
 import gzip
 import json
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
-WORLD = ROOT / 'public/miyapur/world'
-OUT = ROOT / 'src/districts/miyapur/landmarks/highway/median.json'
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from miyapur.frame import MODELS, OX, TILES, WORLD
+
+OUT = MODELS / 'nh65-works/median.json'
 MEDIAN = {8, 9, 11}   # median, its painted kerb, paved median
-STEP, FROM, TO = 4.0, -960.0, -72.0
+STEP, FROM, TO = 4.0, -960.0+OX, -72.0+OX
 tiles = {}
 
 
 def surface(x, z):
     k = math.floor(x / 256), math.floor(z / 256)
     if k not in tiles:
-        raw = (WORLD / f'surf/t_{k[0]}_{k[1]}.bin').read_bytes()
+        raw = (TILES / f'surf/t_{k[0]}_{k[1]}.bin').read_bytes()
         if raw[:2] == b'\x1f\x8b': raw = gzip.decompress(raw)      # packed only at the end of a bake
         tiles[k] = np.frombuffer(raw, np.uint8).reshape(1024, 1024)
     return int(tiles[k][int((z - k[1] * 256) * 4), int((x - k[0] * 256) * 4)])

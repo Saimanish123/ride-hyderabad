@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { BASE, go, open } from '../tools/browser.mjs'
-import { albums } from '../src/districts/miyapur/views.ts'
+import { albums } from '../src/areas/miyapur/views.ts'
 
 assert.ok(['127.0.0.1','localhost','[::1]'].includes(new URL(BASE).hostname),'local server only')
 const {b,p:blank}=await open()
@@ -12,14 +12,13 @@ try {
   const wide={width:844,height:390}
   const p=await b.newPage({viewport:wide,isMobile:true,hasTouch:true,deviceScaleFactor:1})
   const errors=[], wrong=[]
-  let miyapur=true
   p.on('pageerror',e=>errors.push(e.message))
   p.on('response',r=>{ if (r.status()>=400) errors.push([r.url(),r.status()]) })
   p.on('request',r=>{
     const url=new URL(r.url())
     if (!/^https?:$/.test(url.protocol)) return
     if (url.origin!==new URL(BASE).origin) wrong.push(url.href)
-    if (miyapur ? url.pathname.startsWith('/world/') : url.pathname.startsWith('/miyapur/')) wrong.push(url.href)
+    if (url.pathname.startsWith('/miyapur/')) wrong.push(url.href) // the separate map that Miyapur once was
   })
   p.setDefaultTimeout(12000)
   const tap=selector=>p.locator(selector).first().tap()
@@ -48,31 +47,17 @@ try {
     assert.ok(png.readUInt32BE(16)>760)
     await file.delete()
   }
-  const change=async toMiyapur=>{
-    await press('Escape')
-    await tap('[data-tab=ride]')
-    const button=p.locator('[data-do=district]')
-    await button.waitFor({state:'visible'})
-    miyapur=toMiyapur
-    await Promise.all([
-      p.waitForURL(u=>(u.searchParams.get('district')==='miyapur')===toMiyapur,{waitUntil:'domcontentloaded'}),
-      button.tap(),
-    ])
+  const lean=process.argv.includes('--lean')
+  /** Loads the page at a place of the one map, or where the game itself begins. */
+  const visit=async at=>{
+    const ll=at?'ll='+(17.438-at.z/110668).toFixed(7)+','+(78.383+at.x/106212).toFixed(7)+',90&':''
+    await go(p,ll+'cap=60&hour=8.25'+(lean?'&lean=2&gl=1&q=0':''),90000)
     await ready()
-    const params = new URL(p.url()).searchParams
-    assert.equal(params.get('cap'), '60')
-    assert.equal(params.has('hour'), false)
-    if (process.argv.includes('--lean')) {
-      assert.equal(params.get('lean'), '2')
-      assert.equal(params.get('gl'), '1')
-      assert.equal(params.get('q'), '0')
-    }
   }
+  const away=at=>p.evaluate(([x,z])=>Math.hypot(window.__hyd.ctx.player.x-x,window.__hyd.ctx.player.z-z),[at.x,at.z])
 
-  await go(p,'district=miyapur&cap=60&hour=8.25'+(process.argv.includes('--lean')?'&lean=2&gl=1&q=0':''),90000)
-  await ready()
-  const start=await p.evaluate(()=>window.__hyd.ctx.player.x)
-  assert.ok(Math.abs(start-632.27)<3)
+  await visit(albums[0])
+  assert.ok(await away(albums[0])<60)
   for (const [i,a] of albums.entries()) {
     if (i) {
       await tap('[data-stamp="'+a.id+'"]')
@@ -121,14 +106,14 @@ try {
   await download(p.getByRole('button',{name:'Save the collection'}),'miyapur-stamp-book.png')
   await press('Escape')
   await p.locator('dialog.menu[open]').waitFor({state:'hidden'})
-  await change(false)
-  assert.equal(await p.locator('[data-do=views]').count(),0)
-  assert.ok(Math.abs(await p.evaluate(()=>window.__hyd.ctx.player.x)-start)>100)
-  await change(true)
+  // The same world, five kilometres to the south: no picture stops of Miyapur beside the rider, and the book keeps its stamps.
+  await visit(null)
+  assert.ok(await away(albums[0])>3000)
+  assert.ok(!await p.locator('[data-do=views]').first().isVisible().catch(()=>false))
   await book()
   assert.equal(await p.locator('[data-stamp][data-earned=true]').count(),albums.length)
   await check()
-  console.log('Miyapur touch tour passed, including exports and a round trip via HITEC City.')
+  console.log('Miyapur touch tour passed, including exports and a visit to HITEC City.')
 } finally {
   await b.close()
 }

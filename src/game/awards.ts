@@ -1,5 +1,6 @@
 // Small honours with Hyderabadi humour. Pure: `earned` looks at numbers only.
-import { MIYAPUR } from '../districts/active.ts'
+import { areaAt } from '../core/geo.ts'
+import { MIYAPUR_JOBS } from '../areas/miyapur/jobs.ts'
 import { JOBS, RULES } from './jobs.ts'
 import { PLACES } from './places.ts'
 import type { Save } from './save.ts'
@@ -11,7 +12,8 @@ export interface AwardDef { id: string; name: string; text: string; test: (s: Sa
 const count = (s: Save, kind: string) => { let n = 0; for (const j of JOBS) if (j.kind === kind) n += s.jobs[j.id]?.n ?? 0; return n }
 const done = (s: Save) => { let n = 0; for (const k in s.jobs) n += s.jobs[k].n; return n }
 const gold = (s: Save) => { let n = 0; for (const t of TRIALS) if (s.trials[t.id + '/cycle'] || s.trials[t.id + '/scooter'] || s.trials[t.id + '/bullet']) n++; return n }
-const BASE: readonly AwardDef[] = [
+const HITEC = PLACES.filter(p => areaAt(p.x, p.z)?.id === 'hitec'), MIYAPUR = PLACES.filter(p => areaAt(p.x, p.z)?.id === 'miyapur'), all = (s: Save, l: readonly { id: string }[]) => l.every(p => s.places.includes(p.id))
+export const AWARDS: readonly AwardDef[] = [
   { id: 'first', name: 'Five minutes, boss', text: 'Your first job done. It took more than five minutes. It always does.', test: s => done(s) >= 1 },
   { id: 'ten', name: 'Light teesko', text: 'Ten jobs. Telugu for “take it easy”, and you still do.', test: s => done(s) >= 10 },
   { id: 'fifty', name: 'Everybody’s cousin', text: 'Fifty jobs. Somebody in every lane now calls you family.', test: s => done(s) >= 50 },
@@ -23,35 +25,28 @@ const BASE: readonly AwardDef[] = [
   { id: 'every', name: 'Full meals', text: 'Every kind of job at least once. Unlimited, with extra papad.', test: s => Object.keys(RULES).every(k => count(s, k) > 0) },
   { id: 'places10', name: 'Left, then straight, then ask', text: 'Ten places found. You now give directions like a local.', test: s => s.places.length >= 10 },
   { id: 'places30', name: 'No map, no problem', text: 'Thirty places. Even the auto drivers ask you.', test: s => s.places.length >= 30 },
-  { id: 'placesAll', name: 'Mayor of HITEC City', text: `All ${PLACES.length} places. There is no such post, but if there were.`, test: s => s.places.length >= PLACES.length },
+  { id: 'placesAll', name: 'Mayor of HITEC City', text: `All ${HITEC.length} places of HITEC City. There is no such post, but if there were.`, test: s => all(s, HITEC) },
   { id: 'secret1', name: 'Eyes like a kite', text: 'You found something nobody was looking for.', test: s => s.secrets.length >= 1 },
   { id: 'secret6', name: 'Lost and found department', text: 'Six small things. The counter is open from ten to ten thirty.', test: s => s.secrets.length >= 6 },
-  { id: 'secretAll', name: 'Nothing gets past you', text: 'All twelve. Now please find my other chappal.', test: s => s.secrets.length >= SECRETS.length },
+  { id: 'secretAll', name: 'Nothing gets past you', text: `All ${SECRETS.length}. Now please find my other chappal.`, test: s => s.secrets.length >= SECRETS.length },
   { id: 'near10', name: 'Mirror fold', text: 'Ten close passes. Autos do this all day. They also have three wheels.', test: s => s.near >= 10 },
   { id: 'smooth', name: 'Like malai', text: 'Two kilometres so smooth that the cream did not notice.', test: (_, r) => r.metres > 2000 && r.smooth >= 92 },
   { id: 'clean', name: 'Both knees intact', text: 'Five kilometres without a fall. Your mother can stop calling.', test: (_, r) => r.clean >= 5000 },
   { id: 'fall', name: 'Tested the road', text: 'You fell. The road is fine. So are you.', test: s => s.falls >= 1 },
   { id: 'dist25', name: 'Mileage kitna deti hai', text: 'Twenty-five kilometres. “How much mileage does it give?” Now you know what to say.', test: s => s.metres >= 25000 },
-  { id: 'dist100', name: 'Outer Ring legs', text: 'A hundred kilometres, all of them inside HITEC City.', test: s => s.metres >= 100000 },
+  { id: 'dist100', name: 'Outer Ring legs', text: 'A hundred kilometres, and you never left the neighbourhood.', test: s => s.metres >= 100000 },
   { id: 'sunrise', name: 'Before the milk', text: 'On the cable bridge at sunrise. Only the walkers and you.', test: (_, r) => r.onBridge && r.hour > 5.8 && r.hour < 6.8 },
   { id: 'night', name: 'Raatko chai', text: 'Riding at three at night. The dogs have noted your number plate.', test: (_, r) => r.hour >= 2.9 && r.hour < 4 && r.speed > 3 },
-  { id: 'signal', name: 'Patience is also a gear', text: 'You stood still for a whole minute. In HITEC City. Voluntarily.', test: (_, r) => r.still >= 60 && r.metres > 300 },
+  { id: 'signal', name: 'Patience is also a gear', text: 'You stood still for a whole minute. In this traffic. Voluntarily.', test: (_, r) => r.still >= 60 && r.metres > 300 },
   { id: 'trial1', name: 'Timepass, but timed', text: 'You finished a time trial. The clock was honest about it.', test: s => gold(s) >= 1 },
-  { id: 'trials', name: 'Four roads, one hurry', text: 'A time on every course. The ghosts talk about you.', test: s => gold(s) >= TRIALS.length },
+  { id: 'trials', name: 'Every road, one hurry', text: 'A time on every course. The ghosts talk about you.', test: s => gold(s) >= TRIALS.length },
   { id: 'rich', name: 'Biryani for the whole lane', text: 'Five thousand rupees earned. Everybody has already heard.', test: s => s.rupees >= 5000 },
-]
-const LOCAL: AwardDef[] = [
   { id:'rings', name:'A little space', text:'You brought Saturn and its rings to the MDAV science fair.', test:s=>!!s.jobs['science-fair']?.n },
   { id:'batch', name:'Class reunion', text:'A school photo, a bus lane and a group chat that’s awake again.', test:s=>!!s.jobs['dav-reunion']?.n },
   { id:'lakes', name:'Three shores', text:'You found Miyapur, Patel and Hafeezpet cheruvus.', test:s=>['miyapur-cheruvu','patel','hafeezpet-lake'].every(id=>s.places.includes(id)) },
-  { id:'placesAll', name:'Miyapur regular', text:`All ${PLACES.length} places. The auto stand asks you for directions now.`, test:s=>s.places.length>=PLACES.length },
-  { id:'dist100', name:'A hundred local kilometres', text:'A hundred kilometres, all in Miyapur.', test:s=>s.metres>=100000 },
-  { id:'sunrise', name:'First light on the platform', text:'At Miyapur Metro between 6 and 7 in the morning.', test:(_,r)=>!!r.atStation && r.hour>=6 && r.hour<7 },
-  { id:'signal', name:'One full minute', text:'A whole minute at a standstill. The chai had time to cool.', test:(_,r)=>r.still>=60 && r.metres>300 },
-  { id:'all-jobs', name:'Everybody knows your name', text:'Every errand in Miyapur, from the fair to the last train.', test:s=>JOBS.every(j=>s.jobs[j.id]?.n>0) },
+  { id:'miyapurAll', name:'Miyapur regular', text:`All ${MIYAPUR.length} places of Miyapur. The auto stand asks you for directions now.`, test:s=>all(s,MIYAPUR) },
+  { id:'first-light', name:'First light on the platform', text:'At Miyapur Metro between 6 and 7 in the morning.', test:(_,r)=>!!r.atStation && r.hour>=6 && r.hour<7 },
+  { id:'all-jobs', name:'Everybody knows your name', text:'Every errand in Miyapur, from the fair to the last train.', test:s=>MIYAPUR_JOBS.every(j=>s.jobs[j.id]?.n>0) },
 ]
-export const AWARDS: readonly AwardDef[] = MIYAPUR
-  ? [...LOCAL,...BASE.filter(a=>!['places30','placesAll','dist100','sunrise','signal'].includes(a.id))]
-  : BASE
 /** First new honour, or null. */
 export function earned(s: Save, r: Ride): AwardDef | null { for (const a of AWARDS) if (!s.awards.includes(a.id) && a.test(s, r)) return a; return null }

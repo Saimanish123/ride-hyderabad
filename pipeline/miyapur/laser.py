@@ -8,7 +8,7 @@ import json, os, pickle, sys
 from collections import defaultdict
 from pathlib import Path
 
-os.environ['HYD_DISTRICT'] = 'miyapur'
+os.environ['HYD_AREA'] = 'miyapur'
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import geo

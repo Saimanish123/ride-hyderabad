@@ -159,7 +159,7 @@ const sys: System = {
   async init(ctx: Ctx) {
     if (ctx.params.get('sound') === '0') return
     const table = await ctx.assets.json<{ sounds: Record<string, SoundInfo> }>(DIR + 'audio.json'), S = sound = new Sound(ctx, table.sounds, f => ctx.assets.bin(DIR + f))
-    ctx.assets.json(DIR + 'places.json').then(async m => S.setMap(m, new Uint8Array(await ctx.assets.bin(DIR + 'places.bin.gz')))).catch(e => console.warn('[audio] no sound map', e)); connect(S); Promise.all([import('../traffic/api.ts'), import('../people/index.ts'), import('../people/sim.ts')]).then(([T, P, Q]) => {
+    ctx.assets.sounds().then(m => S.setMap(m.meta, m.g)).catch(e => console.warn('[audio] no sound map', e)); connect(S); Promise.all([import('../traffic/api.ts'), import('../people/index.ts'), import('../people/sim.ts')]).then(([T, P, Q]) => {
       S.trains = T.trains; const none: never[] = []; S.street = new Street({ buses: T.busesAt, cabs: T.cabsAt, stalls: () => P.crowd?.anchors ?? none, pouring: i => P.crowd?.ca[i] === Q.CLIP.POUR, tea: Q.ANCHOR.TEA }, S)
     }).catch(e => console.warn('[audio] no trains, stops or stalls', e))
     // Browsers let a page make sound only after a key, click or touch.

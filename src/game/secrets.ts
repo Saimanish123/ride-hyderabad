@@ -1,8 +1,7 @@
-// Twelve small surprises beside real roads. The spot is an OpenStreetMap point (n node, or an outline node of a place); the thing itself is made up.
-import { MIYAPUR } from '../districts/active.ts'
-import { MIYAPUR_SECRETS } from '../districts/miyapur/routes.ts'
+// Small surprises beside real roads. The spot is an OpenStreetMap point (n node, or an outline node of a place); the thing itself is made up.
+import { MIYAPUR_SECRETS } from '../areas/miyapur/routes.ts'
 import { toX, toZ } from '../core/geo.ts'
-export interface SecretDef { id: string; name: string; hint: string; found: string; lat: number; lon: number; osm: string; /** metres from the road's edge */ off: number; deck?: boolean; x: number; z: number }
+export interface SecretDef { id: string; name: string; hint: string; found: string; lat: number; lon: number; osm: string; /** metres from the road's edge */ off: number; deck?: boolean; x: number; z: number; /** what it looks like (things.ts), when its id is not the name of that */ thing?: string }
 const R: [id: string, name: string, hint: string, found: string, lat: number, lon: number, osm: string, off: number, deck?: 1][] = [
   ['tiffin', 'A biryani tiffin on a boulder', 'Somebody had lunch with a view of the lake, and left the best part on a rock near the jetty road.', 'Still warm. Whoever forgot it is having a very bad day.', 17.4328418, 78.3887185, 'n6986365810', 1.6],
   ['kite', 'A kite that lost its string', 'It flew from Jubilee Hills and gave up half way over the water. Walk your eyes along the railing.', 'Red paper, one bent stick, still proud.', 17.43177, 78.38994, 'w852586032', -0.9, 1],
@@ -17,4 +16,4 @@ const R: [id: string, name: string, hint: string, found: string, lat: number, lo
   ['diya', 'A clay lamp that is still lit', 'Near the temple of Mahankali in Madhapur the evening leaves one light on.', 'No wind has found it yet. Leave it burning.', 17.440869, 78.388612, 'n7025820927', 1.2],
   ['chappal', 'One left chappal', 'Every bus stop keeps one. This one is at Khajaguda X Roads, and it has been there longer than the signal.', 'The right one is in Warangal, probably dancing.', 17.422995, 78.381276, 'n2166591638', 1.4],
 ]
-export const SECRETS: readonly SecretDef[] = MIYAPUR ? MIYAPUR_SECRETS : R.map(([id, name, hint, found, lat, lon, osm, off, deck]) => ({ id, name, hint, found, lat, lon, osm, off, deck: !!deck, x: toX(lon), z: toZ(lat) }))
+export const SECRETS: readonly SecretDef[] = [...R.map(([id, name, hint, found, lat, lon, osm, off, deck]) => ({ id, name, hint, found, lat, lon, osm, off, deck: !!deck, x: toX(lon), z: toZ(lat) })), ...MIYAPUR_SECRETS.map(s => ({ ...s, id: 'miyapur-' + s.id, thing: s.id }))]

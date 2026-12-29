@@ -9,8 +9,9 @@ from geo import RAW, TX0, TX1, TZ0, TZ1
 from scatter_pack import plants
 from .streets import Town, OUT, KINDS, sample
 from .level import PARK, MAIN
-from .surfaces import GARDENS, PLANTERS
+from .surfaces import GARDENS, GARDEN_ROWS, PLANTERS
 from . import park, civic, junction, cinemas, lakes, calvary, depot
+from .frame import OX, OZ, here, local, ours, rows
 
 K = {m[2]: (int(m[1]), float(m[3])) for m in re.finditer(r"\{ id: (\d+), key: '(\w+)', h: ([\d.]+)", KINDS)}
 NARROW = {'ashoka','coconut','royalpalm','foxtail','areca','cypress','datepalm','goldcone'}
@@ -33,6 +34,8 @@ class Garden(Town):
         self.rows = []
 
     def plant(self, name,x,z,k=1,h=None,hand=False):
+        if not ours(x,z): return
+        a,b = local(x,z)
         surf = self.surface(x,z)
         if surf in (0,1,2,3,4,7,9,10,12,19,20,21): return
         idx, size = K[name]
@@ -40,12 +43,12 @@ class Garden(Town):
         narrow = name in NARROW
         r = (1.2 if narrow else 2.2) * k if tall else (.51 if size>1.2 else .31)
         if not self.free(x,z,r): return
-        if not hand and (611<x<636 and 126<z<162 or 487<x<615 and 69<z<221 or 1070<x<1260 and -229<z<-102 or civic.reserved(x,z) or junction.reserved(x,z) or cinemas.reserved(x,z) or lakes.reserved(x,z) or calvary.reserved(x,z)):
+        if not hand and (611<a<636 and 126<b<162 or 487<a<615 and 69<b<221 or 1070<a<1260 and -229<b<-102 or civic.reserved(x,z) or junction.reserved(x,z) or cinemas.reserved(x,z) or lakes.reserved(x,z) or calvary.reserved(x,z)):
             return
         q = Point(x,z)
         if len(self.houses.query(q, predicate='dwithin', distance=r+.45)): return
         if len(self.lanes.query(q, predicate='dwithin', distance=(1.7 if tall and not narrow else .72) if size>1.1 else .3)): return
-        if not hand and x>683 and z< -211 and self.depot.contains(q): return
+        if not hand and a>683 and b< -211 and self.depot.contains(q): return
         if tall and self.rail.distance(q) < 7.4: return
         self.reserve(x,z,r)
         self.rows.append((x,z,idx,0 if h is None else h,k,h is None))
@@ -57,26 +60,26 @@ class Garden(Town):
         rng = self.rng
         for x in (505,511,516,522,528,534,539,544,551,561,568,570.9,581,587):
             z = 151.45 - (x-499)*.064
-            self.plant(rng.choice(['conocarpus','conocarpus','ashoka','frangipani']), x,z,rng.uniform(.76,1.09),hand=True)
+            self.plant(rng.choice(['conocarpus','conocarpus','ashoka','frangipani']), *here(x,z),rng.uniform(.76,1.09),hand=True)
         for x in (502.6,526.2,541,560.4,578.3,590.6):
             z = 207.1 - (x-501)*.056
-            self.plant(rng.choice(['ashoka','goldcone','areca']),x,z,1,hand=True)
-        for x,z,t,s in [(498,150,'goldcone',.81),(546,218,'ashoka',.84),
+            self.plant(rng.choice(['ashoka','goldcone','areca']),*here(x,z),1,hand=True)
+        for x,z,t,s in rows([(498,150,'goldcone',.81),(546,218,'ashoka',.84),
                          (616,157,'ashoka',.85),(614.5,170,'frangipani',1.02),(613.14,132.5,'neem',1.01),
                          (620.4,150,'bougpink',.95),(619.0,151.5,'frangipani',1.15),
                          (629.4,133.1,'areca',.91),(630.7,133.7,'bougpink',.94),
                          (612.9,151.3,'ashoka',1.06),(612.4,153.5,'areca',.81),
                          (621.25,147.42,'potareca',.79),(618.01,147.32,'potcroton',.84),
                          (616.0,137.03,'potareca',1.05),(627.7,136.32,'potcroton',1.04),
-                         (602,185,'areca',.86),(601.1,165.6,'goldcone',.8),(600.5,156.4,'areca',.81)]:
+                         (602,185,'areca',.86),(601.1,165.6,'goldcone',.8),(600.5,156.4,'areca',.81)]):
             self.plant(t,x,z,s,hand=True)
         # Pink and white bougainvillea, low clipped borders and planted pots.
         for z in np.arange(155,199,2.3):
-            self.plant('bougpink' if z<168 else 'oleander',503+(z-155)*.036,z,rng.uniform(.66,.91),hand=True)
+            self.plant('bougpink' if z<168 else 'oleander',*here(503+(z-155)*.036,z),rng.uniform(.66,.91),hand=True)
         for x in np.arange(521,586,2.25):
             z = 191.38-(x-519)*.067
             if 536<x<549 or 559<x<570 or 520<x<528: continue
-            self.plant(rng.choice(['potareca','potcroton']),x,z,.86,hand=True)
+            self.plant(rng.choice(['potareca','potcroton']),*here(x,z),.86,hand=True)
 
     def matrusri_park(self):
         # Only the trees along the edges: the ground itself is bare.
@@ -85,16 +88,16 @@ class Garden(Town):
     def station_gardens(self):
         # Maintained beds and palm trees in the two forecourts. Each gap
         # lines up with an entrance, auto pickup or public path.
-        for z in [-193.36,-153.31]:
+        for z in GARDEN_ROWS:
             for lo, hi in GARDENS:
                 for i,x in enumerate(np.arange(lo+1.5,hi,5.86)):
                     self.plant('foxtail' if i%3 else 'areca',x,z,.9 if i%3 else 1.22,hand=True)
                 for i,x in enumerate(np.arange(lo,hi,.75)):
                     self.plant('ixora' if i%7<4 else 'duranta',x,z+.22,.87,hand=True)
         for x in np.arange(1095.2,1249,3.6):
-            self.plant('oleander' if x%11<5.5 else 'tecoma',x,-170+(x-1170)*.0076,.68,hand=True)
+            self.plant('oleander' if x%11<5.5 else 'tecoma',*here(x,-170+(x-1170)*.0076),.68,hand=True)
         for x,z in PLANTERS:
-            north = z < -170
+            north = z < -170+OZ
             self.plant('foxtail' if north else 'areca',x,z,.84 if north else 1.08,hand=True)
 
     def curbs(self):
@@ -161,9 +164,9 @@ class Garden(Town):
         x,z,k,h,s,free = np.array(self.rows).T
         k = k.astype(int)
         y = self.ground.at(x,z) + self.raised[[self.surface(u,v) for u,v in zip(x,z)]]
-        # Grass uses the engine's fixed 16 m lookup. A clear ring keeps weeds
+        # The grass is looked up every 16 m over the tiles of this area. A clear ring keeps weeds
         # and ground tufts outside MDAV's compound.
-        u,v = np.meshgrid(np.arange(288)*16-2296, np.arange(320)*16-2552)
+        u,v = np.meshgrid(np.arange(int((TX1-TX0)/16))*16+TX0+8, np.arange(int((TZ1-TZ0)/16))*16+TZ0+8)
         green = np.clip(self.nd.at(u,v)*255,0,255).astype(np.uint8)
         clear = [list(self.campus.exterior.coords[:-1])]
         thin = np.random.default_rng(8367).random(len(k)) < .057

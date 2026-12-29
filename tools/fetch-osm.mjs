@@ -1,9 +1,9 @@
 // Fetches the OSM layers for the play area, one file per layer, with retry across mirrors.
-// Usage: node tools/fetch-osm.mjs [layer ...]   (default: every layer that is missing)
+// Usage: node tools/fetch-osm.mjs [--area=kondapur] [layer ...]   (default: HITEC City, every layer that is missing). The areas stand in src/core/areas.json.
 import { writeFile, stat, mkdir } from 'node:fs/promises'
-import region from '../src/districts/miyapur.json' with { type: 'json' }
-const miyapur = process.argv.includes('--miyapur'), raw = miyapur ? 'data/raw/miyapur' : 'data/raw'
-const BB = miyapur ? region.fetch.join(',') : '17.416,78.362,17.460,78.404'
+import world from '../src/core/areas.json' with { type: 'json' }
+const id = process.argv.find(k => k.startsWith('--area='))?.slice(7) ?? 'hitec', area = world.areas.find(a => a.id === id); if (!area) throw new Error('no such area: ' + id)
+const raw = id === 'hitec' ? 'data/raw' : 'data/raw/' + id, BB = area.fetch.join(',')
 const MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 const L = {
   roads: `(way["highway"](${BB});way["railway"](${BB});way["bridge"](${BB});way["man_made"](${BB}););out body geom;`,
@@ -14,7 +14,7 @@ const L = {
   routes: `(relation["route"~"subway|light_rail|bus|bicycle"](${BB});relation["restriction"](${BB}););out body;`,
 }
 await mkdir(raw, { recursive: true })
-const want = process.argv.slice(2).filter(k => k !== '--miyapur')
+const want = process.argv.slice(2).filter(k => !k.startsWith('--'))
 const has = async f => (await stat(f).catch(() => null))?.size > 2000
 const layers = []
 for (const k of want.length ? want : Object.keys(L)) if (want.length || !(await has(`${raw}/osm_${k}.json`))) layers.push(k)

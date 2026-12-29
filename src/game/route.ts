@@ -1,5 +1,4 @@
 // Finding the way along roads.json. Pure: no three.js, no DOM. The search runs in slices, so a new route never costs a frame.
-import { MIYAPUR } from '../districts/active.ts'
 import type { OnRoad, RoadEdge, RoadGraph } from '../core/roads.ts'
 
 export type Vehicle = 'cycle' | 'scooter' | 'bullet'
@@ -92,7 +91,7 @@ export class Router {
       const along = h === null ? 0 : Math.cos(h - s.heading)
       // On a narrow colony lane a U-turn may take several tries on a
       // phone. Prefer continuing around the block if it adds under 100 m.
-      const back=MIYAPUR && e.w<=6.6 && Math.abs(along)>.75 ? 100/edgeSpeed(e,veh)+2*PACE[veh].corner : 6
+      const back = e.w<=6.6 && Math.abs(along)>.75 ? 100/edgeSpeed(e,veh)+2*PACE[veh].corner : 6
       this.rel(e.b,edgeTime(e,veh)*(1-s.s/L)+(along<0 && !e.oneway ? back : 0),-1)
       if (!e.oneway) this.rel(e.a,edgeTime(e,veh,true)*s.s/L+(along>0 ? back : 0),-2)
     }

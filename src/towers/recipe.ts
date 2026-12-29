@@ -27,12 +27,14 @@ export interface SideR {
   /** (+) windows of a staircase: cold white on every floor, all night */ stair?: boolean
   /** (+) `punched` with windows of its own on every floor: share of bays without one; share of the wall patched with panels in these other tones */ scatter?: { skip: number; share: number; cols: Hex[] }
   /** (+) a ring with a cross on every storey of a closed strip: radius in metres */ rings?: { r: number; col?: Hex }
+  /** (+) flats: one balcony from end to end before a wide glazed opening, on every floor; meant for `zones` and `boxes`, where `d` can set it back into the wall */ veranda?: { deep: number; rail?: 'glass' | 'bars' | 'wall'; col?: Hex }
+  /** (+) closed strip patched with triangles in these colours, about `cell` metres each */ mosaic?: { cell: number; cols: Hex[] }
   /** (+) slanting strips of glass over the wall: its edges at the foot and at the top, as shares of the width */ slash?: { foot: [number, number]; top: [number, number]; tint?: Hex }[]
 }
 export interface Recipe {
   name?: string; family?: string; h?: number; floors?: number
   podium?: { floors: number; use?: 'parking' | 'retail' | 'lobby'; face?: 'louvre' | 'glass' | 'panel' | 'open' | 'green'; col?: Hex; grow?: number; /** (+) storey height */ fh?: number }
-  ground?: { h?: number; face?: 'glass' | 'shops' | 'stilt' | 'panel' | 'louvre'; entrance?: string; canopy?: boolean; /** (+) ground floor stands back this far behind columns */ recess?: number; /** (+) */ col?: Hex }
+  ground?: { h?: number; face?: 'glass' | 'shops' | 'stilt' | 'panel' | 'louvre' | /** (+) closed wall without a window or a side door */ 'blank'; /** (+) no porch and no car ramp: a shell still being built, a wing without a door */ bare?: boolean; entrance?: string; canopy?: boolean; /** (+) ground floor stands back this far behind columns */ recess?: number; /** (+) */ col?: Hex }
   sides?: Record<string, SideR>
   shape?: { from: number; to: number; inset: number; /** (+) moves this part, metres east and south */ shift?: [number, number]; /** (+) takes away this share of the plan on the side of this heading: terraces */ cut?: [number, number]; /** (+) outline of its own for these storeys */ p?: P2[] }[]
   corner?: 'sharp' | 'chamfer' | 'round'; /** (+) */ cornerSize?: number
@@ -50,6 +52,11 @@ export interface Recipe {
   /** (+) small raised roofs with a cornice and red tiles over parts of a wall: metres from its left end, width */ pavilions?: { side: string; at: number[]; w: number; h?: number; col?: Hex; min?: number }[]
   /** (+) large plant on the roof, placed from a photo; it stands along the wall that faces `heading` */ rig?: { heading: number; items: RigR[] }
   /** (+) a glass dome instead of a building with walls */ dome?: DomeR
+  /** (+) 'storeys': the stand-in for far away keeps every strip of the wall and the true number of storeys (facade.ts, `thin`), for towers that stand on the horizon of a road. Others draw three storeys as one */ far?: 'storeys'
+  /** (+) metres above the ground up to which small things are drawn. Higher up stay only those that show from the road: no pots, sills and level window bars, no tops of balcony floors and parapets (facade.ts, `low`) */ detail?: number
+  /** (+) colour of the flat roof, else pale screed */ roofCol?: Hex
+  /** (+) a finished shell whose top is still wrapped: scaffold net over the last `h` metres of the walls */ veil?: { h: number; col: Hex }
+  /** (+) tower cranes beside a building: foot, metres east and south, absolute height of the slewing ring, length of the jib */ masts?: { at: P2; top: number; jib: number; col?: Hex }[]
   evidence?: Record<string, string>
 }
 /** Plot outline and gates, worked out by the bake so that nothing stands on a road. Gate: x, z, heading out of the gate (-1 = plain opening), width, and what has room: 1 cabin before the gate, 2 behind it, 4 name wall. */

@@ -11,16 +11,17 @@ import math
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-import crossroads_patch as patch
-import seen
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from miyapur import crossroads_patch as patch, seen
+from miyapur.frame import MODELS, here
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parents[1]/'src/districts/miyapur/landmarks/miyapur-x/marks.ts'
+OUT = MODELS/'miyapur-x/marks.ts'
 STOP = {'asphalt', 'asphalt_old', 'concrete', 'dirt', 'kerb', 'kerb_yb', 'kerb_bw', 'footpath', 'median', 'median_hard'}
 # Read on the pictures: auto-rickshaws in front of the Neekedia building; two-wheelers on Hafeezpet Road.
-SEEN = dict(autos=[dict(x=-100, z=-184, h=76, n=12, gap=3.1, note='auto-rickshaws in front of the Neekedia building')],
-            twoWheelers=[dict(x=-377, z=-28, h=262, n=25, note='two-wheelers on the concrete strip')])
+place = lambda x, z: dict(zip('xz', (round(v, 1) for v in here(x, z))))
+SEEN = dict(autos=[dict(**place(-100, -184), h=76, n=12, gap=3.1, note='auto-rickshaws in front of the Neekedia building')],
+            twoWheelers=[dict(**place(-377, -28), h=262, n=25, note='two-wheelers on the concrete strip')])
 
 
 def walls(bs):
@@ -63,7 +64,7 @@ def main():
                 rows['cars'].append(dict(x=round(x, 1), z=round(z, 1), h=look, n=min(5, int(w['L']/parts/2.8)-1)))
     line = lambda m: '    { '+', '.join(f"{k}: '{v}'" if isinstance(v, str) else f'{k}: {v}' for k, v in m.items())+' },'
     OUT.write_text("// Written by pipeline/miyapur/forecourts.py: vehicles in front of the shops whose boards were read. Two rows are seen on pictures (`note`), the others are a guess.\n"
-                   "import type { Marks } from '../../../../people/marks.ts'\n\nexport const VEHICLES: Marks = {\n"+''.join(f'  {k}: [\n'+'\n'.join(map(line, v))+'\n  ],\n' for k, v in rows.items())+'}\n')
+                   "import type { Marks } from '../../people/marks.ts'\n\nexport const VEHICLES: Marks = {\n"+''.join(f'  {k}: [\n'+'\n'.join(map(line, v))+'\n  ],\n' for k, v in rows.items())+'}\n')
     print(f"forecourts: {len(W)} fronts; {sum(m['n'] for m in rows['twoWheelers'])} two-wheelers, {sum(m['n'] for m in rows['cars'])} cars, {sum(m['n'] for m in rows['autos'])} auto-rickshaws")
 
 
