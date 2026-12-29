@@ -14,6 +14,6 @@ const R: [id: string, name: string, hint: string, found: string, lat: number, lo
   ['feather', 'A blue feather', 'The state bird does not queue for a ticket at the Botanical Garden. It leaves by the front.', 'Palapitta blue. Seeing one is said to bring luck, so a feather should be worth half.', 17.4533846, 78.3634832, 'n320412062', 1.4],
   ['diya', 'A clay lamp that is still lit', 'Near the temple of Mahankali in Madhapur the evening leaves one light on.', 'No wind has found it yet. Leave it burning.', 17.440869, 78.388612, 'n7025820927', 1.2],
   ['chappal', 'One left chappal', 'Every bus stop keeps one. This one is at Khajaguda X Roads, and it has been there longer than the signal.', 'The right one is in Warangal, probably dancing.', 17.422995, 78.381276, 'n2166591638', 1.4],
-  ['chai', 'Irani chai and an Osmania biscuit', 'At Madhapur metro somebody heard the train and left breakfast by the kerb. Look for a blue saucer.', 'One biscuit on the saucer. The other one is at the bottom of the cup.', 17.437264, 78.400426, 'n9144573053', 1.3],
+  ['chai', 'Irani chai and an Osmania biscuit', 'Where six times six is a road and the Blue Line runs overhead, someone left breakfast by the kerb.', 'One biscuit on the saucer. The other one is at the bottom of the cup.', 17.437264, 78.400426, 'n9144573053', 1.3],
 ]
 export const SECRETS: readonly SecretDef[] = R.map(([id, name, hint, found, lat, lon, osm, off, deck]) => ({ id, name, hint, found, lat, lon, osm, off, deck: !!deck, x: toX(lon), z: toZ(lat) }))
