@@ -18,7 +18,10 @@ The line is z 2434.696, where its roads really end (2435 in `areas.json`). In th
 | lines, and the southern end near (2728, 3803) | OpenStreetMap |
 | heights | solved, at most 8.4 m above the ground; guess: not measured |
 
+## Roads along the border
+Road No. 79 and the street that joins it near (2215, 2435) run right along the line, on ground that belongs to HITEC City's last row of heights. `level.py` tells them that height beforehand; without it the road made a step of 2 m. The street now follows that ground at 12.8 %, just over the limit of 12 % for such streets.
+
 ## Open
-- Road No. 79 near (2271, 2442) comes out at 28 %, over the limit of 12 % for such roads. It lies where HITEC City's last tile and our ground meet.
+- Counted over the border, 99.3 % of 150 km can be reached from HITEC City; one piece of 1 km near (2170, 2590) cannot.
 - The lanes, kerbs, medians, signs and plants of the real streets were not looked at.
 - `pipeline/verify_ground.py` has HITEC City's box written into it and stops with an error on this area.
