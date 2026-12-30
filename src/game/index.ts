@@ -181,15 +181,10 @@ function biryaniStep(dt: number, p: Ctx['player'], r: JobRun, g: Goal) {
   r.astray = 0
 }
 function jobStep(dt: number, p: Ctx['player']) {
-biryani-run
   const r = run!, g = goal!, j = r.job
   if (j.kind === 'biryani' && biryaniLocked) { biryaniStep(dt, p, r, g); return }
   const ev = r.update(dt, p, motion); if (r.routeV !== seenV) { seenV = r.routeV; lay(g, r.follow.route) }
-  if(MIYAPUR)g.offRoute=r.follow.off>25
-
-  const r = run!, g = goal!, j = r.job, ev = r.update(dt, p, motion); if (r.routeV !== seenV) { seenV = r.routeV; lay(g, r.follow.route) }
   g.offRoute = r.follow.off > astray(p.x, p.z)
-main
   g.routeAt = r.follow.i; g.left = r.distance(p); g.time = r.left; g.limit = r.limit
   const h = r.rules.heat, l = r.rules.spill; let k = 0
   if (h) { const v = r.heat, q = (v - h.to) / (h.from - h.to); meter(g.meters[k++], Math.max(0, q), Math.round(v), ' ' + h.unit, q > 0.45 ? 'good' : q > 0.18 ? 'warn' : 'bad') }
@@ -319,13 +314,8 @@ const sys: System = {
     if (free && !q.has('hour') && S.taught) ctx.env.hour = S.hour
     ctx.bus.on('vehicle', e => { const v = e.id as Vehicle; if (v !== 'cycle' && v !== 'scooter' && v !== 'bullet') return; if (mode === 'line' || mode === 'trial') endTrial('A new ride, a new clock'); S.vehicle = v; game.vehicle = v; dirty = true; ready = 0 })
     ctx.bus.on('bell', () => { belled = true }); ctx.bus.on('horn', e => { if (e.by === 'player') belled = true }); addEventListener('pagehide', () => { if (game.ready) keep(C.player) }); document.addEventListener('visibilitychange', () => { if (document.hidden && game.ready) keep(C.player) })
- biryani-run
     act.yes = () => { wantYes = true }; act.choice = i => { if (biryaniStory === 2 || biryaniStory === 3 || biryaniStory === 4) biryaniPick = i + 1 }; act.stop = () => { wantStop = true }; act.resume = () => { if (S.at) { const a = S.at; void goTo(a.x, a.y, a.z, a.heading); game.canResume = false; changed() } }
-    act.teach = () => { stopAll(); const e = C.env; e.hour = MIYAPUR ? 8.25 : 16.4; void goTo(toX(BEGIN.lon), 1e9, toZ(BEGIN.lat), BEGIN.heading).then(startFirst) }
-
-    act.yes = () => { wantYes = true }; act.stop = () => { wantStop = true }; act.resume = () => { if (S.at) { const a = S.at; void goTo(a.x, a.y, a.z, a.heading); game.canResume = false; changed() } }
     act.teach = () => { stopAll(); const e = C.env; e.hour = 16.4; void goTo(toX(BEGIN.lon), 1e9, toZ(BEGIN.lat), BEGIN.heading).then(startFirst) }
- main
     act.forget = () => { stopAll(); S = fresh(); S.taught = true; was.metres = skill.metres; was.near = skill.near; leaving.clear(); try { store?.removeItem(KEY) } catch { /* nothing kept, nothing to forget */ } lists() }
     lx = p.x; lz = p.z; if (free && !S.taught && q.get('freeze') !== '1' && p.mode !== 'free') startFirst(); lists(); game.ready = true
   },

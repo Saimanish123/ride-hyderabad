@@ -29,14 +29,13 @@ export const PROPS = ['wire',
   'sign_oneway', 'sign_pedx', 'sign_parking', 'sign_hospital', 'sign_bus', 'name_board', 'gantry_leg', 'gantry_beam', 'gantry_panel', 'dir_board', 'chevron', 'hazard_post', 'bus_pole', 'rail_median', 'rail_foot',
   'rail_lake', 'jersey', 'jersey_yb', 'jersey_chevron', 'water_barrier', 'barricade', 'barricade_slow', 'cone', 'spring_post', 'bollard', 'bollard_stone', 'police_booth', 'boom_post', 'boom_arm', 'boom_rest', 'cabin',
   'visitor_board', 'gate_board', 'wall_it', 'wall_brick', 'wall_site', 'wall_pier', 'gate_pier', 'pole_psc', 'pole_tube', 'transformer', 'transformer_dp', 'feeder_box', 'telecom_box', 'manhole', 'manhole_sq',
-  'drain_grate', 'drain_slabs', 'sand_pile', 'gravel_pile', 'soil_pile', 'brick_pile', 'road_work', 'tea_stall', 'tiffin_cart', 'biryani_stall', 'fruit_cart', 'coconut_cart', 'pan_shop', 'juice_stand', 'flower_stall', 'chaat_cart',
+  'drain_grate', 'drain_slabs', 'sand_pile', 'gravel_pile', 'soil_pile', 'brick_pile', 'road_work', 'tea_stall', 'tiffin_cart', 'fruit_cart', 'coconut_cart', 'pan_shop', 'juice_stand', 'flower_stall', 'chaat_cart',
   'mirchi_cart', 'stall_shut', 'shutter', 'umbrella_stand', 'hoarding_uni', 'hoarding', 'pole_banner', 'flex_banner', 'poster_row', 'bus_shelter', 'bin_wet', 'bin_dry', 'bin_pair', 'garbage_heap', 'litter', 'leaf_litter',
   'bench', 'bench_stone', 'boulder_a', 'boulder_b', 'boulder_c', 'boulder_s', 'cycle_stand', 'bike_dock', 'atm', 'letter_box', 'shrine', 'rangoli_a', 'rangoli_b', 'rangoli_c', 'kite', 'laundry', 'bunting', 'stool',
   'chair', 'crate', 'bottle_crate', 'water_can', 'gas_cyl', 'carton', 'sack', 'tyre', 'basket', 'bucket', 'steel_plate', 'pan_small', 'glass_tea', 'jar', 'orange', 'apple', 'puri', 'coconut', 'rail_arch',
   'bus_shelter_long', 'wall_precast', 'wall_paint', 'totem', 'pylon', 'police_umbrella', 'bollard_bronze', 'bollard_wires', 'post_red', 'bin_brown', 'planter_bench', 'rail_picket', 'site_mixer', 'site_tanker',
   'lamp_bow2', 'lamp_bow1', 'coil_a', 'coil_b', 'coil_c', 'coil_d', 'tea_kiosk', 'bin_twin',
-  'median_box', 'lane_arch', 'fastfood', 'idli_bike', 'banana_table', 'helmet_rack', 'auto_stand', 'police_kiosk', 'gate_mirror', 'plot_notice', 'nopark_board',
-] as const
+  'median_box', 'lane_arch', 'fastfood', 'idli_bike', 'banana_table', 'helmet_rack', 'auto_stand', 'police_kiosk', 'gate_mirror', 'plot_notice', 'nopark_board', 'biryani_stall'] as const
 export type PropName = typeof PROPS[number]
 export const PROP0 = 100
 export const PROP = Object.fromEntries(PROPS.map((k, i) => [k, PROP0 + i])) as Record<PropName, number>

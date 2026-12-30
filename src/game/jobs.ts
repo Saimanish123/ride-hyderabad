@@ -34,12 +34,8 @@ export const RULES: Record<JobKind, Rules> = {
 }
 const drop = (at: string, task: string): Stop => ({ at, how: 'drop', task }), pass = (at: string, task: string): Stop => ({ at, how: 'pass', task })
 const SALMA = 'Salma Aunty', YADI = 'Yadagiri', MARY = 'Sister Mary', PRIYA = 'Priya', FARHAN = 'Farhan', SHANKAR = 'Shankar', LAKSHMI = 'Lakshmi', KIRAN = 'Kiran', NARSI = 'Narsimha Uncle', REHANA = 'Professor Rehana', MALLESH = 'Mallesh', NIKHIL = 'Nikhil'
-biryani-run
-export const JOBS: readonly Job[] = MIYAPUR ? MIYAPUR_JOBS : [
-  { id: 'biryani-thub', kind: 'biryani', who: FARHAN, from: 'chai-gateway', to: [drop('thub', 'Take the dum biryani to T-Hub')], title: 'Midnight dum biryani', ask: 'Yeah, true Hyderabad biryani right here—makes you wanna kill people for it!', done: 'Still steaming. They cleared the desk in ten seconds.', fail: 'Cold biryani is a crime in this city.', say: 'biryaniHot', thanks: 'thanksHi', sorry: 'noTension', slack: 1.35, pay: [50, 15, 50] },
-
 export const JOBS: readonly Job[] = [
-main
+  { id: 'biryani-thub', kind: 'biryani', who: FARHAN, from: 'chai-gateway', to: [drop('thub', 'Take the dum biryani to T-Hub')], title: 'Midnight dum biryani', ask: 'Yeah, true Hyderabad biryani right here—makes you wanna kill people for it!', done: 'Still steaming. They cleared the desk in ten seconds.', fail: 'Cold biryani is a crime in this city.', say: 'biryaniHot', thanks: 'thanksHi', sorry: 'noTension', slack: 1.35, pay: [50, 15, 50] },
   // 1 Tiffin: heat and spills
   { id: 'tiffin-tworks', kind: 'tiffin', who: SALMA, from: 'inorbit', to: [drop('tworks', 'Take the tiffin to T-Works')], title: 'Lunch for T-Works', ask: 'My nephew builds robots and forgets to eat. Take him this tiffin while it is hot. The sambar is full to the brim!', done: 'He ate standing up, with a spanner in the other hand.', fail: 'Cold sambar. He warmed it on a 3D printer.', say: 'hotFood', thanks: 'thanksTe', sorry: 'okTe', slack: 1.35, hours: [11.5, 14], pay: [40, 14, 40] },
   { id: 'tiffin-gateway', kind: 'tiffin', who: SALMA, from: 'inorbit', to: [drop('gateway', 'Take the tiffin to Cyber Gateway')], title: 'Lunch for Cyber Gateway', ask: 'My daughter has a meeting that eats her lunch hour. Beat the meeting. And brake softly, there is dal inside.', done: 'She ate it on mute, camera off. Perfect crime.', fail: 'The dal went for a walk in the bag. She laughed and ate the rice.', say: 'hotKhana', thanks: 'thanksHi', sorry: 'okHi', slack: 1.35, hours: [11.5, 14], pay: [40, 14, 45] },

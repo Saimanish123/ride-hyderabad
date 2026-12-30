@@ -1,9 +1,5 @@
 // Puts the placed things into the world as tiles come and go, and gives them their life: collision, opening hours, shutters, booms, lamps, knocks.
- biryani-run
-import { MIYAPUR } from '../districts/active.ts'
 import { TILE, tileKey, toX, toZ } from '../core/geo'
-
-main
 import { PROPS, PROP0 } from '../core/kinds'
 import { MOVER } from '../core/movers'
 import type { Ctx, TileKey } from '../core/types'
@@ -58,9 +54,9 @@ export class Town {
       const i = F.add(k, x, y, z, h, sc, sx, M.tints ? M.tints[Math.floor(u * M.tints.length)] : 0xffffff, tb); ids.push(i); if (part) this.solid(r, M, S); if (sig) posts.push({ i, x, z, h, node: r[7] ?? 0, edge: r[8] ?? 0 })
       if (M.lamp && !M.hours && !dark) this.lamp(T.lamps[part], r, M); if (HIDE.has(n)) small.push({ i, x, z, n }); if (SEATS.has(n)) T.seats[part].push({ x, y, z, heading: (h + 180) % 360, kind: n }); if (n.startsWith('bus_shelter')) T.stops[part].push({ x, y, z, heading: (h + 180) % 360, kind: n }); if (boom) this.boom(key, T, ids, r); if (M.hours) this.shop(key, T, part, r, i, k, M)
     }
-    if (part && !MIYAPUR && F.id.biryani_stall !== undefined && !T.shops.some(o => o.kind === 'biryani_stall')) {
+    if (part && F.id.biryani_stall !== undefined && !T.shops.some(o => o.kind === 'biryani_stall')) {
       const gx = toX(78.3778990), gz = toZ(17.4472460)
-      const n = this.ctx.roads.edges.length
+      const n = this.ctx.roads?.edges?.length
         ? this.ctx.roads.nearest(gx, gz, 110, undefined, e => !e.bridge && !e.tunnel && /^(trunk|primary|secondary|tertiary|residential|link)$/.test(e.cls))
           ?? this.ctx.roads.nearest(gx, gz, 170, undefined, e => !e.bridge && !e.tunnel)
         : null
