@@ -4,13 +4,13 @@ import { Bike, IDS, DT, clear, world } from './bike-lib.ts'
 import { holdBack, nearEdge } from '../src/bike/edge.ts'
 import { AREAS, areaAt, toEnd } from '../src/core/geo.ts'
 
-const BOUNDS = (([x0, z0, x1, z1]) => ({ x0, z0, x1, z1 }))(AREAS[0].box), FAR = AREAS.find(a => a.id === 'miyapur')!.box, STRIP = AREAS.find(a => a.id === 'kondapur')!.box
+const BOUNDS = (([x0, z0, x1, z1]) => ({ x0, z0, x1, z1 }))(AREAS[0].box), FAR = AREAS.find(a => a.id === 'miyapur')!.box, STRIP = AREAS.find(a => a.id === 'kondapur')!.box, EAST = (AREAS.find(a => a.id === 'jubilee') ?? AREAS[0]).box
 /** Metres to the end of the map; the borders between two areas are open. */
 const dist = (b: Bike) => toEnd(b.out.x, b.out.z)
 const go = (b: Bike, w: ReturnType<typeof world>, s: number, steer = 0) => { let low = 1e9; for (let n = 0; n < s / DT; n++) { clear(b); b.input.throttle = 1; b.input.sprint = 1; b.input.steer = steer; holdBack(b.input, b.out.x, b.out.z, b.out.vx, b.out.vz, b.out.heading); b.step(DT, w); low = Math.min(low, dist(b)); assert.equal(b.out.mode, 0, 'stays on the wheels') } return low }
 
 for (const id of IDS) for (const wet of [0, 1]) test(`${id}: flat out at the border, ${wet ? 'wet' : 'dry'}: stops short of it and can turn round`, t => {
-  for (const [x, z, h] of [[0, BOUNDS.z0 + 700, 0], [BOUNDS.x1 - 700, 300, 90], [BOUNDS.x1 - 420, BOUNDS.z1 - 420, 135], [BOUNDS.x0 + 300, -900, -60], [-2000, FAR[1] + 700, 0], [STRIP[0] + 500, -4000, -90]] as const) {
+  for (const [x, z, h] of [[0, BOUNDS.z0 + 700, 0], [EAST[2] - 700, 300, 90], [BOUNDS.x1 - 420, BOUNDS.z1 - 420, 135], [BOUNDS.x0 + 300, -900, -60], [-2000, FAR[1] + 700, 0], [STRIP[0] + 500, -4000, -90]] as const) {
     const w = world({ wet }), b = new Bike(id); b.reset(w, x, z, h * Math.PI / 180, 1e9, 6); const low = go(b, w, 150); assert.ok(low > 5, `came to ${low.toFixed(2)} m from the border at heading ${h}`); assert.ok(dist(b) < 30, 'gets close to it all the same')
     // now round: bars over until it points inwards, then straight on
     const inward = () => { const hx = Math.sin(b.out.heading), hz = -Math.cos(b.out.heading), l = Math.hypot(b.out.x, b.out.z); return -(hx * b.out.x + hz * b.out.z) / l }
