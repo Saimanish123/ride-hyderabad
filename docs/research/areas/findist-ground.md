@@ -11,11 +11,12 @@ HITEC City's ground must be baked first: the seam reads its `level`, `polys` and
 The line is x -2230.452, where its roads really end (-2230 in `areas.json`). In the test bake of 30 December 2026 26 roads joined without being moved, without a step in height or width, and none of HITEC City's heights changed. One service road only grazes the line at z 1162. One road at z 2822 crosses it south of HITEC City's tiles, where nobody has the ground yet: it ends there.
 
 ## Outer Ring Road
-`motorway` in OpenStreetMap; `roads_graph.py` makes `trunk` of it. Only its bridges are marked as raised, not the banks between them.
+`motorway` in OpenStreetMap; `roads_graph.py` makes `trunk` of it. OpenStreetMap marks only its bridges as raised. The roads below them near (-2745, 1745) and (-2830, 2095) pass at ground level, so the ring road is taken as a raised bank between and beside these bridges (`facts.py`). guess: how far the banks reach, and their height, which is solved from the 5.5 m of room that the roads below need.
+
+## Roads that seem cut off
+The area's own network falls into 23 parts, the largest with 87.5 %. Most of the others are streets and campus roads that hang on HITEC City's side of the line. Counted over the border, 99.7 % of 128 km can be reached from HITEC City; one piece of 340 m cannot.
 
 ## Open
-- **The ring road is too low at its bridges** near (-2745, 1745) and (-2830, 2095): the road below has no room to pass. The banks between the bridges have to be told to the bake (`emb`), with a source for their height.
-- A deck of Shilpa Layout Flyover ends in the air at (-2203, 232), on HITEC City's side, 9 m above the ground.
-- 12.5 % of the road network hangs together with the rest only outside the box, or not at all.
+- North of the box, at (-2382, 425), Shilpa Layout Flyover and the ring road come out at the same height. It is only a stub beyond the edge, but it can be seen from inside.
+- A foot bridge at (-4266, 761) begins with a step of 28 cm.
 - The lanes, kerbs, medians, signs and plants of the real streets were not looked at.
-- `pipeline/verify_ground.py` has HITEC City's box written into it and stops with an error on this area.
