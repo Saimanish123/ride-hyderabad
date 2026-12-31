@@ -25,3 +25,9 @@ Road No. 79 and the street that joins it near (2215, 2435) run right along the l
 - Counted over the border, 99.3 % of 150 km can be reached from HITEC City; one piece of 1 km near (2170, 2590) cannot.
 - The lanes, kerbs, medians, signs and plants of the real streets were not looked at.
 - `pipeline/verify_ground.py` has HITEC City's box written into it and stops with an error on this area.
+
+## Streets, plants, map
+
+The area has 55,712 plants of 44 kinds and 11,430 street things of 43 kinds, plus 7 bus stops and 181 stalls. The Qutb Shahi Tombs get 120 trees among them, 16 of 198 attempts refused. The map screen shows 8 places, 28 parks, 2 water bodies, and the area name "Shaikpet" / "షేక్‌పేట్" (guess: Telugu spelling). One street name is known: Old Bombay Highway / ఓల్డ్ బాంబే హైవే (guess: Telugu spelling). The Telugu names of the places in the map are guesses too, and so are the 120 trees among the tombs (guess: place, number and kind).
+
+Guesses: the entire street dressing placement (lamps, poles, wires, stalls, bins, covers at 15–66 m intervals), the Telugu spellings in STREETS and AREAS.
