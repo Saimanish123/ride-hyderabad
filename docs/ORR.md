@@ -26,6 +26,16 @@ The axis-aligned boxes cover the diagonal stretches, so the totals run to 795 km
 3. **Roads.** The ORR itself: eight lanes, a spine divider, service roads each side, the interchange loops at Kandlakoya, Patancheru, Shamshabad and the airport. The OSM classes follow the ring: `trunk`, with `trunk_link` on the ramps.
 4. **Areas join.** Each corridor area is fitted to its neighbour: the ring roads begin at exactly the point, height and width where the last area ended. The junctions sit between two areas, and the game joins them by [the usual rules](AREAS.md).
 
+## Baking a corridor
+
+The stages are the map's own, which follow `HYD_AREA`:
+
+```sh
+HYD_AREA=orr-shamshabad data/.venv/bin/python pipeline/orr_bake.py fetch level tables mesh pack
+```
+
+`pipeline/orr_bake.py` chains the generic stages; the runner's docstring says what the corridor still owes (its own ICESat-2 strips for the hills west of Gandimaisamma, the toll plazas and the interchange loops).
+
 ## Ride it end to end
 
 The point of the corridor is one continuous 158 km ride: enter at Shamshabad, leave at Kandlakoya, no cuts. The save, the stamps and the map follow [the usual rules](AREAS.md).
