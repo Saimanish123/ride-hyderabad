@@ -1,4 +1,4 @@
-// Things the game layer puts in the street: the twelve hidden finds, the ghost of your best run, and the auto that follows you.
+// Things the game layer puts in the street: the hidden finds, the ghost of your best run, and the auto that follows you.
 import { BufferAttribute, BufferGeometry, Color, Euler, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, Quaternion, Vector3, type Material } from 'three/webgpu'
 import { abs, attribute, cameraPosition, dot, normalWorld, normalize, positionWorld, uniform, vec3, vec4 } from 'three/tsl'
 import type { Ctx } from '../core/types'
@@ -22,6 +22,20 @@ export const FINDS: Record<string, { lift: number; build: (m: Mesher) => void }>
   feather: { lift: 0.02, build: m => { m.push().turn(35); for (let i = 0; i < 12; i++) { const z = -0.12 + i * 0.02, w = 0.024 * Math.sin((i + 1) / 13 * Math.PI) ** 0.6; plain(m, i < 4 ? 0x1b3fa8 : i < 8 ? 0x2f9fd8 : 0x1d5fc4, 0.45); m.quad([-w, 0.012, z + 0.022], [0, 0.004, z + 0.022], [0, 0.004, z], [-w, 0.012, z]).quad([0, 0.004, z + 0.022], [w, 0.012, z + 0.022], [w, 0.012, z], [0, 0.004, z]) } plain(m, 0xefe9da).bar([0, 0.006, -0.12], [0, 0.004, 0.19], 0.0022, 0.0014, 5); m.pop() } },
   diya: { lift: 0, build: m => { plain(m, 0xa4522b, 0.9).lathe(0, 0, 0, [[0.03, 0], [0.055, 0.02], [0.068, 0.042], [0.06, 0.044], [0.045, 0.03], [0, 0.028]], 18); plain(m, 0xd9a72b, 0.15).lathe(0, 0.034, 0, [[0.05, 0], [0, 0.0006]], 14); m.look({ col: 0xffb84a, rough: 0.5, glow: 1, age: 0 }).lathe(0.05, 0.044, 0, [[0, 0], [0.009, 0.012], [0.007, 0.028], [0, 0.052]], 8) } },
   chappal: { lift: 0, build: m => { const P: [number, number][] = []; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, z = -Math.cos(a) * 0.14, x = Math.sin(a) * (0.042 + 0.012 * Math.cos(a) - 0.008 * Math.cos(2 * a)); P.push([x, z]) } m.push().turn(-28); plain(m, 0x2455a4).prism(P, 0, 0.012); plain(m, 0xf2efe6).prism(P, 0.012, 0.02); plain(m, 0x2455a4, 0.5); const t: V3 = [0.004, 0.022, -0.085]; m.bar(t, [0.004, 0.045, -0.055], 0.005).bar([0.004, 0.045, -0.055], [-0.04, 0.02, 0.03], 0.006, 0.005).bar([0.004, 0.045, -0.055], [0.042, 0.02, 0.03], 0.006, 0.005); m.pop() } },
+  chai: { lift: 0, build: m => {
+    const blue = 0x1866bd, cream = 0xfff4da
+    plain(m, blue, 0.25).lathe(0, 0, 0, [[0.09, 0], [0.16, 0.021], [0.16, 0.027], [0.15, 0.027], [0.1, 0.012], [0, 0.012]], 24)
+    plain(m, cream, 0.25).lathe(-0.035, 0.012, 0, [[0.045, 0], [0.064, 0.035], [0.074, 0.118], [0.067, 0.118], [0.065, 0.095]], 20)
+    const handle: V3[] = []
+    for (let i = 0; i <= 12; i++) {
+      const a = (70 + i * 220 / 12) * Math.PI / 180
+      handle.push([0.036 * Math.cos(a), 0, -0.036 * Math.sin(a)])
+    }
+    m.push().move(-0.106, 0.075, 0).tilt(90).sweep(handle, [[-0.009, 0], [-0.005, 0.009], [0.005, 0.009], [0.009, 0], [0.005, -0.009], [-0.005, -0.009]]).pop()
+    plain(m, blue, 0.25).lathe(-0.035, 0.11, 0, [[0.072, 0], [0.073, 0.008]], 20)
+    plain(m, 0xb76127, 0.15).lathe(-0.035, 0.117, 0, [[0.067, 0], [0, 0]], 20)
+    plain(m, 0xe6a04b).lathe(0.045, 0.018, -0.085, [[0.043, 0], [0.046, 0.013], [0.04, 0.021], [0, 0.024]], 16)
+  } },
 }
 export class Find {
   readonly group = new Group(); id = ''; private meshes: Mesh[] = []; private ctx: Ctx
