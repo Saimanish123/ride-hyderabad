@@ -1,5 +1,5 @@
 // Where every picture sits in the shared atlas. Pure data: the same in the worker (geometry) and on the page (drawing).
-export const ATLAS = { w: 4096, h: 2560 }
+export const ATLAS = { w: 4096, h: 2688 }
 const L: [string, number, number][] = [
   // round, triangular and square road signs (IRC 67)
   ...['sp30', 'sp40', 'sp50', 'sp60', 'nopark', 'nostop', 'nouturn', 'noentry', 'noright', 'noleft', 'keepleft', 'noheavy', 'horn', 'hump', 'pedwarn', 'school', 'work', 'merge', 'signalw', 'giveway', 'stop', 'uturn', 'oneway', 'pedx', 'parking', 'bus', 'hospital', 'cycle'].map(n => [n, 124, 124] as [string, number, number]),
@@ -22,7 +22,7 @@ const L: [string, number, number][] = [
 ]
 export const RECT: Record<string, readonly [number, number, number, number]> = {}
 /** Street name boards: filled from the names the placement uses. */
-export const NAMES = { x: 2048, y: 0, cols: 8, rows: 13, w: 248, h: 78, dx: 256, dy: 84, max: 104 }
+export const NAMES = { x: 2048, y: 0, cols: 8, rows: 16, w: 248, h: 78, dx: 256, dy: 84, max: 128 }
 { // Shelf packing, tallest first: left half, then below the name boards.
   const G = 6, items = L.map((l, i) => ({ l, i })).sort((a, b) => b.l[2] - a.l[2] || b.l[1] - a.l[1] || a.i - b.i)
   const bins = [{ x0: 0, y0: 0, x1: 2048, y1: ATLAS.h }, { x0: 2048, y0: NAMES.dy * NAMES.rows, x1: 4096, y1: ATLAS.h }]; const shelves: { x: number; y: number; h: number; x1: number }[] = []; const tops = bins.map(b => b.y0)

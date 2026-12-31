@@ -1,0 +1,8332 @@
+{
+"_": "Read on pictures taken from the street, 2026 (some older, see `seen`). x, z: the point on the wall behind the board, in metres of the game.",
+"boards": [
+{
+"x": -1807.7,
+"z": -2380.1,
+"id": "w361361619",
+"name": "Shah Ghouse Restaurant",
+"te": "షా గౌస్ రెస్టారెంట్",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 9.2,
+"colors": [
+"white",
+"dark blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1807.7,
+"z": -2380.0,
+"id": "w361361619",
+"name": "Shah Ghouse",
+"te": "షా గౌస్",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 15.9,
+"colors": [
+"grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1819.8,
+"z": -2373.4,
+"id": "w361361627",
+"name": "Red Café 99",
+"te": "రెడ్ కేఫ్ 99",
+"kind": "amenity=cafe",
+"floor": 0,
+"wide": 6.5,
+"colors": [
+"dark purple",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1812.3,
+"z": -2364.2,
+"id": null,
+"name": "Fast Food, Chicken Biryani, Irani Chai",
+"kind": "amenity=fast_food",
+"floor": 0,
+"wide": 4.1,
+"colors": [
+"red",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1799.0,
+"z": -2392.9,
+"id": "w361361609",
+"name": "Sree Balaji Frames & Gifts",
+"te": "శ్రీ బాలాజీ ఫ్రేమ్స్ అండ్ గిఫ్ట్స్",
+"kind": "shop=gift",
+"floor": 2,
+"wide": 6.9,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1799.1,
+"z": -2392.9,
+"id": "w361361609",
+"name": "Kakes 'n' Krisps Cake Shop",
+"te": "కేక్స్ & క్రిస్ప్స్",
+"kind": "shop=bakery",
+"floor": 0,
+"wide": 7.9,
+"colors": [
+"white",
+"red and blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1800.8,
+"z": -2388.7,
+"id": "w361361609",
+"name": "Pop Stop",
+"kind": "amenity=fast_food",
+"floor": 0,
+"wide": 2.5,
+"colors": [
+"white",
+"orange"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1796.7,
+"z": -2398.4,
+"id": "w361361609",
+"name": "Renuka Yellamma Devalayam",
+"te": "రేణుక ఎల్లమ్మ దేవాలయం",
+"kind": "amenity=place_of_worship",
+"floor": 0,
+"wide": 5.5,
+"colors": [
+"cream",
+"black"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1797.9,
+"z": -2409.7,
+"id": null,
+"name": "Apollo Spectra Hospital",
+"kind": "amenity=hospital",
+"floor": 3,
+"wide": 12.5,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1796.8,
+"z": -2411.1,
+"id": null,
+"name": "Think Surgery, Think Spectra",
+"kind": "amenity=hospital",
+"floor": 1,
+"wide": 8.5,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1796.2,
+"z": -2411.7,
+"id": null,
+"name": "Apollo Cradle & Children's",
+"kind": "amenity=hospital",
+"floor": 0,
+"wide": 7.9,
+"colors": [
+"white",
+"grey"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1788.3,
+"z": -2440.5,
+"id": "w356510662",
+"name": "Veto Bar & Kitchen",
+"kind": "amenity=bar",
+"floor": 5,
+"wide": 18.1,
+"colors": [
+"reddish brown",
+"silver"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1788.5,
+"z": -2439.9,
+"id": "w356510662",
+"name": "Hotel Delphi Grand Luxury Rooms",
+"kind": "tourism=hotel",
+"floor": 3,
+"wide": 3.0,
+"colors": [
+"brown",
+"white and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1788.0,
+"z": -2441.2,
+"id": "w356510662",
+"name": "Pista House",
+"te": "పిస్తా హౌస్",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 20.0,
+"colors": [
+"reddish brown",
+"silver"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1781.6,
+"z": -2461.5,
+"id": "w356510737",
+"name": "Tollywood Mandi",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 13.7,
+"colors": [
+"red",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1781.4,
+"z": -2461.8,
+"id": "w356510737",
+"name": "Simple",
+"te": "సింపుల్",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 19.0,
+"colors": [
+"dark grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1782.6,
+"z": -2459.4,
+"id": "w356510737",
+"name": "Mobile Xpert",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 3.4,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1778.8,
+"z": -2467.1,
+"id": "w356510737",
+"name": "Cauvery Pearls & Jewels",
+"kind": "shop=jewelry",
+"floor": 0,
+"wide": 3.3,
+"colors": [
+"black",
+"gold and white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1778.8,
+"z": -2467.1,
+"id": "w356510737",
+"name": "Etash Diamonds",
+"kind": "shop=jewelry",
+"floor": 0,
+"wide": 0.9,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1764.1,
+"z": -2491.4,
+"id": null,
+"name": "Sky Laban",
+"kind": "amenity=fast_food",
+"floor": 0,
+"wide": 3.5,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1765.6,
+"z": -2494.8,
+"id": null,
+"name": "Sahoo Babu Kabab Center",
+"kind": "amenity=fast_food",
+"floor": 0,
+"wide": 4.2,
+"colors": [
+"black",
+"yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1766.2,
+"z": -2500.3,
+"id": null,
+"name": "Royal Tea Point",
+"kind": "amenity=cafe",
+"floor": 0,
+"wide": 3.2,
+"colors": [
+"dark blue",
+"gold"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1764.1,
+"z": -2507.3,
+"id": null,
+"name": "Kondapur Drive-In",
+"te": "కొండాపూర్ డ్రైవ్-ఇన్",
+"kind": "amenity=food_court",
+"floor": 0,
+"wide": 2.1,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1764.4,
+"z": -2519.1,
+"id": "w357959341",
+"name": "cult.fit Fitness Center",
+"te": "కల్ట్.ఫిట్",
+"kind": "leisure=fitness_centre",
+"floor": 4,
+"wide": 12.3,
+"colors": [
+"dark grey",
+"white and blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1762.8,
+"z": -2529.0,
+"id": "w357959341",
+"name": "Hotel Rudra Grand Luxury AC Rooms",
+"kind": "tourism=hotel",
+"floor": 2,
+"wide": 8.8,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1763.2,
+"z": -2526.7,
+"id": "w357959341",
+"name": "KUN United Hyundai",
+"te": "కున్ యునైటెడ్ హ్యుండయ్",
+"kind": "shop=car",
+"floor": 0,
+"wide": 34.2,
+"colors": [
+"dark brown",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1762.5,
+"z": -2531.1,
+"id": "w357959341",
+"name": "Interio Workspaces",
+"kind": "shop=furniture",
+"floor": 1,
+"wide": 3.2,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-11",
+"sure": "no"
+},
+{
+"x": -1757.3,
+"z": -2547.4,
+"id": null,
+"name": "Siddique Kabab Centre",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 13.0,
+"colors": [
+"cream",
+"green"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1746.9,
+"z": -2553.8,
+"id": null,
+"name": "PG for Gents",
+"kind": "amenity=hostel",
+"floor": 2,
+"wide": 1.0,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1735.5,
+"z": -2554.3,
+"id": "w339715519",
+"name": "Mobile Sales & Service",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 1.7,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1734.4,
+"z": -2557.8,
+"id": "w339715519",
+"name": "SSS All Bike Service Center",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 5.9,
+"colors": [
+"yellow",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1742.0,
+"z": -2564.2,
+"id": "w339715519",
+"name": "Zen Jabbar Tours & Travels",
+"kind": "shop=travel_agency",
+"floor": 0,
+"wide": 8.8,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1734.1,
+"z": -2572.7,
+"id": null,
+"name": "Durga Motor Driving School",
+"kind": "amenity=driving_school",
+"floor": 0,
+"wide": 10.7,
+"colors": [
+"cream",
+"brown and green"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1729.8,
+"z": -2577.5,
+"id": null,
+"name": "Power Battery",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 2.7,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1726.7,
+"z": -2578.4,
+"id": "w339715574",
+"name": "Bansal Bros.",
+"kind": "shop=clothes",
+"floor": 1,
+"wide": 9.6,
+"colors": [
+"dark grey",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1723.9,
+"z": -2578.0,
+"id": "w339715574",
+"name": "Key Master Shop",
+"kind": "shop=locksmith",
+"floor": 0,
+"wide": 1.2,
+"colors": [
+"yellow",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1724.3,
+"z": -2578.0,
+"id": "w339715574",
+"name": "Comfort Sitting Sofa Maker",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 2.7,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1720.8,
+"z": -2596.0,
+"id": "w339715585",
+"name": "Santosh Dhaba Exclusive",
+"te": "సంతోష్ ధాబా",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 19.5,
+"colors": [
+"beige",
+"red and blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1719.8,
+"z": -2601.5,
+"id": "w339715585",
+"name": "VL Looks Hair Studio",
+"kind": "shop=hairdresser",
+"floor": 3,
+"wide": 6.8,
+"colors": [
+"white",
+"blue and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1720.4,
+"z": -2598.1,
+"id": "w339715585",
+"name": "Fitness Gym",
+"kind": "leisure=fitness_centre",
+"floor": 4,
+"wide": 4.3,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1714.9,
+"z": -2610.8,
+"id": "w339717774",
+"name": "Galaxy Dental Care",
+"kind": "amenity=dentist",
+"floor": 1,
+"wide": 13.9,
+"colors": [
+"purple",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1715.1,
+"z": -2609.6,
+"id": "w339717774",
+"name": "The Lords",
+"kind": "tourism=hotel",
+"floor": 2,
+"wide": 6.4,
+"colors": [
+"pale blue",
+"blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1713.7,
+"z": -2616.8,
+"id": "w339717774",
+"name": "Galaxy Dental Care",
+"kind": "amenity=dentist",
+"floor": 1,
+"wide": 10.5,
+"colors": [
+"purple",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1712.5,
+"z": -2625.3,
+"id": "w339717774",
+"name": "Laxmi Traders",
+"kind": "shop=hardware",
+"floor": 1,
+"wide": 5.5,
+"colors": [
+"cream",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1714.1,
+"z": -2614.8,
+"id": "w339717774",
+"name": "Raj Motors",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 5.5,
+"colors": [
+"white and red",
+"black"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1713.2,
+"z": -2619.4,
+"id": "w339717774",
+"name": "Cashify",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 4.0,
+"colors": [
+"teal",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1716.2,
+"z": -2623.4,
+"id": null,
+"name": "Hotel SS Comforts Luxury Rooms",
+"kind": "tourism=hotel",
+"floor": 0,
+"wide": 4.6,
+"colors": [
+"black",
+"yellow and white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1718.2,
+"z": -2637.9,
+"id": null,
+"name": "The Bong Cuisine",
+"kind": "amenity=restaurant",
+"floor": 2,
+"wide": 17.5,
+"colors": [
+"black",
+"gold"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1718.4,
+"z": -2637.3,
+"id": null,
+"name": "Sakura Luxury Spa",
+"kind": "shop=massage",
+"floor": 1,
+"wide": 16.6,
+"colors": [
+"black",
+"gold"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1705.7,
+"z": -2643.1,
+"id": "w339717792",
+"name": "Suryalaxmi Jewellers",
+"kind": "shop=jewelry",
+"floor": 2,
+"wide": 5.1,
+"colors": [
+"beige",
+"rose gold"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1704.7,
+"z": -2658.5,
+"id": "w339717797",
+"name": "Sri Venkateswara Traders",
+"te": "శ్రీ వెంకటేశ్వర ట్రేడర్స్",
+"kind": "shop=hardware",
+"floor": 0,
+"wide": 4.4,
+"colors": [
+"cream",
+"brown"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1704.7,
+"z": -2658.8,
+"id": "w339717797",
+"name": "Prince Pipes",
+"kind": "shop=hardware",
+"floor": 2,
+"wide": 4.1,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1704.2,
+"z": -2664.1,
+"id": "w339717797",
+"name": "Refracto Eye Hospitals",
+"kind": "amenity=clinic",
+"floor": 4,
+"wide": 4.7,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1703.7,
+"z": -2670.7,
+"id": "w339717797",
+"name": "Thomas Cook",
+"te": "థామస్ కుక్",
+"kind": "shop=travel_agency",
+"floor": 4,
+"wide": 3.8,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1704.3,
+"z": -2663.9,
+"id": "w339717797",
+"name": "Sunshine Dental",
+"kind": "amenity=dentist",
+"floor": 3,
+"wide": 3.8,
+"colors": [
+"brown",
+"grey and orange"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1703.8,
+"z": -2669.7,
+"id": "w339717797",
+"name": "Sree Netralaya Lasik Suite",
+"kind": "amenity=clinic",
+"floor": 3,
+"wide": 7.5,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1703.9,
+"z": -2667.9,
+"id": "w339717797",
+"name": "Sree Netralaya Eye Hospitals",
+"te": "శ్రీ నేత్రాలయ",
+"kind": "amenity=hospital",
+"floor": 2,
+"wide": 12.1,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1704.2,
+"z": -2664.8,
+"id": "w339717797",
+"name": "Lenskart",
+"te": "లెన్స్‌కార్ట్",
+"kind": "shop=optician",
+"floor": 0,
+"wide": 6.8,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1703.6,
+"z": -2671.9,
+"id": "w339717797",
+"name": "Apollo Pharmacy",
+"te": "అపోలో ఫార్మసీ",
+"kind": "amenity=pharmacy",
+"floor": 0,
+"wide": 7.1,
+"colors": [
+"teal",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1710.9,
+"z": -2693.8,
+"id": null,
+"name": "Care Pharmacy",
+"kind": "amenity=pharmacy",
+"floor": 0,
+"wide": 9.0,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1713.2,
+"z": -2698.6,
+"id": null,
+"name": "Exotica Elite",
+"kind": "tourism=hotel",
+"floor": 6,
+"wide": 3.1,
+"colors": [
+"dark grey",
+"orange"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1708.9,
+"z": -2712.1,
+"id": "w339719385",
+"name": "Muscle Prozone",
+"kind": "shop=nutrition_supplements",
+"floor": 1,
+"wide": 3.0,
+"colors": [
+"blue",
+"white and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1712.5,
+"z": -2720.4,
+"id": "w339719384",
+"name": "Mr. Mac",
+"kind": "shop=computer",
+"floor": 1,
+"wide": 3.4,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1701.2,
+"z": -2764.7,
+"id": "w339719380",
+"name": "Town Fitness Pro Gym",
+"kind": "leisure=fitness_centre",
+"floor": 3,
+"wide": 7.5,
+"colors": [
+"white",
+"black"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1701.5,
+"z": -2761.2,
+"id": "w339719380",
+"name": "ApCare",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 7.2,
+"colors": [
+"grey",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1700.8,
+"z": -2769.0,
+"id": "w339719380",
+"name": "Godrej, Sree Ganesh Enterprises",
+"te": "గోద్రెజ్",
+"kind": "shop=hardware",
+"floor": 0,
+"wide": 9.1,
+"colors": [
+"magenta",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1700.1,
+"z": -2777.2,
+"id": "w339719380",
+"name": "Prem Ratan Family Dhaba",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 4.0,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1699.4,
+"z": -2784.4,
+"id": "w339719380",
+"name": "Star Patel Telecom",
+"kind": "shop=mobile_phone",
+"floor": 1,
+"wide": 2.7,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1699.8,
+"z": -2780.3,
+"id": "w339719380",
+"name": "BenQ",
+"kind": "shop=computer",
+"floor": 3,
+"wide": 3.7,
+"colors": [
+"purple",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1699.8,
+"z": -2780.0,
+"id": "w339719380",
+"name": "Prem Ratan Computers",
+"kind": "shop=computer",
+"floor": 0,
+"wide": 7.0,
+"colors": [
+"white",
+"red and blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1699.3,
+"z": -2785.8,
+"id": "w339719380",
+"name": "Mobile CCTV Camera",
+"kind": "shop=electronics",
+"floor": 0,
+"wide": 4.7,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1697.7,
+"z": -2842.0,
+"id": "w339719369",
+"name": "Balaji Wines",
+"te": "బాలాజీ వైన్స్",
+"kind": "shop=alcohol",
+"floor": 0,
+"wide": 19.2,
+"colors": [
+"cream",
+"dark blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1696.1,
+"z": -2856.0,
+"id": "w339719369",
+"name": "Srinivasa Speciality Clinics",
+"kind": "amenity=clinic",
+"floor": 1,
+"wide": 4.6,
+"colors": [
+"pale blue",
+"dark blue and orange"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1696.2,
+"z": -2854.9,
+"id": "w339719369",
+"name": "Bachelor's Zone",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 8.1,
+"colors": [
+"red",
+"silver"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1696.3,
+"z": -2854.2,
+"id": "w339719369",
+"name": "Sri Sai Balaji Furniture",
+"kind": "shop=furniture",
+"floor": 2,
+"wide": 3.5,
+"colors": [
+"white",
+"brown"
+],
+"seen": "2026-11",
+"sure": "no"
+},
+{
+"x": -1698.8,
+"z": -2803.2,
+"id": "w360232510",
+"name": "Kishore Arts Radium Flex & Vinyl",
+"kind": "shop=copyshop",
+"floor": 0,
+"wide": 2.0,
+"colors": [
+"white",
+"purple and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1698.4,
+"z": -2807.0,
+"id": "w360232510",
+"name": "B S Traders (Havells, Anchor Panasonic)",
+"te": "బి ఎస్ ట్రేడర్స్",
+"kind": "shop=electrical",
+"floor": 1,
+"wide": 5.2,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1696.9,
+"z": -2812.6,
+"id": "w339719376",
+"name": "Ashirvad pipes, B S Traders",
+"kind": "shop=hardware",
+"floor": 1,
+"wide": 4.8,
+"colors": [
+"pale blue",
+"white and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1696.9,
+"z": -2812.9,
+"id": "w339719376",
+"name": "M.I. Tent House",
+"kind": "shop=party",
+"floor": 0,
+"wide": 5.7,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1703.3,
+"z": -2823.7,
+"id": "w361361602",
+"name": "Shree Tulsi",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 6.0,
+"colors": [
+"dark green",
+"white"
+],
+"seen": "2026-11",
+"sure": "no"
+},
+{
+"x": -1702.8,
+"z": -2829.6,
+"id": "w361361602",
+"name": "Kurl-on Home",
+"kind": "shop=bed",
+"floor": 0,
+"wide": 5.3,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1699.0,
+"z": -2831.3,
+"id": "w339719369",
+"name": "Vi",
+"te": "వి",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 5.6,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1717.9,
+"z": -2864.7,
+"id": "w339718527",
+"name": "Boss Bucket Biryani",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 12.1,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1703.6,
+"z": -2864.5,
+"id": "w339719369",
+"name": "Boss Biryani and Catering",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 10.5,
+"colors": [
+"red",
+"yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1702.0,
+"z": -2864.3,
+"id": "w339719369",
+"name": "Vivo",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 5.1,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1707.3,
+"z": -2864.9,
+"id": "w339719369",
+"name": "Swapna Mobiles Sales & Service",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 5.1,
+"colors": [
+"dark grey",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1718.2,
+"z": -2862.3,
+"id": "w339718527",
+"name": "Mahalaxmi Mens Wear",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 6.2,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1700.6,
+"z": -2876.8,
+"id": null,
+"name": "Black & Blues furniture",
+"kind": "shop=furniture",
+"floor": 3,
+"wide": 10.7,
+"colors": [
+"brown",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1702.1,
+"z": -2880.4,
+"id": null,
+"name": "VLCC",
+"kind": "shop=beauty",
+"floor": 2,
+"wide": 4.2,
+"colors": [
+"purple",
+"white"
+],
+"seen": "2026-11",
+"sure": "no"
+},
+{
+"x": -1692.1,
+"z": -2898.0,
+"id": "w356252743",
+"name": "Krishna Dry Fruits & Spices",
+"kind": "shop=spices",
+"floor": 0,
+"wide": 9.8,
+"colors": [
+"orange",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1691.8,
+"z": -2900.1,
+"id": "w356252743",
+"name": "PR Digitals",
+"kind": "shop=photo",
+"floor": 2,
+"wide": 5.2,
+"colors": [
+"black",
+"yellow and white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1690.1,
+"z": -2913.5,
+"id": "w356253024",
+"name": "Sai Rudra Motor Driving School",
+"kind": "amenity=driving_school",
+"floor": 1,
+"wide": 2.9,
+"colors": [
+"dark blue",
+"yellow and white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1689.2,
+"z": -2919.0,
+"id": "w356253024",
+"name": "Manappuram Gold Loan",
+"te": "మణప్పురం బంగారం పై రుణాలు",
+"kind": "office=financial",
+"floor": 1,
+"wide": 8.2,
+"colors": [
+"yellow orange",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1689.7,
+"z": -2915.8,
+"id": "w356253024",
+"name": "Eerababu Palaav",
+"te": "ఈరబాబు పలావ్",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 5.6,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1688.9,
+"z": -2920.9,
+"id": "w356253024",
+"name": "Philips Lighting, Jagadamba Lights",
+"te": "జగదాంబ లైట్స్",
+"kind": "shop=lighting",
+"floor": 0,
+"wide": 4.8,
+"colors": [
+"white and blue",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1688.3,
+"z": -2925.0,
+"id": "w356253024",
+"name": "Lalith Kumar Devaram Jewellers",
+"kind": "shop=jewelry",
+"floor": 0,
+"wide": 4.3,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1690.0,
+"z": -2931.6,
+"id": "w357959367",
+"name": "Sri Laptop Solutions",
+"kind": "shop=computer",
+"floor": 1,
+"wide": 10.9,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1688.9,
+"z": -2932.0,
+"id": "w357959367",
+"name": "Titan, Singh Watch Co.",
+"kind": "shop=watches",
+"floor": 0,
+"wide": 5.6,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1690.9,
+"z": -2905.4,
+"id": "w356252743",
+"name": "Swathi Enterprises",
+"kind": "office=notary",
+"floor": 1,
+"wide": 2.3,
+"colors": [
+"red and black",
+"white and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1683.4,
+"z": -2960.4,
+"id": "w357959323",
+"name": "Asian Paints Colourideas, Subhash Traders",
+"te": "కలర్ ఐడియాస్ విత్ ఏషియన్ పేయింట్స్",
+"kind": "shop=paint",
+"floor": 0,
+"wide": 7.4,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1678.7,
+"z": -2978.7,
+"id": "w356510535",
+"name": "Rana Surgicals",
+"kind": "shop=medical_supply",
+"floor": 0,
+"wide": 2.7,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1678.9,
+"z": -2977.6,
+"id": "w356510535",
+"name": "Store IT Laptop Service",
+"kind": "shop=computer",
+"floor": 2,
+"wide": 5.3,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1678.6,
+"z": -2982.1,
+"id": "w356510730",
+"name": "Shiva Cloth Emporium",
+"te": "శివ క్లాత్ ఎంపోరియం",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 11.2,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1685.5,
+"z": -2996.0,
+"id": null,
+"name": "Sri Balaji Nemichand Mithai Bhandar",
+"te": "శ్రీ బాలాజీ నేమిచంద్ మిఠాయి భండార్",
+"kind": "shop=confectionery",
+"floor": 0,
+"wide": 21.2,
+"colors": [
+"white",
+"black"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1672.2,
+"z": -3002.3,
+"id": "w361361610",
+"name": "Suzuki, Gem Suzuki",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 7.5,
+"colors": [
+"grey",
+"blue and red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1684.3,
+"z": -3019.4,
+"id": "w356026804",
+"name": "Maruti Suzuki Arena Hitec City, Gem Motors",
+"te": "జెమ్ మోటార్స్",
+"kind": "shop=car",
+"floor": 1,
+"wide": 23.4,
+"colors": [
+"grey",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1676.5,
+"z": -3057.2,
+"id": "w356027014",
+"name": "HDFC Bank",
+"te": "హెచ్ డి ఎఫ్ సి బ్యాంక్",
+"kind": "amenity=bank",
+"floor": 0,
+"wide": 12.0,
+"colors": [
+"blue",
+"white and red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1676.5,
+"z": -3057.9,
+"id": "w356027014",
+"name": "FMS Dental Clinics",
+"kind": "amenity=dentist",
+"floor": 2,
+"wide": 15.2,
+"colors": [
+"dark brown",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1676.5,
+"z": -3057.9,
+"id": "w356027014",
+"name": "FMS Skin & Hair",
+"kind": "amenity=clinic",
+"floor": 1,
+"wide": 15.2,
+"colors": [
+"dark brown",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1676.8,
+"z": -3054.3,
+"id": "w356027014",
+"name": "Eye Level Learning Centre",
+"kind": "amenity=prep_school",
+"floor": 3,
+"wide": 7.5,
+"colors": [
+"white",
+"grey"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1669.2,
+"z": -3096.2,
+"id": "w356026699",
+"name": "MM Bike Service",
+"kind": "shop=motorcycle_repair",
+"floor": 1,
+"wide": 2.4,
+"colors": [
+"black",
+"white and red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1669.2,
+"z": -3099.7,
+"id": "w356026699",
+"name": "CEAT, M.M Car Take Wheel",
+"kind": "shop=tyres",
+"floor": 1,
+"wide": 5.5,
+"colors": [
+"white and blue",
+"white and orange"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1669.2,
+"z": -3105.0,
+"id": "w356026699",
+"name": "AJ Glass and Aluminium and UPVC Work",
+"kind": "shop=glaziery",
+"floor": 1,
+"wide": 4.3,
+"colors": [
+"black",
+"yellow and red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1669.2,
+"z": -3109.7,
+"id": "w356026699",
+"name": "Al Ain Bakers",
+"te": "అల్ ఎయిన్",
+"kind": "shop=bakery",
+"floor": 0,
+"wide": 4.3,
+"colors": [
+"dark brown",
+"white and orange"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1713.1,
+"z": -2713.6,
+"id": "w339719384",
+"name": "Mr. Mac, Macbooks iPhones Laptops",
+"kind": "shop=computer",
+"floor": 1,
+"wide": 6.2,
+"colors": [
+"black",
+"white and green"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1711.0,
+"z": -2724.8,
+"id": "w339719383",
+"name": "Jockey",
+"te": "జాకీ",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 5.8,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1710.3,
+"z": -2732.2,
+"id": "w339719383",
+"name": "Yonex, Sports Palace",
+"kind": "shop=sports",
+"floor": 1,
+"wide": 9.0,
+"colors": [
+"dark grey",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1710.4,
+"z": -2730.9,
+"id": "w339719383",
+"name": "Big C",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 6.2,
+"colors": [
+"dark blue",
+"white and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1710.3,
+"z": -2732.5,
+"id": "w339719383",
+"name": "Mi",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 2.4,
+"colors": [
+"orange",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1706.8,
+"z": -2739.9,
+"id": "w339719382",
+"name": "ApCare",
+"kind": "shop=mobile_phone",
+"floor": 1,
+"wide": 3.5,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1672.1,
+"z": -3124.2,
+"id": "w357768310",
+"name": "Wood Art",
+"kind": "craft=carpenter",
+"floor": 1,
+"wide": 7.0,
+"colors": [
+"pale grey",
+"dark"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1675.2,
+"z": -3136.8,
+"id": "w416900578",
+"name": "Fine Arts, Flex Printing",
+"kind": "shop=copyshop",
+"floor": 0,
+"wide": 11.5,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1675.2,
+"z": -3136.6,
+"id": "w416900578",
+"name": "Fine Arts",
+"kind": "shop=copyshop",
+"floor": 1,
+"wide": 11.3,
+"colors": [
+"grey",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1686.7,
+"z": -3156.5,
+"id": null,
+"name": "K.K. Toys & Gifts",
+"kind": "shop=toys",
+"floor": 0,
+"wide": 11.8,
+"colors": [
+"red",
+"yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1695.4,
+"z": -3181.5,
+"id": null,
+"name": "Vijaylaxmi Home Appliances",
+"te": "విజయలక్ష్మి హోమ్ అప్లయన్సెస్",
+"kind": "shop=houseware",
+"floor": 0,
+"wide": 20.9,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1692.1,
+"z": -3187.3,
+"id": null,
+"name": "Nirmal Kirana and General Store",
+"te": "నిర్మల్",
+"kind": "shop=convenience",
+"floor": 0,
+"wide": 1.6,
+"colors": [
+"white",
+"black"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1704.2,
+"z": -3215.9,
+"id": null,
+"name": "Rainbow Radium & Rexine Works",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 9.0,
+"colors": [
+"blue",
+"yellow and white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1713.3,
+"z": -3241.7,
+"id": null,
+"name": "Sri Balaji Bike Zone",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 5.7,
+"colors": [
+"blue",
+"yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1808.1,
+"z": -3400.6,
+"id": null,
+"name": "Jai Matha Di Enterprises, Wholesale & Retail",
+"kind": "shop=hardware",
+"floor": 0,
+"wide": 5.0,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1824.8,
+"z": -3421.7,
+"id": null,
+"name": "Axon Business Hotel",
+"kind": "tourism=hotel",
+"floor": 6,
+"wide": 1.2,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "no"
+},
+{
+"x": -1845.5,
+"z": -3452.4,
+"id": null,
+"name": "TotalEnergies Quartz Auto Services, Total RNS Motors",
+"te": "టోటల్ ఆర్ఎన్ఎస్ మోటార్స్",
+"kind": "shop=car_repair",
+"floor": 0,
+"wide": 32.2,
+"colors": [
+"white and red",
+"gold and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1877.8,
+"z": -3493.3,
+"id": null,
+"name": "Ideal Kitchen",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 15.1,
+"colors": [
+"brown",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1918.8,
+"z": -3549.7,
+"id": null,
+"name": "Fuel Box Indian Kitchen",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 12.9,
+"colors": [
+"black",
+"white and red"
+],
+"seen": "2026-04",
+"sure": "yes"
+},
+{
+"x": -1926.8,
+"z": -3559.2,
+"id": null,
+"name": "Venkataramana Motors, MAK car care",
+"kind": "shop=car_repair",
+"floor": 0,
+"wide": 21.3,
+"colors": [
+"blue",
+"white and yellow"
+],
+"seen": "2026-04",
+"sure": "yes"
+},
+{
+"x": -1911.7,
+"z": -3606.0,
+"id": null,
+"name": "M.A Electricals",
+"kind": "shop=electrical",
+"floor": 0,
+"wide": 4.6,
+"colors": [
+"white",
+"blue and red"
+],
+"seen": "2024-11",
+"sure": "yes"
+},
+{
+"x": -1905.8,
+"z": -3618.7,
+"id": "w356027113",
+"name": "Spotless Dry Cleaners",
+"kind": "shop=dry_cleaning",
+"floor": 0,
+"wide": 1.7,
+"colors": [
+"purple",
+"white and yellow"
+],
+"seen": "2024-11",
+"sure": "yes"
+},
+{
+"x": -1908.3,
+"z": -3621.4,
+"id": "w356027113",
+"name": "Bull Jeans",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 2.5,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2024-11",
+"sure": "yes"
+},
+{
+"x": -1909.3,
+"z": -3623.6,
+"id": "w356027113",
+"name": "Pan Mahal",
+"kind": "shop=tobacco",
+"floor": 0,
+"wide": 2.3,
+"colors": [
+"black",
+"white"
+],
+"seen": "2024-11",
+"sure": "yes"
+},
+{
+"x": -1908.3,
+"z": -3621.3,
+"id": "w356027113",
+"name": "Gadget Rebirth",
+"kind": "shop=mobile_phone",
+"floor": 1,
+"wide": 2.4,
+"colors": [
+"dark grey",
+"white and orange"
+],
+"seen": "2024-11",
+"sure": "yes"
+},
+{
+"x": -1905.8,
+"z": -3618.7,
+"id": "w356027113",
+"name": "Pigeon Network Solutions",
+"kind": "shop=electronics",
+"floor": 1,
+"wide": 1.3,
+"colors": [
+"white",
+"dark"
+],
+"seen": "2024-11",
+"sure": "yes"
+},
+{
+"x": -1905.9,
+"z": -3618.9,
+"id": "w356027113",
+"name": "Mahasree Prospera",
+"kind": "office=estate_agent",
+"floor": 2,
+"wide": 1.2,
+"colors": [
+"dark blue",
+"yellow and white"
+],
+"seen": "2024-11",
+"sure": "yes"
+},
+{
+"x": -1915.6,
+"z": -3631.0,
+"id": null,
+"name": "KAFF",
+"kind": "shop=kitchen",
+"floor": 1,
+"wide": 3.5,
+"colors": [
+"white",
+"black"
+],
+"seen": "2026-04",
+"sure": "yes"
+},
+{
+"x": -1921.0,
+"z": -3636.3,
+"id": null,
+"name": "UClean",
+"te": "యుక్లీన్",
+"kind": "shop=laundry",
+"floor": 1,
+"wide": 4.2,
+"colors": [
+"green",
+"white"
+],
+"seen": "2026-04",
+"sure": "yes"
+},
+{
+"x": -1920.9,
+"z": -3636.2,
+"id": null,
+"name": "Beauty Bravel",
+"kind": "shop=beauty",
+"floor": 2,
+"wide": 2.9,
+"colors": [
+"black",
+"gold"
+],
+"seen": "2026-04",
+"sure": "no"
+},
+{
+"x": -1920.8,
+"z": -3636.1,
+"id": null,
+"name": "Jockey",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 4.2,
+"colors": [
+"white",
+"black"
+],
+"seen": "2026-04",
+"sure": "yes"
+},
+{
+"x": -1921.9,
+"z": -3645.9,
+"id": "v8af9a1e18f",
+"name": "B. Bicha Reddy Pure Ghee Sweets, Cookies & Chat",
+"te": "బి. బిచ్చారెడ్డి",
+"kind": "shop=confectionery",
+"floor": 0,
+"wide": 11.4,
+"colors": [
+"yellow",
+"red"
+],
+"seen": "2026-04",
+"sure": "yes"
+},
+{
+"x": -1937.1,
+"z": -3706.5,
+"id": null,
+"name": "Sri Rama Pooja Store",
+"kind": "shop=religion",
+"floor": 0,
+"wide": 2.6,
+"colors": [
+"yellow",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1945.4,
+"z": -3717.5,
+"id": null,
+"name": "Sri Ayyappa Swamy Devalayam, Gopal Reddy Nagar",
+"te": "శ్రీ అయ్యప్ప స్వామి దేవాలయం, గోపాల్ రెడ్డి నగర్, కొండాపూర్",
+"kind": "amenity=place_of_worship",
+"floor": 0,
+"wide": 3.7,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1957.4,
+"z": -3753.1,
+"id": null,
+"name": "Radium & Rexine Works",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 6.2,
+"colors": [
+"cream",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1956.1,
+"z": -3757.3,
+"id": null,
+"name": "HKGN Tyre Puncher Shop",
+"kind": "shop=tyres",
+"floor": 0,
+"wide": 2.5,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1963.9,
+"z": -3765.1,
+"id": "w356026700",
+"name": "Ballantine's Liquor & Wine Ware House",
+"kind": "shop=alcohol",
+"floor": 1,
+"wide": 7.5,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1958.3,
+"z": -3742.5,
+"id": "w416874615",
+"name": "Manikanta Borewells",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 4.1,
+"colors": [
+"teal",
+"white"
+],
+"seen": "2026-10",
+"sure": "no"
+},
+{
+"x": -1965.7,
+"z": -3771.8,
+"id": null,
+"name": "Wines",
+"kind": "shop=alcohol",
+"floor": 1,
+"wide": 2.6,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1970.4,
+"z": -3793.3,
+"id": "w416874599",
+"name": "Kolkata House",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 1.8,
+"colors": [
+"dark green",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1981.2,
+"z": -3821.7,
+"id": "w356026045",
+"name": "Om Sai Ram Car Decors",
+"te": "ఓం సాయి రామ్ కార్ డెకార్స్",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 5.8,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1987.0,
+"z": -3824.0,
+"id": null,
+"name": "Car Decors",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 2.1,
+"colors": [
+"orange red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1985.1,
+"z": -3834.1,
+"id": null,
+"name": "MedPlus",
+"te": "మెడ్‌ప్లస్",
+"kind": "amenity=pharmacy",
+"floor": 0,
+"wide": 8.2,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1890.8,
+"z": -3720.2,
+"id": null,
+"name": "Govt. of Telangana Transport Department, Driving Test Tracks, Kondapur RTA",
+"kind": "office=government",
+"floor": 1,
+"wide": 10.7,
+"colors": [
+"white",
+"blue and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1889.5,
+"z": -3705.7,
+"id": null,
+"name": "Rehan Pan Shop",
+"kind": "shop=tobacco",
+"floor": 0,
+"wide": 2.6,
+"colors": [
+"black",
+"white and red"
+],
+"seen": "2026-04",
+"sure": "yes"
+},
+{
+"x": -1898.1,
+"z": -3694.4,
+"id": "v6409ee25a7",
+"name": "New Rainbow Radium & Rexine Works",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 2.1,
+"colors": [
+"blue",
+"red and yellow"
+],
+"seen": "2026-04",
+"sure": "yes"
+},
+{
+"x": -1898.0,
+"z": -3692.4,
+"id": "v6409ee25a7",
+"name": "Omsai Digital Photo Studio",
+"te": "ఓం సాయి డిజిటల్ ఫోటో స్టూడియో",
+"kind": "shop=photo",
+"floor": 0,
+"wide": 1.9,
+"colors": [
+"dark blue",
+"white and yellow"
+],
+"seen": "2026-04",
+"sure": "yes"
+},
+{
+"x": -1897.7,
+"z": -3689.6,
+"id": "v6409ee25a7",
+"name": "Standard Bike Point",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 2.5,
+"colors": [
+"white",
+"red and green"
+],
+"seen": "2026-04",
+"sure": "yes"
+},
+{
+"x": -1897.5,
+"z": -3687.5,
+"id": "v6409ee25a7",
+"name": "Sai Vinayaka Car Decors",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 2.0,
+"colors": [
+"white",
+"green and yellow"
+],
+"seen": "2026-04",
+"sure": "yes"
+},
+{
+"x": -1878.2,
+"z": -3671.0,
+"id": "ve3913418d6",
+"name": "Kolors",
+"kind": "shop=beauty",
+"floor": 1,
+"wide": 4.3,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1877.5,
+"z": -3666.8,
+"id": "ve3913418d6",
+"name": "Medigen Pharmacy",
+"kind": "amenity=pharmacy",
+"floor": 1,
+"wide": 3.9,
+"colors": [
+"green",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1876.7,
+"z": -3662.8,
+"id": "ve3913418d6",
+"name": "Okay Auto Parts",
+"kind": "shop=car_parts",
+"floor": 1,
+"wide": 4.1,
+"colors": [
+"dark blue",
+"yellow and white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1877.5,
+"z": -3667.0,
+"id": "ve3913418d6",
+"name": "SDR Tech Solutions",
+"kind": "shop=computer",
+"floor": 2,
+"wide": 4.2,
+"colors": [
+"white",
+"blue and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1877.4,
+"z": -3666.3,
+"id": "ve3913418d6",
+"name": "Blue Star",
+"kind": "shop=appliance",
+"floor": 3,
+"wide": 2.6,
+"colors": [
+"white and teal",
+"blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1878.2,
+"z": -3670.7,
+"id": "ve3913418d6",
+"name": "airtel",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 3.5,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1877.5,
+"z": -3666.9,
+"id": "ve3913418d6",
+"name": "DTDC",
+"kind": "amenity=courier",
+"floor": 0,
+"wide": 3.9,
+"colors": [
+"white",
+"blue and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1876.9,
+"z": -3663.5,
+"id": "ve3913418d6",
+"name": "Potential Labs",
+"kind": "shop=electronics",
+"floor": 0,
+"wide": 2.9,
+"colors": [
+"cream",
+"orange"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1878.5,
+"z": -3672.4,
+"id": "ve3913418d6",
+"name": "Jio",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 0.8,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1861.9,
+"z": -3649.8,
+"id": null,
+"name": "Smriti Fast Food",
+"kind": "amenity=fast_food",
+"floor": 0,
+"wide": 3.6,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1857.9,
+"z": -3648.2,
+"id": null,
+"name": "Super Battery Care, Sales & All Services",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 3.0,
+"colors": [
+"blue",
+"white and yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1852.4,
+"z": -3644.6,
+"id": null,
+"name": "Sri Raghavendra Weigh Bridge",
+"te": "శ్రీ రాఘవేంద్ర ధర్మ కాంటా",
+"kind": "amenity=weighbridge",
+"floor": 0,
+"wide": 6.2,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1847.7,
+"z": -3639.7,
+"id": null,
+"name": "Super Car Foam Wash",
+"kind": "amenity=car_wash",
+"floor": 0,
+"wide": 6.6,
+"colors": [
+"lilac",
+"white and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1844.2,
+"z": -3633.4,
+"id": null,
+"name": "New Hyderabad Electrical Works",
+"kind": "shop=electrical",
+"floor": 0,
+"wide": 7.4,
+"colors": [
+"white and red",
+"red and yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1850.0,
+"z": -3598.1,
+"id": "w356027100",
+"name": "Volkswagen Hitec City",
+"kind": "shop=car",
+"floor": 1,
+"wide": 11.8,
+"colors": [
+"light grey",
+"black and blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1848.2,
+"z": -3587.0,
+"id": "w356027100",
+"name": "Kia, Automotive Kia",
+"kind": "shop=car",
+"floor": 1,
+"wide": 8.9,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1833.7,
+"z": -3569.4,
+"id": "v51feda5e99",
+"name": "Pai International, Electronics Appliances Mobiles Laptops",
+"te": "పై ఇంటర్నేషనల్",
+"kind": "shop=electronics",
+"floor": 1,
+"wide": 17.7,
+"colors": [
+"orange",
+"white and dark blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1833.4,
+"z": -3568.7,
+"id": "v51feda5e99",
+"name": "Pai Parking",
+"kind": "amenity=parking",
+"floor": -1,
+"wide": 3.2,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1822.9,
+"z": -3543.6,
+"id": null,
+"name": "City Union Bank",
+"te": "సిటీ యూనియన్ బ్యాంక్",
+"kind": "amenity=bank",
+"floor": 1,
+"wide": 7.1,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1826.4,
+"z": -3544.5,
+"id": null,
+"name": "Hotel RMS Grands Luxury Rooms",
+"kind": "tourism=hotel",
+"floor": 0,
+"wide": 1.3,
+"colors": [
+"green",
+"yellow and white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1816.1,
+"z": -3526.4,
+"id": "v9f78a3e374",
+"name": "Palamuru Grill",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 9.8,
+"colors": [
+"brown",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1815.5,
+"z": -3525.0,
+"id": "v9f78a3e374",
+"name": "Bar",
+"kind": "amenity=bar",
+"floor": 1,
+"wide": 2.0,
+"colors": [
+"brown",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1811.2,
+"z": -3517.6,
+"id": null,
+"name": "Palamuru Grill Family Exclusive",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 3.5,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1813.5,
+"z": -3513.0,
+"id": null,
+"name": "Tea Point",
+"kind": "amenity=cafe",
+"floor": 0,
+"wide": 1.3,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1801.6,
+"z": -3499.2,
+"id": null,
+"name": "Mallikarjuna Sugar Cane Juice",
+"kind": "amenity=fast_food",
+"floor": 0,
+"wide": 3.2,
+"colors": [
+"green",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1806.0,
+"z": -3496.7,
+"id": "w157990584",
+"name": "Sri Vijaya Lakshmi Food Court, Tea Snacks Tiffins Meals",
+"kind": "amenity=food_court",
+"floor": 0,
+"wide": 9.3,
+"colors": [
+"dark red",
+"yellow and white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1761.1,
+"z": -3435.9,
+"id": "w1150750012",
+"name": "Dr. Paws, veterinary hospital",
+"te": "డా. పావ్స్",
+"kind": "amenity=veterinary",
+"floor": 1,
+"wide": 19.2,
+"colors": [
+"black",
+"white and orange"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1763.5,
+"z": -3439.7,
+"id": "w1150750012",
+"name": "Lenskart",
+"te": "లెన్స్‌కార్ట్",
+"kind": "shop=optician",
+"floor": 0,
+"wide": 10.6,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1757.4,
+"z": -3430.2,
+"id": "w1150750012",
+"name": "HDFC Bank",
+"te": "హెచ్ డి ఎఫ్ సి బ్యాంక్",
+"kind": "amenity=bank",
+"floor": 0,
+"wide": 11.8,
+"colors": [
+"dark blue",
+"white and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1728.0,
+"z": -3391.4,
+"id": "w1150750011",
+"name": "Star",
+"te": "స్టార్",
+"kind": "shop=supermarket",
+"floor": 0,
+"wide": 13.0,
+"colors": [
+"grey",
+"green and orange"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1730.9,
+"z": -3369.5,
+"id": null,
+"name": "GA Dental",
+"kind": "amenity=dentist",
+"floor": 1,
+"wide": 1.3,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1724.9,
+"z": -3353.8,
+"id": null,
+"name": "Mia by Tanishq",
+"kind": "shop=jewelry",
+"floor": 1,
+"wide": 4.8,
+"colors": [
+"pink",
+"cream"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1725.1,
+"z": -3353.9,
+"id": null,
+"name": "Hi-Tech Pan Shop",
+"kind": "shop=tobacco",
+"floor": 0,
+"wide": 1.6,
+"colors": [
+"yellow",
+"red and green"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1722.4,
+"z": -3352.5,
+"id": null,
+"name": "Chilla-e-Ghouse Azam Dastagir",
+"kind": "amenity=place_of_worship",
+"floor": 0,
+"wide": 4.2,
+"colors": [
+"green",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1716.4,
+"z": -3332.7,
+"id": null,
+"name": "Truflo by Hindware",
+"kind": "shop=hardware",
+"floor": 1,
+"wide": 3.0,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1716.3,
+"z": -3332.9,
+"id": null,
+"name": "Jai Matha Di Wood & Hardware",
+"kind": "shop=hardware",
+"floor": 0,
+"wide": 2.7,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1701.0,
+"z": -3320.1,
+"id": null,
+"name": "Hair Science Unisex Salon",
+"kind": "shop=hairdresser",
+"floor": 2,
+"wide": 9.1,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1702.4,
+"z": -3320.8,
+"id": null,
+"name": "Hyderabad ...",
+"kind": "amenity=fast_food",
+"floor": 0,
+"wide": 2.6,
+"colors": [
+"dark brown",
+"white"
+],
+"seen": "2026-10",
+"sure": "no"
+},
+{
+"x": -1691.5,
+"z": -3308.0,
+"id": null,
+"name": "Hyderabad Cafe",
+"kind": "amenity=cafe",
+"floor": 0,
+"wide": 3.3,
+"colors": [
+"black",
+"red and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1691.0,
+"z": -3300.5,
+"id": null,
+"name": "Om Sai Motors",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 3.9,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1692.4,
+"z": -3294.9,
+"id": null,
+"name": "Perfect Glass Shop",
+"kind": "shop=glaziery",
+"floor": 0,
+"wide": 1.6,
+"colors": [
+"grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1678.7,
+"z": -3279.8,
+"id": null,
+"name": "Vibrante Interio, The Furniture Store by Uttams",
+"kind": "shop=furniture",
+"floor": 5,
+"wide": 12.1,
+"colors": [
+"dark grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1679.2,
+"z": -3282.4,
+"id": null,
+"name": "Diamond Gift Handicrafts",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 10.7,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1678.9,
+"z": -3273.5,
+"id": null,
+"name": "Fathima Electricals",
+"kind": "shop=electrical",
+"floor": 0,
+"wide": 5.2,
+"colors": [
+"red",
+"yellow and white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1681.0,
+"z": -3267.6,
+"id": null,
+"name": "Carpets Home, Wallpapers & Flooring Mats",
+"kind": "shop=carpet",
+"floor": 0,
+"wide": 6.1,
+"colors": [
+"orange",
+"white and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1688.2,
+"z": -3294.3,
+"id": null,
+"name": "ShaSha Shandaar Shawarma",
+"kind": "amenity=fast_food",
+"floor": 1,
+"wide": 3.1,
+"colors": [
+"black",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1690.1,
+"z": -3295.3,
+"id": null,
+"name": "Tiffins",
+"kind": "amenity=fast_food",
+"floor": 0,
+"wide": 1.4,
+"colors": [
+"yellow",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1660.4,
+"z": -3239.2,
+"id": null,
+"name": "Aarthi Scans & Labs",
+"te": "ఆర్తి స్కాన్స్ & ల్యాబ్స్",
+"kind": "amenity=clinic",
+"floor": 1,
+"wide": 13.9,
+"colors": [
+"yellow",
+"green"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1660.4,
+"z": -3243.0,
+"id": null,
+"name": "Bata",
+"kind": "shop=shoes",
+"floor": 0,
+"wide": 7.9,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1660.9,
+"z": -3235.9,
+"id": null,
+"name": "GIVA",
+"kind": "shop=jewelry",
+"floor": 0,
+"wide": 6.1,
+"colors": [
+"grey brown",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1668.7,
+"z": -3257.1,
+"id": null,
+"name": "Super Car A/C",
+"kind": "shop=car_repair",
+"floor": 0,
+"wide": 6.1,
+"colors": [
+"grey",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1970.4,
+"z": -3793.3,
+"id": "w416874599",
+"name": "Kolkata House",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 1.7,
+"colors": [
+"dark green",
+"white and gold"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1956.7,
+"z": -3765.6,
+"id": "v0ec7ac00be",
+"name": "Ballantine's",
+"kind": "shop=alcohol",
+"floor": 0,
+"wide": 1.7,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1964.4,
+"z": -3775.9,
+"id": "w356026700",
+"name": "Liquor & Wine Ware House",
+"te": "లిక్కర్ & వైన్ వేర్‌హౌస్",
+"kind": "shop=alcohol",
+"floor": 0,
+"wide": 10.1,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1970.3,
+"z": -3803.6,
+"id": "w416874599",
+"name": "Western Factory Outlet",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 1.5,
+"colors": [
+"dark blue",
+"white and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1986.5,
+"z": -3831.4,
+"id": "w356027093",
+"name": "MedPlus",
+"te": "మెడ్‌ప్లస్",
+"kind": "amenity=pharmacy",
+"floor": 0,
+"wide": 14.0,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1986.5,
+"z": -3836.5,
+"id": "w356027093",
+"name": "Kanishk Restaurant & Bar A/C",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 3.9,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1986.5,
+"z": -3834.0,
+"id": "w356027093",
+"name": "Kanishk Multi Cuisine Restaurant",
+"kind": "amenity=restaurant",
+"floor": 2,
+"wide": 5.7,
+"colors": [
+"orange brown",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1981.3,
+"z": -3825.5,
+"id": "w356026045",
+"name": "Muthoot Finance",
+"te": "ముత్తూట్ ఫైనాన్స్",
+"kind": "amenity=bank",
+"floor": 1,
+"wide": 5.3,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1981.3,
+"z": -3825.5,
+"id": "w356026045",
+"name": "Om Sri Sai Ram Car Decors",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 5.3,
+"colors": [
+"pink red",
+"blue and white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1979.9,
+"z": -3821.1,
+"id": "v9e7f97e054",
+"name": "Om Sri Ram Car Decors",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 2.8,
+"colors": [
+"pink",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2009.4,
+"z": -3851.9,
+"id": "v5539a4636e",
+"name": "Aditya Pharmacy",
+"te": "ఆదిత్య ఫార్మసీ",
+"kind": "amenity=pharmacy",
+"floor": 0,
+"wide": 26.7,
+"colors": [
+"grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2008.6,
+"z": -3842.1,
+"id": "v5539a4636e",
+"name": "toothsi by MakeO",
+"kind": "amenity=dentist",
+"floor": 1,
+"wide": 6.6,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2008.6,
+"z": -3842.1,
+"id": "v5539a4636e",
+"name": "Apple International Dental",
+"kind": "amenity=dentist",
+"floor": 1,
+"wide": 11.2,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1992.4,
+"z": -3861.2,
+"id": "w416874597",
+"name": "Kolkata Food Plaza",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 7.5,
+"colors": [
+"yellow",
+"red and black"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2002.7,
+"z": -3879.6,
+"id": "w356026556",
+"name": "Unique Sign Boards",
+"kind": "craft=signmaker",
+"floor": 0,
+"wide": 5.6,
+"colors": [
+"black",
+"white, red and yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2003.0,
+"z": -3884.3,
+"id": "w356026556",
+"name": "Optimax Optics & Eye Clinic",
+"kind": "shop=optician",
+"floor": 0,
+"wide": 4.0,
+"colors": [
+"grey",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2003.2,
+"z": -3887.3,
+"id": "w356026556",
+"name": "M.J. Colour World",
+"kind": "shop=paint",
+"floor": 0,
+"wide": 3.8,
+"colors": [
+"cream pink",
+"grey and blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2003.2,
+"z": -3887.3,
+"id": "w356026556",
+"name": "Opus Paints",
+"kind": "shop=paint",
+"floor": 1,
+"wide": 3.4,
+"colors": [
+"cream",
+"black"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2018.5,
+"z": -3880.1,
+"id": "w416874541",
+"name": "Nest Living & Rooms",
+"kind": "tourism=hostel",
+"floor": 2,
+"wide": 5.7,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2013.5,
+"z": -3895.6,
+"id": "v32a96158a8",
+"name": "Neumex Full Circle",
+"kind": "shop=tyres",
+"floor": 0,
+"wide": 8.6,
+"colors": [
+"blue and red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2013.5,
+"z": -3896.1,
+"id": "v32a96158a8",
+"name": "Prakom",
+"kind": "shop=windows",
+"floor": 2,
+"wide": 3.8,
+"colors": [
+"glass",
+"red and white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2013.5,
+"z": -3895.5,
+"id": "v32a96158a8",
+"name": "CALI",
+"kind": "leisure=fitness_centre",
+"floor": 4,
+"wide": 7.2,
+"colors": [
+"dark grey",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2018.7,
+"z": -3906.2,
+"id": null,
+"name": "Sri Hanuman Men's PG",
+"kind": "tourism=hostel",
+"floor": 0,
+"wide": 2.4,
+"colors": [
+"dark blue",
+"yellow and white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2019.0,
+"z": -3906.9,
+"id": "w356026689",
+"name": "Splendid Car Accessories",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 4.5,
+"colors": [
+"black",
+"silver"
+],
+"seen": "2026-11",
+"sure": "likely"
+},
+{
+"x": -2020.2,
+"z": -3914.0,
+"id": "w356026689",
+"name": "Sri Hanshi Motors",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 7.4,
+"colors": [
+"white",
+"red and blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2020.7,
+"z": -3920.3,
+"id": "w356026888",
+"name": "Brahmani Boutique",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 3.8,
+"colors": [
+"white",
+"dark red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2021.7,
+"z": -3925.1,
+"id": "w356026888",
+"name": "New Asian Motors (Servo)",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 4.9,
+"colors": [
+"red",
+"yellow and white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2022.6,
+"z": -3929.3,
+"id": "w356026888",
+"name": "Amaron",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 4.6,
+"colors": [
+"black",
+"dark grey and white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2022.6,
+"z": -3929.3,
+"id": "w356026888",
+"name": "Prince Tailor",
+"kind": "shop=tailor",
+"floor": 0,
+"wide": 2.5,
+"colors": [
+"red",
+"yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2027.5,
+"z": -3941.1,
+"id": "w416874667",
+"name": "Fabrico Elite",
+"kind": "shop=laundry",
+"floor": 1,
+"wide": 5.8,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2032.1,
+"z": -3950.5,
+"id": "w356026210",
+"name": "Lalith Jewellery Gold and Silver",
+"kind": "shop=jewelry",
+"floor": 0,
+"wide": 7.9,
+"colors": [
+"grey",
+"brass"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2051.0,
+"z": -3981.1,
+"id": "vc98fcb4830",
+"name": "Sri Sai Annapurna Mess",
+"te": "శ్రీ సాయి అన్నపూర్ణ మెస్",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 14.9,
+"colors": [
+"red",
+"white on black"
+],
+"seen": "2026-11",
+"sure": "likely"
+},
+{
+"x": -2049.0,
+"z": -3983.7,
+"id": null,
+"name": "Sri Lalitha Devi Tiffins",
+"kind": "amenity=fast_food",
+"floor": 0,
+"wide": 3.2,
+"colors": [
+"orange",
+"yellow and green"
+],
+"seen": "2026-11",
+"sure": "likely"
+},
+{
+"x": -2062.0,
+"z": -4001.1,
+"id": "w356026486",
+"name": "Bajaj",
+"kind": "shop=motorcycle",
+"floor": 2,
+"wide": 21.3,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2061.3,
+"z": -3994.6,
+"id": "w356026486",
+"name": "Varun Group",
+"kind": "shop=motorcycle",
+"floor": 1,
+"wide": 13.5,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2063.9,
+"z": -4012.1,
+"id": "w356026486",
+"name": "Varun Group",
+"kind": "shop=motorcycle",
+"floor": 2,
+"wide": 4.1,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2070.6,
+"z": -4041.7,
+"id": "w356026686",
+"name": "Automobiles Junction",
+"kind": "shop=car",
+"floor": 0,
+"wide": 11.1,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2074.7,
+"z": -4048.8,
+"id": null,
+"name": "Royal Enfield",
+"te": "రాయల్ ఎన్‌ఫీల్డ్",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 13.7,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2074.6,
+"z": -4048.7,
+"id": null,
+"name": "Flying Flea",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 4.4,
+"colors": [
+"white",
+"teal"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2073.3,
+"z": -4066.6,
+"id": "ve8e5cf9d27",
+"name": "Landmark TVS",
+"te": "ల్యాండ్‌మార్క్ టీవీఎస్",
+"kind": "shop=motorcycle",
+"floor": 2,
+"wide": 14.1,
+"colors": [
+"grey",
+"red and blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2084.1,
+"z": -4073.9,
+"id": "w416862722",
+"name": "Vishnu Tools & Hardware",
+"kind": "shop=hardware",
+"floor": 0,
+"wide": 3.2,
+"colors": [
+"pink",
+"blue"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2084.9,
+"z": -4076.6,
+"id": "w416862722",
+"name": "Vishnu Electricals",
+"kind": "shop=electrical",
+"floor": 0,
+"wide": 8.9,
+"colors": [
+"dark blue",
+"yellow"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2083.6,
+"z": -4085.0,
+"id": "w416862654",
+"name": "Sai Ram Motors",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 3.9,
+"colors": [
+"white",
+"red"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2093.1,
+"z": -4091.0,
+"id": "w416862668",
+"name": "S Liquor Mart",
+"te": "ఎస్ లిక్కర్ మార్ట్",
+"kind": "shop=alcohol",
+"floor": 0,
+"wide": 18.0,
+"colors": [
+"dark green",
+"white"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2110.7,
+"z": -4116.1,
+"id": "w416873747",
+"name": "Toyota Genuine Parts, Bosch",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 38.1,
+"colors": [
+"white",
+"red"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2124.0,
+"z": -4112.3,
+"id": "w416873747",
+"name": "Mobil",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 8.6,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2108.8,
+"z": -4116.6,
+"id": "w416873747",
+"name": "My Spaces Luxury PG for Men",
+"kind": "tourism=hostel",
+"floor": 1,
+"wide": 29.4,
+"colors": [
+"white",
+"blue and red"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2103.5,
+"z": -4124.5,
+"id": "w356026366",
+"name": "Sheesham Wood Gallery",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 7.1,
+"colors": [
+"red",
+"white"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2101.3,
+"z": -4127.4,
+"id": "w356026366",
+"name": "Anchor by Panasonic",
+"kind": "shop=electrical",
+"floor": 0,
+"wide": 4.4,
+"colors": [
+"red",
+"white"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2105.6,
+"z": -4123.9,
+"id": "w356026366",
+"name": "Preethi",
+"kind": "office=yes",
+"floor": 2,
+"wide": 9.1,
+"colors": [
+"black",
+"white"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2100.9,
+"z": -4126.1,
+"id": "w356026366",
+"name": "Hotel SBR A/C Luxury Rooms",
+"kind": "tourism=hotel",
+"floor": 3,
+"wide": 4.0,
+"colors": [
+"black",
+"white"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2101.8,
+"z": -4125.0,
+"id": "w356026366",
+"name": "Yeshwanth P.G. Accommodation for Men",
+"kind": "tourism=hostel",
+"floor": 4,
+"wide": 7.7,
+"colors": [
+"white",
+"red and blue"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2104.5,
+"z": -4137.3,
+"id": "w416873460",
+"name": "K.A.S Fabrication",
+"kind": "craft=metal_construction",
+"floor": 0,
+"wide": 9.5,
+"colors": [
+"white",
+"red"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2106.8,
+"z": -4146.4,
+"id": "w416862672",
+"name": "Novelty Signs",
+"kind": "craft=signmaker",
+"floor": 0,
+"wide": 4.2,
+"colors": [
+"black",
+"white and orange"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2107.8,
+"z": -4149.5,
+"id": "w416862672",
+"name": "Retina",
+"kind": "shop=yes",
+"floor": 0,
+"wide": 4.5,
+"colors": [
+"orange",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2122.7,
+"z": -4150.3,
+"id": "w416862672",
+"name": "KNR Mutton & Chicken Mart",
+"kind": "shop=butcher",
+"floor": 0,
+"wide": 40,
+"colors": [
+"dark blue",
+"white and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2114.4,
+"z": -4167.2,
+"id": "v7230047ec0",
+"name": "Ramdev Glass Plywood & Hardware",
+"kind": "shop=doityourself",
+"floor": 0,
+"wide": 8.6,
+"colors": [
+"yellow",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2115.2,
+"z": -4174.3,
+"id": "w356026853",
+"name": "Sneha Chicken",
+"te": "స్నేహ",
+"kind": "shop=butcher",
+"floor": 0,
+"wide": 6.4,
+"colors": [
+"yellow and red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2116.2,
+"z": -4177.8,
+"id": "w356026853",
+"name": "Gyproc",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 3.0,
+"colors": [
+"cream",
+"gold"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2118.6,
+"z": -4184.9,
+"id": "w356026657",
+"name": "Imperial Multi-Cuisine Restaurant",
+"kind": "amenity=restaurant",
+"floor": 2,
+"wide": 15.5,
+"colors": [
+"cream",
+"red and green"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2117.4,
+"z": -4180.8,
+"id": "w356026657",
+"name": "Oben Electric",
+"te": "ఒబెన్ ఎలక్ట్రిక్",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 8.2,
+"colors": [
+"black",
+"silver"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2119.9,
+"z": -4189.1,
+"id": "w356026657",
+"name": "Imperial Restaurant",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 9.0,
+"colors": [
+"cream",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2124.6,
+"z": -4206.5,
+"id": "w416873634",
+"name": "Nawaz Machine Tools",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 2.9,
+"colors": [
+"yellow",
+"black"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2129.9,
+"z": -4232.3,
+"id": "w416873526",
+"name": "Saradhi's Photo Frames & Gifts",
+"kind": "shop=frame",
+"floor": 0,
+"wide": 3.7,
+"colors": [
+"dark brown",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2131.6,
+"z": -4236.3,
+"id": "w416873407",
+"name": "Mahalakshmi Hardware Sanitary Electrical & Paints",
+"kind": "shop=hardware",
+"floor": 0,
+"wide": 4.4,
+"colors": [
+"grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2131.0,
+"z": -4241.5,
+"id": "w416873371",
+"name": "Dhanlaxmi Enterprises",
+"kind": "shop=hardware",
+"floor": 0,
+"wide": 4.5,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2132.3,
+"z": -4247.4,
+"id": "w416873439",
+"name": "Radha Krishna Tyres",
+"kind": "shop=tyres",
+"floor": 0,
+"wide": 3.2,
+"colors": [
+"dark",
+"red"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2144.6,
+"z": -4262.4,
+"id": "w356027094",
+"name": "Impact Apple Care",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 3.0,
+"colors": [
+"black",
+"white and red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2145.8,
+"z": -4267.1,
+"id": "w356027094",
+"name": "Sunny Aquariums",
+"kind": "shop=pet",
+"floor": 0,
+"wide": 6.6,
+"colors": [
+"dark blue",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2147.0,
+"z": -4271.9,
+"id": "w356027094",
+"name": "Mobil",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 3.1,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2143.8,
+"z": -4259.2,
+"id": "w356027094",
+"name": "ASB",
+"kind": "office=yes",
+"floor": 0,
+"wide": 3.4,
+"colors": [
+"white",
+"green"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2147.0,
+"z": -4272.0,
+"id": "w356027094",
+"name": "Vihaari's Executive Womens PG",
+"kind": "tourism=hostel",
+"floor": 0,
+"wide": 2.6,
+"colors": [
+"yellow",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2144.8,
+"z": -4263.5,
+"id": "w356027094",
+"name": "Impact App Care",
+"kind": "shop=mobile_phone",
+"floor": 2,
+"wide": 4.2,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2145.8,
+"z": -4267.1,
+"id": "w356027094",
+"name": "Executive Womens PG",
+"kind": "tourism=hostel",
+"floor": 5,
+"wide": 2.3,
+"colors": [
+"dark blue",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2154.2,
+"z": -4282.1,
+"id": "w416873348",
+"name": "Design Concepts & Wood Craft",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 6.8,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2148.5,
+"z": -4284.8,
+"id": "ve8b2ec0627",
+"name": "DCF",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 2.2,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2152.1,
+"z": -4285.0,
+"id": "ve8b2ec0627",
+"name": "Artizen Glass Works",
+"kind": "craft=glaziery",
+"floor": 1,
+"wide": 4.7,
+"colors": [
+"dark blue",
+"gold"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2160.4,
+"z": -4301.6,
+"id": "w416873321",
+"name": "Festi Co Live PG",
+"kind": "tourism=hostel",
+"floor": 0,
+"wide": 2.1,
+"colors": [
+"black",
+"yellow and white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2155.6,
+"z": -4307.0,
+"id": "v657ffa1f07",
+"name": "Shanker Vijay Wood Suppliers",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 6.1,
+"colors": [
+"yellow",
+"red and blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2156.8,
+"z": -4311.2,
+"id": "v657ffa1f07",
+"name": "Namashvi Traders",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 2.3,
+"colors": [
+"pink",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2163.5,
+"z": -4319.5,
+"id": "v62e6e4b77d",
+"name": "Architect's Hub",
+"kind": "shop=interior_decoration",
+"floor": 0,
+"wide": 8.2,
+"colors": [
+"brown",
+"silver"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2163.7,
+"z": -4320.2,
+"id": "v62e6e4b77d",
+"name": "Dr. Swathi Dental Clinic",
+"te": "డా॥ స్వాతి దంత వైద్యశాల",
+"kind": "amenity=dentist",
+"floor": 1,
+"wide": 2.7,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2162.8,
+"z": -4317.1,
+"id": "v62e6e4b77d",
+"name": "Beauty Bar Unisex Salon",
+"kind": "shop=beauty",
+"floor": 2,
+"wide": 3.4,
+"colors": [
+"pink",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2181.3,
+"z": -4332.1,
+"id": "w356026061",
+"name": "M.R. Plywood & Hardware",
+"kind": "shop=doityourself",
+"floor": 0,
+"wide": 6.4,
+"colors": [
+"black",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2179.2,
+"z": -4325.9,
+"id": "w356026061",
+"name": "Nagina Electrical Works",
+"kind": "shop=electrical",
+"floor": 0,
+"wide": 5.8,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2181.2,
+"z": -4331.9,
+"id": "w356026061",
+"name": "Rehaan Turning Works",
+"kind": "craft=metal_construction",
+"floor": 0,
+"wide": 6.6,
+"colors": [
+"purple",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2185.9,
+"z": -4354.3,
+"id": "w417195525",
+"name": "Bismillah Hotel",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 7.0,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2187.3,
+"z": -4354.9,
+"id": null,
+"name": "Trust Motors",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 2.5,
+"colors": [
+"black",
+"orange"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2196.2,
+"z": -4363.8,
+"id": "w417195451",
+"name": "Nilkamal Sleep",
+"kind": "shop=bed",
+"floor": 0,
+"wide": 4.4,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2200.2,
+"z": -4366.7,
+"id": "w417195451",
+"name": "Fast Watch Co.",
+"kind": "shop=watches",
+"floor": 0,
+"wide": 3.9,
+"colors": [
+"black",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2198.0,
+"z": -4372.6,
+"id": "w417195643",
+"name": "Hyderabad Bake House",
+"kind": "shop=bakery",
+"floor": 0,
+"wide": 4.3,
+"colors": [
+"maroon",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2205.3,
+"z": -4372.8,
+"id": "w417195643",
+"name": "Hyderabad Bake House",
+"kind": "shop=bakery",
+"floor": 1,
+"wide": 7.1,
+"colors": [
+"maroon",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2205.9,
+"z": -4372.6,
+"id": "w417195643",
+"name": "Apna Tea House",
+"kind": "amenity=cafe",
+"floor": 0,
+"wide": 2.5,
+"colors": [
+"green",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2209.3,
+"z": -4373.1,
+"id": "w356027070",
+"name": "Limra",
+"kind": "shop=yes",
+"floor": 0,
+"wide": 2.9,
+"colors": [
+"green",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2218.6,
+"z": -4393.8,
+"id": "w416873387",
+"name": "Royal Bawarchi Multicuisine Restaurant",
+"te": "రాయల్ బావర్చి",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 22.1,
+"colors": [
+"red",
+"silver and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2214.8,
+"z": -4394.8,
+"id": "vd7715c5659",
+"name": "Royal Tea Time",
+"kind": "amenity=cafe",
+"floor": 0,
+"wide": 11.0,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2208.9,
+"z": -4396.6,
+"id": "vd7715c5659",
+"name": "Royal Pan Parlour",
+"kind": "shop=tobacco",
+"floor": 0,
+"wide": 3.9,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2217.6,
+"z": -4394.9,
+"id": "w416873339",
+"name": "Chicken & Mutton Center",
+"kind": "shop=butcher",
+"floor": 0,
+"wide": 7.2,
+"colors": [
+"teal",
+"cream"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2224.9,
+"z": -4412.7,
+"id": "w416873556",
+"name": "TVS Tyres",
+"kind": "shop=tyres",
+"floor": 0,
+"wide": 5.3,
+"colors": [
+"white and teal",
+"black"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2228.3,
+"z": -4417.1,
+"id": "w416873246",
+"name": "S.K. Auto Works",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 4.1,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2229.6,
+"z": -4421.2,
+"id": "w416873246",
+"name": "Bigg Best Glass & Aluminium Work",
+"kind": "craft=glaziery",
+"floor": 0,
+"wide": 4.2,
+"colors": [
+"black",
+"white and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2230.3,
+"z": -4423.7,
+"id": "w416873246",
+"name": "MSB Furniture",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 2.9,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2252.4,
+"z": -4439.0,
+"id": "w416873507",
+"name": "Ideal Banquet Hall",
+"kind": "amenity=events_venue",
+"floor": 1,
+"wide": 7.8,
+"colors": [
+"black",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2252.4,
+"z": -4447.5,
+"id": null,
+"name": "OYO",
+"kind": "tourism=hotel",
+"floor": 2,
+"wide": 2.2,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2268.2,
+"z": -4451.6,
+"id": "w417169423",
+"name": "Nidhi Electronics",
+"kind": "shop=electronics",
+"floor": 1,
+"wide": 7.4,
+"colors": [
+"red orange",
+"white"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2266.0,
+"z": -4466.0,
+"id": "w355956990",
+"name": "Masjid-e-Qamar",
+"kind": "amenity=place_of_worship",
+"floor": 1,
+"wide": 4.1,
+"colors": [
+"wall",
+"grey letters"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2269.3,
+"z": -4487.4,
+"id": "v9ec15c5562",
+"name": "OYO Hotel O Hafizpet Railway Station",
+"kind": "tourism=hotel",
+"floor": 2,
+"wide": 4.6,
+"colors": [
+"red and dark grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2269.3,
+"z": -4487.4,
+"id": "v9ec15c5562",
+"name": "Hotel Noble Grand",
+"kind": "tourism=hotel",
+"floor": 1,
+"wide": 2.0,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2270.4,
+"z": -4490.8,
+"id": "v9ec15c5562",
+"name": "Al-Raza U-PVC Aluminium & Glass",
+"te": "అల్ రజా యూపీవీసీ అల్యూమినియం & గ్లాస్",
+"kind": "craft=window_construction",
+"floor": 0,
+"wide": 3.0,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2279.4,
+"z": -4497.7,
+"id": null,
+"name": "KGN",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 6.3,
+"colors": [
+"silver",
+"grey"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2277.4,
+"z": -4500.7,
+"id": "v8903cb9736",
+"name": "Fastrack Opticals",
+"kind": "shop=optician",
+"floor": 0,
+"wide": 2.1,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2278.1,
+"z": -4503.0,
+"id": "v8903cb9736",
+"name": "Nice Furnitures",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 2.7,
+"colors": [
+"yellow",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2279.8,
+"z": -4502.5,
+"id": "v8903cb9736",
+"name": "Digital LED Signage & Wall Paper",
+"kind": "craft=signmaker",
+"floor": 0,
+"wide": 8.6,
+"colors": [
+"black",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2285.9,
+"z": -4503.2,
+"id": "w416873760",
+"name": "Glass Work",
+"kind": "craft=glaziery",
+"floor": 0,
+"wide": 5.4,
+"colors": [
+"grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2296.6,
+"z": -4514.5,
+"id": null,
+"name": "Akbar Furniture Handcraft",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 7.0,
+"colors": [
+"brown",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2296.6,
+"z": -4521.0,
+"id": null,
+"name": "Star Art Al Barq",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 5.7,
+"colors": [
+"dark",
+"red"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2295.6,
+"z": -4524.6,
+"id": null,
+"name": "Malik Furniture",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 1.9,
+"colors": [
+"white",
+"black"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2298.1,
+"z": -4530.5,
+"id": "v8de7f1c29b",
+"name": "Tata X-Pres Fleet",
+"kind": "shop=car",
+"floor": 2,
+"wide": 7.6,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2298.9,
+"z": -4532.9,
+"id": "v8de7f1c29b",
+"name": "S.I. Shopping Bazar",
+"kind": "shop=general",
+"floor": -1,
+"wide": 3.2,
+"colors": [
+"red",
+"black"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2308.6,
+"z": -4553.9,
+"id": "v6930022323",
+"name": "Phoenix Hero",
+"te": "ఫీనిక్స్ హీరో",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 12.7,
+"colors": [
+"red and white",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2308.1,
+"z": -4551.6,
+"id": "v6930022323",
+"name": "The Big Daddy Hub",
+"kind": "leisure=yes",
+"floor": 1,
+"wide": 6.1,
+"colors": [
+"white",
+"dark"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2307.8,
+"z": -4550.6,
+"id": "v6930022323",
+"name": "AS Seat Cover",
+"kind": "shop=car_parts",
+"floor": -1,
+"wide": 3.0,
+"colors": [
+"dark blue",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2309.3,
+"z": -4556.9,
+"id": "v6930022323",
+"name": "Bismillah Auto Parts",
+"kind": "shop=car_parts",
+"floor": -1,
+"wide": 1.9,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2313.5,
+"z": -4564.9,
+"id": "v2d7eee9dcc",
+"name": "Yamaha Hot Wheels Automotive Pvt. Ltd.",
+"te": "హాట్ వీల్స్ ఆటోమోటివ్ ప్రై.లి.",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 10.9,
+"colors": [
+"dark grey",
+"red and white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2313.3,
+"z": -4564.3,
+"id": "v2d7eee9dcc",
+"name": "R.K. Foam & Fabrics",
+"kind": "shop=fabric",
+"floor": -1,
+"wide": 8.0,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2314.7,
+"z": -4569.5,
+"id": "v2d7eee9dcc",
+"name": "Blue Square",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 0.5,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2323.6,
+"z": -4576.0,
+"id": "w416989368",
+"name": "King Darbar Hotel",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 5.8,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2325.0,
+"z": -4581.6,
+"id": "w416989368",
+"name": "M.I. Enterprises",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 5.7,
+"colors": [
+"cream",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2326.8,
+"z": -4588.9,
+"id": "w416989368",
+"name": "MYK Laticrete, Harish Traders",
+"te": "హరీష్ ట్రేడర్స్",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 7.2,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2333.9,
+"z": -4599.4,
+"id": "w416989356",
+"name": "Marvel Homes",
+"kind": "office=estate_agent",
+"floor": 1,
+"wide": 4.8,
+"colors": [
+"white",
+"black"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2335.8,
+"z": -4606.1,
+"id": "w416990043",
+"name": "Body Flex",
+"kind": "leisure=fitness_centre",
+"floor": 3,
+"wide": 5.7,
+"colors": [
+"dark grey",
+"orange"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2335.8,
+"z": -4606.1,
+"id": "w416990043",
+"name": "FX Floorings",
+"kind": "shop=flooring",
+"floor": 2,
+"wide": 4.9,
+"colors": [
+"dark blue",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2337.0,
+"z": -4612.2,
+"id": "w416989397",
+"name": "Bismillah Tanveer Fabrication Works",
+"kind": "craft=metal_construction",
+"floor": 0,
+"wide": 4.4,
+"colors": [
+"teal",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2343.9,
+"z": -4630.6,
+"id": "v72b03c14be",
+"name": "B.K. Glass Hardware",
+"kind": "craft=glaziery",
+"floor": 0,
+"wide": 3.9,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1700.4,
+"z": -2530.2,
+"id": null,
+"name": "Harsha Toyota (sign tower)",
+"kind": "shop=car",
+"floor": 3,
+"wide": 3.2,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1645.8,
+"z": -2598.2,
+"id": "w1067895333",
+"name": "Coforge Public Library",
+"kind": "amenity=library",
+"floor": 8,
+"wide": 7.4,
+"colors": [
+"dark blue",
+"white and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1652.8,
+"z": -2579.6,
+"id": "w1067895333",
+"name": "KONE",
+"kind": "office=company",
+"floor": 8,
+"wide": 4.8,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1651.2,
+"z": -2583.9,
+"id": "w1067895333",
+"name": "Proliant Data",
+"kind": "office=company",
+"floor": 7,
+"wide": 4.1,
+"colors": [
+"blue glass",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1645.8,
+"z": -2598.2,
+"id": "w1067895333",
+"name": "Mudals Technologies",
+"kind": "office=company",
+"floor": 4,
+"wide": 7.1,
+"colors": [
+"blue glass",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1652.8,
+"z": -2579.6,
+"id": "w1067895333",
+"name": "Innocito",
+"kind": "office=company",
+"floor": 3,
+"wide": 5.6,
+"colors": [
+"blue glass",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1647.2,
+"z": -2594.5,
+"id": "w1067895333",
+"name": "Hettich Experience Centre",
+"kind": "shop=hardware",
+"floor": 1,
+"wide": 12.4,
+"colors": [
+"dark grey",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1651.4,
+"z": -2583.5,
+"id": "w1067895333",
+"name": "L V Prasad Eye Institute",
+"kind": "amenity=clinic",
+"floor": 1,
+"wide": 6.7,
+"colors": [
+"dark green",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1647.2,
+"z": -2594.5,
+"id": "w1067895333",
+"name": "Tribhovandas Bhimji Zaveri",
+"kind": "shop=jewelry",
+"floor": 0,
+"wide": 12.1,
+"colors": [
+"beige",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1674.0,
+"z": -2598.6,
+"id": null,
+"name": "Nalli",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 1.0,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1672.0,
+"z": -2619.7,
+"id": null,
+"name": "Jai Sri Ram Tea Point",
+"kind": "amenity=cafe",
+"floor": 0,
+"wide": 1.2,
+"colors": [
+"red",
+"white and yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1665.2,
+"z": -2637.6,
+"id": "w361548618",
+"name": "Be Unique Salon",
+"kind": "shop=beauty",
+"floor": 1,
+"wide": 5.0,
+"colors": [
+"white",
+"teal and grey"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1665.2,
+"z": -2637.8,
+"id": "w361548618",
+"name": "KSR Eyecare",
+"kind": "shop=optician",
+"floor": 0,
+"wide": 5.7,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1665.3,
+"z": -2656.4,
+"id": "w361548615",
+"name": "Mandi Zone",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 11.5,
+"colors": [
+"black",
+"white and gold"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1665.3,
+"z": -2657.8,
+"id": "w361548615",
+"name": "Sway Beast Fitness",
+"kind": "leisure=fitness_centre",
+"floor": 2,
+"wide": 7.1,
+"colors": [
+"dark grey",
+"white"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1665.3,
+"z": -2657.4,
+"id": "w361548615",
+"name": "Honda",
+"te": "హోండా",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 24.1,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1665.2,
+"z": -2658.2,
+"id": "w361548615",
+"name": "Marichi Bar & Bistro, The Sky Breeze",
+"kind": "amenity=bar",
+"floor": 5,
+"wide": 3.7,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-09",
+"sure": "no"
+},
+{
+"x": -1665.1,
+"z": -2677.1,
+"id": null,
+"name": "Bejawada restaurant (first word unread)",
+"te": "బెజవాడ",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 7.2,
+"colors": [
+"red",
+"yellow and black"
+],
+"seen": "2026-09",
+"sure": "no"
+},
+{
+"x": -1678.7,
+"z": -2694.2,
+"id": null,
+"name": "Hotel Green Leaf",
+"kind": "tourism=hotel",
+"floor": 0,
+"wide": 2.5,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1674.3,
+"z": -2708.2,
+"id": "w357959371",
+"name": "Bosch, Monika Steel Centre",
+"kind": "shop=houseware",
+"floor": 1,
+"wide": 2.8,
+"colors": [
+"white and grey",
+"red"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1674.6,
+"z": -2704.1,
+"id": "w357959371",
+"name": "Cello, Monika Steel Centre",
+"kind": "shop=houseware",
+"floor": 1,
+"wide": 3.4,
+"colors": [
+"grey",
+"red"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1674.3,
+"z": -2708.3,
+"id": "w357959371",
+"name": "realme",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 2.4,
+"colors": [
+"yellow",
+"grey"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1674.5,
+"z": -2706.4,
+"id": "w357959371",
+"name": "Key Lock Expert",
+"kind": "craft=key_cutter",
+"floor": 0,
+"wide": 1.2,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1675.0,
+"z": -2698.8,
+"id": "w357959371",
+"name": "a-one Tea Company",
+"te": "ఏ-వన్",
+"kind": "shop=tea",
+"floor": 0,
+"wide": 2.9,
+"colors": [
+"dark red",
+"white"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1675.2,
+"z": -2696.2,
+"id": "w357959371",
+"name": "Castrol",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 2.4,
+"colors": [
+"green and white",
+"red"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1675.4,
+"z": -2694.0,
+"id": "w357959371",
+"name": "Vega, Axor helmets",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 1.9,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1674.0,
+"z": -2711.8,
+"id": "w357959371",
+"name": "Dr. Meera Rao, diagnostic centre (old painted board)",
+"kind": "amenity=clinic",
+"floor": 1,
+"wide": 4.2,
+"colors": [
+"faded blue",
+"white"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1664.5,
+"z": -2726.7,
+"id": "w357959371",
+"name": "Samsung",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 6.2,
+"colors": [
+"dark grey",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1655.7,
+"z": -2710.1,
+"id": "w186643391",
+"name": "Khyathi Hotels",
+"kind": "tourism=hotel",
+"floor": 5,
+"wide": 2.9,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-09",
+"sure": "yes"
+},
+{
+"x": -1661.7,
+"z": -2733.6,
+"id": null,
+"name": "Ramraj Cotton",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 9.9,
+"colors": [
+"green",
+"yellow and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1661.4,
+"z": -2737.5,
+"id": null,
+"name": "Vyana Wellness",
+"kind": "shop=beauty",
+"floor": 1,
+"wide": 3.4,
+"colors": [
+"green",
+"white"
+],
+"seen": "2026-11",
+"sure": "no"
+},
+{
+"x": -1658.1,
+"z": -2760.5,
+"id": null,
+"name": "vivo",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 7.6,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1658.7,
+"z": -2756.8,
+"id": null,
+"name": "Punjabi Affair",
+"te": "పంజాబీ అఫైర్",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 12.0,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1660.4,
+"z": -2745.9,
+"id": null,
+"name": "Desi Madrasi",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 7.1,
+"colors": [
+"brown",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1661.3,
+"z": -2740.4,
+"id": null,
+"name": "Desi Madrasi (upright sign)",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 3.1,
+"colors": [
+"dark brown",
+"gold and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1655.9,
+"z": -2772.3,
+"id": null,
+"name": "Clove Dental",
+"te": "క్లోవ్",
+"kind": "amenity=dentist",
+"floor": 1,
+"wide": 7.9,
+"colors": [
+"brown",
+"red and white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1656.1,
+"z": -2771.2,
+"id": null,
+"name": "m2m Women's Clinic",
+"kind": "amenity=clinic",
+"floor": 0,
+"wide": 9.4,
+"colors": [
+"lilac",
+"purple"
+],
+"seen": "2026-11",
+"sure": "no"
+},
+{
+"x": -1654.0,
+"z": -2793.8,
+"id": "w186643392",
+"name": "Bajaj Electronics",
+"kind": "shop=electronics",
+"floor": 0,
+"wide": 21.1,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1653.6,
+"z": -2802.3,
+"id": "w186643392",
+"name": "Indian Bank",
+"te": "ఇండియన్ బ్యాంక్",
+"kind": "amenity=bank",
+"floor": 1,
+"wide": 12.6,
+"colors": [
+"blue",
+"white and yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1654.1,
+"z": -2791.6,
+"id": "w186643392",
+"name": "Karan PG & Serviced Apartments",
+"kind": "tourism=guest_house",
+"floor": 3,
+"wide": 7.3,
+"colors": [
+"grey",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1654.1,
+"z": -2791.8,
+"id": "w186643392",
+"name": "OYO",
+"kind": "tourism=hotel",
+"floor": 2,
+"wide": 5.0,
+"colors": [
+"maroon",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1649.3,
+"z": -2822.3,
+"id": "w186643389",
+"name": "Croma",
+"te": "క్రోమా",
+"kind": "shop=electronics",
+"floor": 0,
+"wide": 26.8,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1649.2,
+"z": -2822.6,
+"id": "w186643389",
+"name": "Gismat Arabic Jail Mandi",
+"kind": "amenity=restaurant",
+"floor": 3,
+"wide": 9.5,
+"colors": [
+"brown",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1649.2,
+"z": -2825.5,
+"id": "w186643389",
+"name": "Siri Dental",
+"kind": "amenity=dentist",
+"floor": 2,
+"wide": 7.1,
+"colors": [
+"dark grey",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1649.0,
+"z": -2831.8,
+"id": "w186643389",
+"name": "Glam On",
+"kind": "shop=beauty",
+"floor": 2,
+"wide": 5.4,
+"colors": [
+"white",
+"black"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1649.0,
+"z": -2832.5,
+"id": "w186643389",
+"name": "State Bank of India ATM",
+"kind": "amenity=bank",
+"floor": 1,
+"wide": 5.4,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1648.9,
+"z": -2834.9,
+"id": "w186643389",
+"name": "Oxy Dental",
+"kind": "amenity=dentist",
+"floor": 4,
+"wide": 2.6,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1648.8,
+"z": -2840.1,
+"id": "w186643389",
+"name": "The Punjabis Swag",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 3.3,
+"colors": [
+"black",
+"yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1644.7,
+"z": -2853.1,
+"id": null,
+"name": "Ratnadeep",
+"kind": "shop=supermarket",
+"floor": 0,
+"wide": 21.7,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1642.6,
+"z": -2866.0,
+"id": null,
+"name": "HealthKart",
+"kind": "shop=nutrition_supplements",
+"floor": 0,
+"wide": 4.2,
+"colors": [
+"white",
+"black and teal"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1645.8,
+"z": -2846.4,
+"id": null,
+"name": "Lucid Medical Diagnostics",
+"kind": "amenity=clinic",
+"floor": 1,
+"wide": 6.6,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1644.7,
+"z": -2853.2,
+"id": null,
+"name": "Lakme Salon",
+"te": "లాక్మే సెలూన్",
+"kind": "shop=beauty",
+"floor": 1,
+"wide": 7.3,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1645.2,
+"z": -2850.1,
+"id": null,
+"name": "Sree Fertility Centre",
+"kind": "amenity=clinic",
+"floor": 2,
+"wide": 8.2,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1645.1,
+"z": -2850.7,
+"id": null,
+"name": "Eledent International",
+"kind": "amenity=dentist",
+"floor": 3,
+"wide": 10.8,
+"colors": [
+"grey",
+"white and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1643.5,
+"z": -2860.6,
+"id": null,
+"name": "Dr. Kumar's Skin, Hair Transplant, Laser",
+"kind": "amenity=clinic",
+"floor": 3,
+"wide": 7.2,
+"colors": [
+"white",
+"purple"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1638.7,
+"z": -2882.4,
+"id": "w361548616",
+"name": "Reliance Digital",
+"te": "డిజిటల్",
+"kind": "shop=electronics",
+"floor": 1,
+"wide": 18.3,
+"colors": [
+"red",
+"blue and white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1638.5,
+"z": -2883.6,
+"id": "w361548616",
+"name": "Livin Interiors",
+"kind": "shop=interior_decoration",
+"floor": 3,
+"wide": 16.9,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1638.2,
+"z": -2885.5,
+"id": "w361548616",
+"name": "Laparoscopy & Laser Clinics",
+"kind": "amenity=clinic",
+"floor": 4,
+"wide": 15.7,
+"colors": [
+"teal",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1631.8,
+"z": -2923.7,
+"id": null,
+"name": "Vijay Sales",
+"te": "విజయ్ సేల్స్",
+"kind": "shop=electronics",
+"floor": 0,
+"wide": 21.2,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1630.5,
+"z": -2931.8,
+"id": null,
+"name": "Regus",
+"kind": "office=coworking",
+"floor": 3,
+"wide": 4.0,
+"colors": [
+"dark grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1630.5,
+"z": -2931.6,
+"id": null,
+"name": "Define Salons",
+"kind": "shop=beauty",
+"floor": 4,
+"wide": 3.7,
+"colors": [
+"white",
+"red and black"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1630.5,
+"z": -2932.1,
+"id": null,
+"name": "Sri Chaitanya Academy",
+"kind": "amenity=school",
+"floor": 3,
+"wide": 4.2,
+"colors": [
+"yellow",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1630.4,
+"z": -2932.5,
+"id": null,
+"name": "Avis Hospitals",
+"te": "ఎవిస్ హాస్పిటల్స్",
+"kind": "amenity=clinic",
+"floor": 2,
+"wide": 4.2,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1630.4,
+"z": -2932.6,
+"id": null,
+"name": "Iswarya Fertility",
+"kind": "amenity=clinic",
+"floor": 1,
+"wide": 4.2,
+"colors": [
+"white",
+"maroon and blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1635.2,
+"z": -2901.9,
+"id": null,
+"name": "CaratLane",
+"te": "క్యారట్‌లేన్",
+"kind": "shop=jewelry",
+"floor": 0,
+"wide": 8.1,
+"colors": [
+"black",
+"white and pink"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1635.2,
+"z": -2902.0,
+"id": null,
+"name": "Avis Vascular Centre",
+"kind": "amenity=clinic",
+"floor": 1,
+"wide": 7.8,
+"colors": [
+"glass",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1621.2,
+"z": -3040.7,
+"id": null,
+"name": "Amritsari Aangan",
+"kind": "amenity=restaurant",
+"floor": 5,
+"wide": 12.4,
+"colors": [
+"dark red",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1621.8,
+"z": -3031.9,
+"id": null,
+"name": "Bhale Bhanti Bhojanam",
+"te": "భలేబంతి భోజనం",
+"kind": "amenity=restaurant",
+"floor": 3,
+"wide": 7.4,
+"colors": [
+"red",
+"yellow and green"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1621.9,
+"z": -3031.1,
+"id": null,
+"name": "Barbeque Holic",
+"kind": "amenity=restaurant",
+"floor": 2,
+"wide": 6.4,
+"colors": [
+"brown",
+"white and gold"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1621.5,
+"z": -3035.8,
+"id": null,
+"name": "The Yellow (last word unread)",
+"kind": "shop=yes",
+"floor": 2,
+"wide": 7.1,
+"colors": [
+"black",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "no"
+},
+{
+"x": -1622.0,
+"z": -3030.0,
+"id": null,
+"name": "Treya Aesthetics",
+"kind": "amenity=clinic",
+"floor": 2,
+"wide": 4.6,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1622.5,
+"z": -3023.1,
+"id": null,
+"name": "Arugu Telugu Kitchen",
+"te": "అరుగు",
+"kind": "amenity=restaurant",
+"floor": 2,
+"wide": 7.5,
+"colors": [
+"maroon",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1622.2,
+"z": -3026.1,
+"id": null,
+"name": "Platina Dental",
+"kind": "amenity=dentist",
+"floor": 1,
+"wide": 4.7,
+"colors": [
+"black",
+"orange and white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1621.5,
+"z": -3036.0,
+"id": null,
+"name": "Limelight",
+"kind": "shop=jewelry",
+"floor": 0,
+"wide": 5.1,
+"colors": [
+"dark purple",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1621.0,
+"z": -3042.4,
+"id": null,
+"name": "Unlimited Premium Italian Buffet",
+"kind": "amenity=restaurant",
+"floor": 2,
+"wide": 5.9,
+"colors": [
+"blue",
+"white and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1623.2,
+"z": -3013.8,
+"id": null,
+"name": "Subbarao Military Hotel",
+"kind": "amenity=restaurant",
+"floor": 3,
+"wide": 5.6,
+"colors": [
+"dark red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1625.0,
+"z": -2988.6,
+"id": null,
+"name": "Aukera",
+"kind": "shop=jewelry",
+"floor": 0,
+"wide": 7.5,
+"colors": [
+"beige",
+"dark grey"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1624.5,
+"z": -2996.3,
+"id": null,
+"name": "Fuhreng (letters partly hidden)",
+"kind": "shop=yes",
+"floor": 0,
+"wide": 7.8,
+"colors": [
+"light blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "no"
+},
+{
+"x": -1605.8,
+"z": -3096.4,
+"id": "w700071235",
+"name": "Asian Transcare Rehabilitation Center",
+"kind": "amenity=clinic",
+"floor": 4,
+"wide": 12.4,
+"colors": [
+"white",
+"blue and green"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -1640.9,
+"z": -3190.9,
+"id": null,
+"name": "The Altruist Business Hotel",
+"kind": "tourism=hotel",
+"floor": 1,
+"wide": 2.7,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1633.2,
+"z": -3171.4,
+"id": null,
+"name": "Aloki Nails & Lashes",
+"kind": "shop=beauty",
+"floor": 1,
+"wide": 2.9,
+"colors": [
+"purple",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1633.1,
+"z": -3172.6,
+"id": null,
+"name": "Prazer's Pet Hospital",
+"kind": "amenity=veterinary",
+"floor": 0,
+"wide": 4.5,
+"colors": [
+"yellow",
+"red and blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1637.6,
+"z": -3160.7,
+"id": null,
+"name": "VK Dental Implant Centre",
+"kind": "amenity=dentist",
+"floor": 1,
+"wide": 2.2,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1637.8,
+"z": -3160.4,
+"id": null,
+"name": "Exide Care",
+"te": "ఎక్సైడ్",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 4.0,
+"colors": [
+"red",
+"white and yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1942.7,
+"z": -3857.5,
+"id": null,
+"name": "GHMC",
+"kind": "office=government",
+"floor": 0,
+"wide": 1.3,
+"colors": [
+"white",
+"green"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1965.1,
+"z": -3919.4,
+"id": null,
+"name": "Chandra Rajeswara Rao Foundation",
+"te": "చండ్ర రాజేశ్వర రావు ఫౌండేషన్",
+"kind": "amenity=social_facility",
+"floor": 1,
+"wide": 7.8,
+"colors": [
+"white",
+"blue and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1968.2,
+"z": -3939.0,
+"id": null,
+"name": "C.R. Foundation Health Centre",
+"te": "సి.ఆర్. ఫౌండేషన్",
+"kind": "amenity=clinic",
+"floor": 0,
+"wide": 6.6,
+"colors": [
+"white",
+"red and blue"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1982.0,
+"z": -3954.2,
+"id": null,
+"name": "CR Pharmacy",
+"te": "సీఆర్ ఫార్మసీ",
+"kind": "amenity=pharmacy",
+"floor": 1,
+"wide": 4.0,
+"colors": [
+"maroon",
+"white and yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1991.7,
+"z": -3992.7,
+"id": null,
+"name": "Patel Steel & Cement Agencies",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 10.5,
+"colors": [
+"orange and blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2000.9,
+"z": -3998.3,
+"id": null,
+"name": "Shyams Ply and Laminates",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 6.8,
+"colors": [
+"grey",
+"brown"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1993.7,
+"z": -4001.5,
+"id": null,
+"name": "Aashiyana Ply",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 10.7,
+"colors": [
+"dark brown",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1995.5,
+"z": -4006.0,
+"id": null,
+"name": "Bhargavi Deluxe Mens PG",
+"kind": "tourism=hostel",
+"floor": 5,
+"wide": 6.3,
+"colors": [
+"purple",
+"yellow"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2000.8,
+"z": -4017.1,
+"id": null,
+"name": "Jaya Buildmart",
+"kind": "shop=doityourself",
+"floor": 1,
+"wide": 14.3,
+"colors": [
+"black",
+"white and red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -1999.3,
+"z": -4014.4,
+"id": null,
+"name": "OYO Town House",
+"kind": "tourism=hotel",
+"floor": 6,
+"wide": 5.5,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2008.8,
+"z": -4030.0,
+"id": null,
+"name": "Banjo's",
+"kind": "amenity=fast_food",
+"floor": 1,
+"wide": 3.4,
+"colors": [
+"black",
+"orange"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2005.6,
+"z": -4026.7,
+"id": null,
+"name": "Amaron",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 4.9,
+"colors": [
+"green",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2004.0,
+"z": -4025.2,
+"id": null,
+"name": "Men's Hostel",
+"kind": "tourism=hostel",
+"floor": 3,
+"wide": 2.3,
+"colors": [
+"white",
+"grey"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2020.3,
+"z": -4023.8,
+"id": null,
+"name": "Patel and Co, Somany Tiles",
+"te": "పటేల్ అండ్ కో",
+"kind": "shop=tiles",
+"floor": 0,
+"wide": 14.3,
+"colors": [
+"red and grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2027.0,
+"z": -4065.8,
+"id": null,
+"name": "Renault",
+"kind": "shop=car",
+"floor": 1,
+"wide": 10.0,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2022.5,
+"z": -4037.1,
+"id": null,
+"name": "S.V. Centring Supply",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 11.2,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2040.0,
+"z": -4074.7,
+"id": null,
+"name": "Fevicol",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 8.6,
+"colors": [
+"violet blue",
+"white"
+],
+"seen": "2024-12",
+"sure": "likely"
+},
+{
+"x": -2049.7,
+"z": -4098.0,
+"id": null,
+"name": "Royal Tent House",
+"kind": "shop=party",
+"floor": 0,
+"wide": 5.2,
+"colors": [
+"yellow",
+"red"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2055.7,
+"z": -4124.8,
+"id": null,
+"name": "Ambika Auto Parts",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 9.1,
+"colors": [
+"dark red",
+"yellow"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2063.8,
+"z": -4152.8,
+"id": null,
+"name": "Ather",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 7.0,
+"colors": [
+"black",
+"white"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2061.4,
+"z": -4146.9,
+"id": null,
+"name": "My Spaces Co-Living PG",
+"kind": "tourism=hostel",
+"floor": 2,
+"wide": 5.3,
+"colors": [
+"white",
+"blue and red"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2060.7,
+"z": -4145.2,
+"id": null,
+"name": "Airtel",
+"kind": "shop=mobile_phone",
+"floor": 0,
+"wide": 9.4,
+"colors": [
+"red",
+"white"
+],
+"seen": "2024-12",
+"sure": "yes"
+},
+{
+"x": -2074.8,
+"z": -4202.1,
+"id": null,
+"name": "Flash Car Zone",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 10.3,
+"colors": [
+"black",
+"white and red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2072.6,
+"z": -4192.7,
+"id": null,
+"name": "Linen Club",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 8.9,
+"colors": [
+"teal",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2073.0,
+"z": -4194.0,
+"id": null,
+"name": "Force Fitness Unisex Gym",
+"kind": "leisure=fitness_centre",
+"floor": 2,
+"wide": 7.7,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2085.3,
+"z": -4222.1,
+"id": null,
+"name": "Kumar Trading",
+"kind": "shop=houseware",
+"floor": 1,
+"wide": 6.5,
+"colors": [
+"light blue",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2085.4,
+"z": -4222.4,
+"id": null,
+"name": "Kumar Trading",
+"kind": "shop=houseware",
+"floor": 0,
+"wide": 6.5,
+"colors": [
+"cream",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2087.4,
+"z": -4229.6,
+"id": null,
+"name": "Vaarahi Textile & Sarees",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 3.9,
+"colors": [
+"maroon",
+"white"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2074.5,
+"z": -4247.6,
+"id": null,
+"name": "Comfort Co-Live",
+"kind": "tourism=hostel",
+"floor": 0,
+"wide": 4.9,
+"colors": [
+"white",
+"red and green"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2092.8,
+"z": -4246.7,
+"id": null,
+"name": "RV Gold Sheet Jewellers",
+"kind": "shop=jewelry",
+"floor": 0,
+"wide": 6.4,
+"colors": [
+"dark blue",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2090.3,
+"z": -4241.3,
+"id": null,
+"name": "Revivo",
+"kind": "shop=yes",
+"floor": 0,
+"wide": 5.3,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2095.3,
+"z": -4253.7,
+"id": null,
+"name": "Burjumen Mens Boutique",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 9.1,
+"colors": [
+"white",
+"black"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2099.4,
+"z": -4260.5,
+"id": null,
+"name": "Maruti Suzuki Genuine Parts",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 5.4,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2099.8,
+"z": -4261.9,
+"id": null,
+"name": "Pooja Power Tools, Powertex",
+"kind": "shop=hardware",
+"floor": -1,
+"wide": 6.0,
+"colors": [
+"white and red",
+"black and white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2094.0,
+"z": -4264.4,
+"id": null,
+"name": "Interior Boxx, Jyothi Plywood & Hardware",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 16.9,
+"colors": [
+"grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2105.7,
+"z": -4292.9,
+"id": null,
+"name": "Mobil Jai Automobiles",
+"te": "జై ఆటోమొబైల్స్",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 6.1,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2105.8,
+"z": -4293.0,
+"id": null,
+"name": "Naveen Traders",
+"kind": "shop=hardware",
+"floor": -1,
+"wide": 4.6,
+"colors": [
+"light blue",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2103.9,
+"z": -4288.2,
+"id": null,
+"name": "Laptop Service Center",
+"kind": "shop=computer",
+"floor": -1,
+"wide": 4.5,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2107.1,
+"z": -4298.9,
+"id": null,
+"name": "Navyug Traders",
+"kind": "shop=hardware",
+"floor": -1,
+"wide": 4.0,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2123.8,
+"z": -4322.7,
+"id": null,
+"name": "Mahindra Parts Shoppe, Rex Automobiles",
+"te": "మహీంద్రా",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 12.3,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2137.1,
+"z": -4347.4,
+"id": null,
+"name": "Jawa BSA Yezdi Motorcycles",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 11.0,
+"colors": [
+"black and red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2138.2,
+"z": -4348.5,
+"id": null,
+"name": "RS Techies PG Co-Living",
+"kind": "tourism=hostel",
+"floor": 4,
+"wide": 2.7,
+"colors": [
+"dark blue",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2137.8,
+"z": -4348.1,
+"id": null,
+"name": "Deccan Glass Center",
+"kind": "craft=glaziery",
+"floor": -1,
+"wide": 3.2,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2145.8,
+"z": -4361.6,
+"id": null,
+"name": "The Elysian Retreat",
+"kind": "tourism=hotel",
+"floor": 1,
+"wide": 3.5,
+"colors": [
+"black",
+"cream"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2142.6,
+"z": -4357.8,
+"id": null,
+"name": "Mannat Arabian Mandi Family Restaurant",
+"kind": "amenity=restaurant",
+"floor": 1,
+"wide": 3.0,
+"colors": [
+"brown",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2146.3,
+"z": -4362.1,
+"id": null,
+"name": "Deepika Plywood & Hardware",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 4.7,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2148.4,
+"z": -4368.5,
+"id": null,
+"name": "TIB",
+"kind": "shop=yes",
+"floor": 0,
+"wide": 4.2,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2171.8,
+"z": -4411.8,
+"id": null,
+"name": "Virgo Ply Mica ACP",
+"kind": "shop=trade",
+"floor": 1,
+"wide": 7.6,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2175.6,
+"z": -4413.1,
+"id": null,
+"name": "Sunder",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 2.6,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2185.1,
+"z": -4419.5,
+"id": null,
+"name": "Al-Madina Hotel Kalyani Biryani",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 4.3,
+"colors": [
+"red",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2198.3,
+"z": -4438.1,
+"id": null,
+"name": "Warivo, Volo Mobility",
+"te": "వోలో మొబిలిటీ",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 5.8,
+"colors": [
+"charcoal",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2198.2,
+"z": -4437.9,
+"id": null,
+"name": "Hotel SBR A/C Luxury Rooms",
+"kind": "tourism=hotel",
+"floor": 2,
+"wide": 3.3,
+"colors": [
+"dark blue grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2201.2,
+"z": -4442.4,
+"id": null,
+"name": "Wood Decor Handicraft",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 4.4,
+"colors": [
+"blue",
+"white and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2203.0,
+"z": -4449.1,
+"id": null,
+"name": "National Traders",
+"kind": "shop=trade",
+"floor": 1,
+"wide": 6.3,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2208.9,
+"z": -4454.8,
+"id": null,
+"name": "S.S. Car",
+"kind": "shop=car_repair",
+"floor": 0,
+"wide": 4.9,
+"colors": [
+"black and red",
+"gold"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2206.6,
+"z": -4458.7,
+"id": null,
+"name": "Auto Cool Car A/C",
+"kind": "shop=car_repair",
+"floor": 0,
+"wide": 7.8,
+"colors": [
+"brown and blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2214.2,
+"z": -4465.1,
+"id": null,
+"name": "A1 Hotel Kalyani Biryani",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 8.2,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2219.1,
+"z": -4474.3,
+"id": null,
+"name": "Amaron",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 3.0,
+"colors": [
+"green",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2221.5,
+"z": -4480.4,
+"id": null,
+"name": "Friends Function Hall",
+"kind": "amenity=events_venue",
+"floor": 1,
+"wide": 11.3,
+"colors": [
+"olive",
+"pale letters"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2225.7,
+"z": -4493.4,
+"id": null,
+"name": "ACC, Sri Patel Enterprises",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 8.6,
+"colors": [
+"orange",
+"white"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2228.4,
+"z": -4498.4,
+"id": null,
+"name": "Anchor by Panasonic",
+"kind": "shop=electrical",
+"floor": 0,
+"wide": 8.1,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2236.9,
+"z": -4501.5,
+"id": null,
+"name": "HSA",
+"te": "హెచ్ఎస్ఏ",
+"kind": "office=association",
+"floor": 3,
+"wide": 3.7,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2236.9,
+"z": -4501.4,
+"id": null,
+"name": "Vihaan Art Frames",
+"kind": "shop=frame",
+"floor": 0,
+"wide": 5.1,
+"colors": [
+"dark brown",
+"gold"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2237.0,
+"z": -4502.0,
+"id": null,
+"name": "Nandi's Power Tools",
+"kind": "shop=hardware",
+"floor": -1,
+"wide": 3.6,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2244.0,
+"z": -4515.8,
+"id": null,
+"name": "Packing Materials",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 4.8,
+"colors": [
+"teal",
+"white"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2251.1,
+"z": -4522.3,
+"id": null,
+"name": "Manju Dental Laser and Implant Centre",
+"kind": "amenity=dentist",
+"floor": 2,
+"wide": 4.7,
+"colors": [
+"dark blue",
+"white and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2253.4,
+"z": -4523.2,
+"id": null,
+"name": "Exide",
+"te": "ఎక్సైడ్",
+"kind": "shop=car_parts",
+"floor": 1,
+"wide": 4.7,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2255.6,
+"z": -4537.2,
+"id": null,
+"name": "Akshay Auto Electrical",
+"kind": "shop=car_repair",
+"floor": 0,
+"wide": 3.0,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2254.5,
+"z": -4534.0,
+"id": null,
+"name": "Hyderabad UPVC Aluminium",
+"kind": "craft=window_construction",
+"floor": 0,
+"wide": 3.1,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2254.5,
+"z": -4534.1,
+"id": null,
+"name": "Biataan Enterprises Wholesale & Retail",
+"kind": "shop=trade",
+"floor": 1,
+"wide": 3.1,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2256.7,
+"z": -4540.0,
+"id": null,
+"name": "Myk Laticrete",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 3.0,
+"colors": [
+"blue and orange",
+"white"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2249.8,
+"z": -4551.0,
+"id": null,
+"name": "Universal Paints",
+"kind": "shop=paint",
+"floor": 1,
+"wide": 6.1,
+"colors": [
+"white",
+"red and blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2269.5,
+"z": -4549.3,
+"id": null,
+"name": "S.K. Bike Point",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 4.9,
+"colors": [
+"white",
+"red and blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2273.6,
+"z": -4561.3,
+"id": null,
+"name": "A1 Sahara Hotel",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 6.2,
+"colors": [
+"cream",
+"grey"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2262.3,
+"z": -4541.6,
+"id": null,
+"name": "Zam Zam Glass & Aluminium",
+"kind": "craft=glaziery",
+"floor": 0,
+"wide": 4.0,
+"colors": [
+"black",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2270.3,
+"z": -4560.8,
+"id": null,
+"name": "New Fancy Motors",
+"kind": "shop=motorcycle",
+"floor": 0,
+"wide": 10.6,
+"colors": [
+"white",
+"red"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2274.5,
+"z": -4570.8,
+"id": null,
+"name": "Sri Vijaya Lakshmi Timber Depot",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 6.5,
+"colors": [
+"dark blue",
+"yellow and white"
+],
+"seen": "2026-11",
+"sure": "likely"
+},
+{
+"x": -2284.1,
+"z": -4575.0,
+"id": null,
+"name": "Bike Mecanic",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 3.1,
+"colors": [
+"green",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2285.0,
+"z": -4574.6,
+"id": null,
+"name": "New Fancy Glass",
+"kind": "craft=glaziery",
+"floor": 0,
+"wide": 2.5,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2286.5,
+"z": -4587.9,
+"id": null,
+"name": "Servo, Armaan Motors",
+"te": "అర్మాన్ మోటార్స్",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 3.4,
+"colors": [
+"white and orange",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2284.8,
+"z": -4584.4,
+"id": null,
+"name": "K.G.N. Motors",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 4.4,
+"colors": [
+"grey",
+"blue and red"
+],
+"seen": "2026-11",
+"sure": "likely"
+},
+{
+"x": -2289.0,
+"z": -4593.4,
+"id": null,
+"name": "7 Star Perfume & Watches",
+"kind": "shop=perfumery",
+"floor": 0,
+"wide": 2.5,
+"colors": [
+"black",
+"gold"
+],
+"seen": "2026-11",
+"sure": "likely"
+},
+{
+"x": -2299.4,
+"z": -4613.1,
+"id": null,
+"name": "Siddiqui Glass Work",
+"kind": "craft=glaziery",
+"floor": 0,
+"wide": 3.6,
+"colors": [
+"violet",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2298.7,
+"z": -4623.3,
+"id": null,
+"name": "Crompton, Dolphin Electricals",
+"te": "డాల్ఫిన్ ఎలక్ట్రికల్స్",
+"kind": "shop=electrical",
+"floor": 0,
+"wide": 8.8,
+"colors": [
+"dark blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2298.7,
+"z": -4623.2,
+"id": null,
+"name": "Falcon, Dolphin Electricals Pumps & Borewells",
+"kind": "shop=electrical",
+"floor": 1,
+"wide": 6.3,
+"colors": [
+"white",
+"red and black"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2300.8,
+"z": -4629.9,
+"id": null,
+"name": "Air Condition Services",
+"kind": "shop=repair",
+"floor": 0,
+"wide": 4.2,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "likely"
+},
+{
+"x": -2301.1,
+"z": -4634.2,
+"id": null,
+"name": "partnr, R F Bike Service",
+"te": "పార్ట్నర్",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 4.6,
+"colors": [
+"yellow and black",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2301.0,
+"z": -4633.9,
+"id": null,
+"name": "Shell",
+"kind": "shop=motorcycle_repair",
+"floor": 1,
+"wide": 3.9,
+"colors": [
+"yellow",
+"red"
+],
+"seen": "2026-11",
+"sure": "likely"
+},
+{
+"x": -2306.9,
+"z": -4639.4,
+"id": null,
+"name": "ZN Machine Tools",
+"kind": "shop=hardware",
+"floor": 0,
+"wide": 2.7,
+"colors": [
+"yellow",
+"black"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2306.9,
+"z": -4639.6,
+"id": null,
+"name": "Dong Cheng",
+"kind": "shop=hardware",
+"floor": 1,
+"wide": 2.2,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2307.6,
+"z": -4642.1,
+"id": null,
+"name": "Samar Furniture",
+"kind": "shop=furniture",
+"floor": 0,
+"wide": 3.0,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2309.1,
+"z": -4645.1,
+"id": null,
+"name": "Centring Supply",
+"kind": "shop=trade",
+"floor": 0,
+"wide": 4.5,
+"colors": [
+"teal",
+"white"
+],
+"seen": "2026-11",
+"sure": "likely"
+},
+{
+"x": -2298.6,
+"z": -4616.6,
+"id": null,
+"name": "Samar CNC",
+"kind": "craft=metal_construction",
+"floor": 0,
+"wide": 3.4,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2316.0,
+"z": -4689.5,
+"id": "w1236749805",
+"name": "Madina Power Tools",
+"kind": "shop=hardware",
+"floor": 0,
+"wide": 3.8,
+"colors": [
+"green yellow",
+"red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2315.8,
+"z": -4703.6,
+"id": null,
+"name": "Younus Khan & Co Paints, Polish & Waterproofing",
+"kind": "shop=paint",
+"floor": 1,
+"wide": 2.9,
+"colors": [
+"black",
+"red and yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2316.4,
+"z": -4709.0,
+"id": null,
+"name": "Naseeb Hotel Kalyani Biryani",
+"kind": "amenity=restaurant",
+"floor": 0,
+"wide": 4.0,
+"colors": [
+"white",
+"red and blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2318.4,
+"z": -4723.7,
+"id": null,
+"name": "City Glass Centre",
+"kind": "craft=glaziery",
+"floor": 0,
+"wide": 11.6,
+"colors": [
+"dark blue in a red frame",
+"red and white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2319.5,
+"z": -4732.8,
+"id": null,
+"name": "Pooja Auto Parts",
+"kind": "shop=car_parts",
+"floor": 0,
+"wide": 5.2,
+"colors": [
+"yellow",
+"blue and red"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2321.0,
+"z": -4742.4,
+"id": null,
+"name": "Dong Cheng",
+"kind": "shop=hardware",
+"floor": 0,
+"wide": 3.3,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2321.4,
+"z": -4746.5,
+"id": null,
+"name": "Star Bike Point",
+"kind": "shop=motorcycle_repair",
+"floor": 0,
+"wide": 3.4,
+"colors": [
+"light blue",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2318.6,
+"z": -4763.7,
+"id": "w416944487",
+"name": "Ideal Fitness Unisex Gym",
+"kind": "leisure=fitness_centre",
+"floor": 2,
+"wide": 6.0,
+"colors": [
+"black",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2329.1,
+"z": -4764.5,
+"id": null,
+"name": "Rangeela Events",
+"kind": "shop=party",
+"floor": 3,
+"wide": 0.8,
+"colors": [
+"mauve",
+"coloured letters"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2329.9,
+"z": -4768.1,
+"id": null,
+"name": "One stop solution for all your events",
+"kind": "shop=party",
+"floor": 2,
+"wide": 6.0,
+"colors": [
+"plum",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2343.9,
+"z": -4638.6,
+"id": null,
+"name": "Royal Glass Works",
+"kind": "craft=glaziery",
+"floor": 0,
+"wide": 4.6,
+"colors": [
+"blue",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2348.4,
+"z": -4657.5,
+"id": null,
+"name": "Foam Car Wash",
+"kind": "amenity=car_wash",
+"floor": 0,
+"wide": 5.2,
+"colors": [
+"pale teal",
+"white"
+],
+"seen": "2026-11",
+"sure": "yes"
+},
+{
+"x": -2349.9,
+"z": -4665.4,
+"id": null,
+"name": "Decent Collections",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 4.5,
+"colors": [
+"dark blue",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2351.6,
+"z": -4673.6,
+"id": null,
+"name": "Arun Tiffins",
+"te": "అరుణ్ టిఫిన్స్",
+"kind": "amenity=fast_food",
+"floor": 0,
+"wide": 4.9,
+"colors": [
+"green and white",
+"dark"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2359.9,
+"z": -4676.4,
+"id": "w416989779",
+"name": "Truflo",
+"kind": "shop=plumbing",
+"floor": 0,
+"wide": 3.9,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2362.9,
+"z": -4686.0,
+"id": "w416989886",
+"name": "Orient",
+"kind": "shop=electrical",
+"floor": 0,
+"wide": 4.0,
+"colors": [
+"orange",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2363.0,
+"z": -4686.5,
+"id": "w416989886",
+"name": "Ayaan Tools & Hardware",
+"kind": "shop=hardware",
+"floor": 0,
+"wide": 4.0,
+"colors": [
+"dark brown",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2355.6,
+"z": -4691.8,
+"id": null,
+"name": "Shalini Mens",
+"kind": "shop=clothes",
+"floor": 0,
+"wide": 2.0,
+"colors": [
+"dark grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2356.1,
+"z": -4694.4,
+"id": null,
+"name": "Opus Paints",
+"kind": "shop=paint",
+"floor": 0,
+"wide": 3.0,
+"colors": [
+"yellow and grey",
+"black"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2357.2,
+"z": -4699.6,
+"id": null,
+"name": "Cloth Centre (first word not read)",
+"kind": "shop=fabric",
+"floor": 0,
+"wide": 2.5,
+"colors": [
+"dark green",
+"yellow"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2368.1,
+"z": -4718.5,
+"id": "w416989607",
+"name": "Blue Heaven Co-Live PG",
+"kind": "tourism=hostel",
+"floor": 6,
+"wide": 2.6,
+"colors": [
+"dark blue",
+"yellow and white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2372.2,
+"z": -4736.8,
+"id": "w355968069",
+"name": "Diamond Bakers & Sweets",
+"kind": "shop=bakery",
+"floor": 0,
+"wide": 15.3,
+"colors": [
+"red",
+"white"
+],
+"seen": "2026-10",
+"sure": "yes"
+},
+{
+"x": -2372.6,
+"z": -4739.2,
+"id": "w355968069",
+"name": "Holistic Health Centre (Dr. Kyathan?)",
+"kind": "amenity=clinic",
+"floor": 3,
+"wide": 8.5,
+"colors": [
+"grey",
+"white"
+],
+"seen": "2026-10",
+"sure": "likely"
+},
+{
+"x": -2372.8,
+"z": -4740.5,
+"id": "w355968069",
+"name": "Shubha ... Developers",
+"kind": "office=estate_agent",
+"floor": 4,
+"wide": 4.3,
+"colors": [
+"white",
+"blue"
+],
+"seen": "2026-10",
+"sure": "likely"
+}
+]
+}

@@ -43,7 +43,7 @@ const liveGlobs = (): Plugin => {
 }
 /**
  * For src/core/dated.ts: "folder=hash of all that is in it", for each folder and each single file directly under public/world and public/assets. `1` counts up when tools/pack-codec.mjs writes the same content in another way.
- * Only for the finished build; about a second for 430 MB.
+ * Only for the finished build; about a second for 440 MB.
  */
 const folders = () => { const out: string[] = [], walk = (d: string): string[] => statSync(d).isDirectory() ? readdirSync(d).sort().flatMap(f => walk(join(d, f))) : [d]; for (const top of ['world', 'assets']) for (const k of readdirSync(join('public', top)).sort()) { const h = createHash('sha1').update('1'); for (const f of walk(join('public', top, k))) h.update(f).update(readFileSync(f)); out.push(`${top}/${k}=${h.digest('hex').slice(0, 8)}`) } return out.join() }
 // Many agents edit at once, so no hot reload: every page load sees the files as they are at that moment.

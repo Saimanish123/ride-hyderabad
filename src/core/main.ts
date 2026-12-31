@@ -4,7 +4,7 @@ import { Bus } from './bus'
 import { device, facts, strong } from './device'
 import { Engine, running } from './engine'
 import { Env } from './env'
-import { BOUNDS, clamp, headingDir, toLat, toLon, toX, toZ } from './geo'
+import { clamp, headingDir, toLat, toLon, toX, toZ, within } from './geo'
 import { Ground } from './ground'
 import { Input } from './input'
 import { Mats } from './mats'
@@ -23,7 +23,8 @@ import { Solids } from './solids'
 import { Stream } from './stream'
 import type { Ctx, System } from './types'
 
-const FIXED = 1 / 120, START = { lat: 17.4357, lon: 78.382439, heading: 126 }
+const START = { lat: 17.4357, lon: 78.382439, heading: 126 }
+const FIXED = 1 / 120
 const params = new URLSearchParams(location.search), num = (k: string, d: number) => { const v = parseFloat(params.get(k) ?? ''); return Number.isFinite(v) ? v : d }
 const cover = document.getElementById('cover')!, coverText = document.getElementById('cover-text')!
 const say = (t: string) => { coverText.textContent = t }
@@ -53,13 +54,13 @@ async function boot() {
   const soft = async (k: string, f: () => Promise<void>) => { try { await f() } catch (e) { errors.push(`${k}: ${e}`); console.warn(`[data] ${k} missing`, e) } }
   await Promise.all([
     engine.init(ctx),
-    soft('height', async () => { const m = await assets.json('world/height.json'), b = await assets.bin('world/' + (m.file ?? 'height.bin')); ground.setHeights(m, new Int16Array(b)) }),
+    soft('height', async () => { const { meta, h } = await assets.heights(); ground.setHeights(meta, h) }),
     soft('roads', async () => { roads.load(await assets.json('world/roads.json')) }),
     soft('decks', async () => { ground.setDecks(await assets.json('world/decks.json')) }),
   ])
   ;(ctx as any).renderer = engine.renderer; (ctx as any).mats.attach?.(ctx); mark('data')
   const p = ctx.player, ll = (params.get('ll') ?? back?.ll ?? '').split(',').map(Number); rescue.where = () => Number.isFinite(p.x) && (p.x || p.z) ? { ll: [toLat(p.z).toFixed(6), toLon(p.x).toFixed(6), p.heading.toFixed(0)].join(), y: +p.y.toFixed(1), hour: +env.hour.toFixed(2) } : {}
-  const put = (lat: number, lon: number, heading: number, yHint = 1e9) => { p.x = clamp(toX(lon), BOUNDS.x0 + 5, BOUNDS.x1 - 5); p.z = clamp(toZ(lat), BOUNDS.z0 + 5, BOUNDS.z1 - 5); p.heading = heading; p.y = ground.at(p.x, p.z, yHint).y; p.vx = p.vy = p.vz = p.speed = 0; p.mode = view === 'free' ? 'free' : 'ride' }
+  const put = (lat: number, lon: number, heading: number, yHint = 1e9) => { const at = within(toX(lon), toZ(lat), 5); p.x = at.x; p.z = at.z; p.heading = heading; p.y = ground.at(p.x, p.z, yHint).y; p.vx = p.vy = p.vz = p.speed = 0; p.mode = view === 'free' ? 'free' : 'ride' }
   let view = params.get('view') ?? 'ride'; if (ll.length >= 2 && ll.every(Number.isFinite)) put(ll[0], ll[1], ll[2] ?? 0, num('y', params.has('ll') ? 1e9 : back?.y ?? 1e9)); else put(START.lat, START.lon, START.heading)
   env.update(0, 0)
   const loaded: Loaded[] = await loadSystems(ctx, (d, n, name) => part(0, 25, d / n, name), () => assets.ahead?.start()); mark('systems'); part(25, 31, 0, 'streets')
@@ -72,7 +73,7 @@ async function boot() {
   // Free camera: for pictures and tests, and the fallback when no bike system is loaded.
   let pitch = num('pitch', -4), alt = num('alt', 1.6), fov = num('fov', 0), frozen = params.get('freeze') === '1', acc = 0, last = performance.now(), smoothMs = 8, stops = 0, stepping = false; const seen = { raw: 0, gpu: 0, cpu: 0 }
   const free = (dt: number) => {
-    const i = ctx.input, v = (i.throttle - i.brake) * (i.held('ShiftLeft') ? 60 : 16); p.heading += i.steer * 70 * dt - 0; const d = headingDir(p.heading); p.x = clamp(p.x + d.x * v * dt, BOUNDS.x0, BOUNDS.x1); p.z = clamp(p.z + d.z * v * dt, BOUNDS.z0, BOUNDS.z1); p.vx = d.x * v; p.vz = d.z * v; p.speed = v
+    const i = ctx.input, v = (i.throttle - i.brake) * (i.held('ShiftLeft') ? 60 : 16); p.heading += i.steer * 70 * dt - 0; const d = headingDir(p.heading); const at = within(p.x + d.x * v * dt, p.z + d.z * v * dt); p.x = at.x; p.z = at.z; p.vx = d.x * v; p.vz = d.z * v; p.speed = v
     if (i.held('KeyE')) alt += 12 * dt; if (i.held('KeyQ')) alt -= 12 * dt; p.heading += i.lookX * 57; pitch = clamp(pitch - i.lookY * 57, -89, 89); i.lookX = i.lookY = 0
     p.y = ground.at(p.x, p.z, p.y + 1.2).y; ctx.camera.position.set(p.x, p.y + alt, p.z); const a = pitch * Math.PI / 180; ctx.camera.lookAt(p.x + d.x * Math.cos(a), p.y + alt + Math.sin(a), p.z + d.z * Math.cos(a)); if (fov && ctx.camera.fov !== fov) { ctx.camera.fov = fov; ctx.camera.updateProjectionMatrix() }
   }
@@ -93,7 +94,7 @@ async function boot() {
   let sized = true // false: the quality has changed its pixels. The canvas gets its new size just before the next picture: a new size empties it, and done after a picture it showed one of nothing (seen on WebGL 2, 28 December)
   let looks: (() => Promise<void>) | null = null // called right after a picture was drawn: a moment later the canvas is empty for whoever reads it
   const loop = (now: number) => {
-    requestAnimationFrame(loop); if (stepping) { last = now; return } if (cap && now - last < 1000 / (stream.busy ? Math.max(cap, 60) : cap) - 0.5) return; const ms = now - last; last = now; const c0 = performance.now(); if (!sized) { sized = true; engine.resize(quality.p.pixelRatio * quality.scale) } frame(Math.min(ms, 100) / 1000); if (looks) { const f = looks; looks = null; void f() } engine.cpuMs = engine.cpuMs * 0.95 + (performance.now() - c0) * 0.05
+    requestAnimationFrame(loop); if (stepping) { last = now; return } const most = ctx.still ? Math.min(cap || 18, 18) : cap; if (most && now - last < 1000 / (stream.busy ? Math.max(most, 60) : most) - 0.5) return; const ms = now - last; last = now; const c0 = performance.now(); if (!sized) { sized = true; engine.resize(quality.p.pixelRatio * quality.scale) } frame(Math.min(ms, 100) / 1000); if (looks) { const f = looks; looks = null; void f() } if (ctx.still) return /* a deliberately slow still must not lower the ride's quality */; engine.cpuMs = engine.cpuMs * 0.95 + (performance.now() - c0) * 0.05
     if (ms < 250) stops = 0; else stops++ // one long stop is a hitch or a tab that comes back; three in a row are a machine that draws less than four pictures a second
     if (ms < 250 || stops > 2 && ms < 2000) { smoothMs = smoothMs * 0.92 + ms * 0.08; seen.raw = ms; seen.gpu = engine.gpuLast; seen.cpu = engine.cpuMs; if (quality.tune(smoothMs, undefined, seen)) { sized = false; if (quality.eased) { quality.eased = false; if (!quality.device) engine.ease(quality.level); ctx.bus.emit('quality', { level: quality.level, auto: !quality.device }); if (!quality.device && !lean) learn(chip, quality.level) } } } times[tn++ & 4095] = ms
   }

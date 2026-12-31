@@ -1,5 +1,6 @@
 // The crowd's view of the city: surfaces, heights, walls and what kind of place it is. Adapts ctx to SimWorld.
 import type { Ctx } from '../core/types'
+import { MIYAPUR_PULL } from '../areas/miyapur/crowd.ts'
 import { PLACE, PLACES } from './day.ts'
 import type { NetEdge } from './net.ts'
 import type { SimWorld } from './sim.ts'
@@ -7,7 +8,7 @@ export interface PlaceData { cell: number; grid: number[][]; gates: number[][]; 
 /** Malls and other single crowd pullers, world metres. Positions from OpenStreetMap and Overture. */
 export const PULL: { x: number; z: number; r: number; place: number; w: number; name: string }[] = [
   { x: 390, z: 410, r: 110, place: PLACE.MALL, w: 1, name: 'Inorbit Mall' }, { x: -800, z: -105, r: 150, place: PLACE.MALL, w: 0.7, name: 'IKEA' }, { x: 420, z: -742, r: 60, place: PLACE.MALL, w: 0.5, name: 'Prestige Mall' },
-  { x: -508, z: -1490, r: 170, place: PLACE.LAKE, w: 0.8, name: 'Shilparamam' },
+  { x: -508, z: -1490, r: 170, place: PLACE.LAKE, w: 0.8, name: 'Shilparamam' }, ...MIYAPUR_PULL,
 ]
 /** Where shrubs, hedges and beds stand (src/veg/shrubs.ts, one answer for each square metre), once the plants are read. */
 export const beds: { at: ((x: number, z: number) => boolean) | null } = { at: null }

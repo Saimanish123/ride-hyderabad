@@ -9,8 +9,8 @@ import { MOMENTS } from './moments'
 import { oneThumb, prefs, setPref, setVolume, type VolumeBus } from './prefs'
 import { forget } from '../core/rescue'
 
-type Tab = 'ride' | 'picture' | 'sound' | 'controls' | 'journal' | 'credits'
-const TABS: [Tab, string][] = [['ride', 'Ride'], ['picture', 'Picture'], ['sound', 'Sound'], ['controls', 'Controls'], ['journal', 'Journal'], ['credits', 'Credits']]
+type Tab = 'ride' | 'stamps' | 'picture' | 'sound' | 'controls' | 'journal' | 'credits'
+const TABS: [Tab, string][] = [['ride', 'Ride'], ['stamps', 'Stamps'], ['picture', 'Picture'], ['sound', 'Sound'], ['controls', 'Controls'], ['journal', 'Journal'], ['credits', 'Credits']]
 const wheel = (x: number, y: number, r: number, spokes = 0) => `<circle cx="${x}" cy="${y}" r="${r}"/>${spokes ? Array.from({ length: spokes }, (_, i) => { const a = i * Math.PI / spokes + .2; return `<path class="thin" d="M${(x - Math.cos(a) * r).toFixed(1)} ${(y - Math.sin(a) * r).toFixed(1)}L${(x + Math.cos(a) * r).toFixed(1)} ${(y + Math.sin(a) * r).toFixed(1)}"/>` }).join('') : `<circle class="thin" cx="${x}" cy="${y}" r="${r * .5}"/>`}<circle class="solid" cx="${x}" cy="${y}" r="2"/>`
 // Line drawings, side view, facing right. Once the rider's models exist: put public/assets/ui/vehicle-<id>.webp (224 x 142, clear background) there and its id in PICTURES.
 const PICTURES: string[] = []
@@ -30,6 +30,7 @@ const FLOW: [number, string][] = [[0, 'Not at all'], [1 / 3600, 'As in life'], [
 export class Menu implements Layer {
   root: HTMLDialogElement; open = false; private body = h('div.body', { 'data-scroll': true }); private tabs: HTMLElement; private tab: Tab = 'ride'; private ctx: Ctx; private done: () => void; private waiting: { id: string; b: HTMLButtonElement } | null = null; private fps: HTMLElement | null = null; private timer = 0
   /** set by index.ts */ photo: () => void = () => {}; map: () => void = () => {}; day!: Day; touch = false
+  stamps: () => HTMLElement[] = () => []
   constructor(ctx: Ctx, done: () => void) {
     this.ctx = ctx; this.done = done; this.tabs = h('div.tabs', { role: 'tablist', 'aria-label': 'Settings' }, ...TABS.map(([id, name]) => h('button', { type: 'button', role: 'tab', id: 'tab-' + id, 'data-tab': id, 'aria-controls': 'tab-body', onclick: () => this.show(id) }, name)))
     this.body.id = 'tab-body'; this.body.setAttribute('role', 'tabpanel')
@@ -93,7 +94,7 @@ export class Menu implements Layer {
   }
 }
 const files = import.meta.glob('../../credits/*.json')
-const TOPIC: Record<string, string> = { ui: 'Maps, names and lettering', audio: 'Sound', people: 'People', vehicles: 'Vehicles', props: 'Street furniture', tex: 'Surfaces', textures: 'Surfaces', sky: 'Sky', veg: 'Trees and plants', data: 'City data', world: 'City data', materials: 'Surfaces' }
+const TOPIC: Record<string, string> = { miyapur: 'Miyapur', ui: 'Maps, names and lettering', audio: 'Sound', people: 'People', vehicles: 'Vehicles', props: 'Street furniture', tex: 'Surfaces', textures: 'Surfaces', sky: 'Sky', veg: 'Trees and plants', data: 'City data', world: 'City data', materials: 'Surfaces' }
 const FIRST = ['data', 'world', 'ui', 'landmarks', 'audio', 'people', 'vehicles', 'veg', 'props', 'sky']
 /** Every file in credits/, whatever small differences its author made in the field names. */
 async function credits(): Promise<[string, Credit[]][]> {

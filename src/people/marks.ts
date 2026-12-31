@@ -1,5 +1,6 @@
 // Marks: where people and vehicles belong round a landmark. Every src/landmarks/<id>/marks.ts is found by itself (form: src/landmarks/README.md).
 // Shared by crowd and traffic. No three.js in here, so tests can read it.
+
 export interface Mark {
   /** middle of the group; for a `queue` its head, the place next to the door; for a `gate` the opening */ x: number; z: number
   /** where they look or drive, degrees, 0 = north, 90 = east */ h: number

@@ -1,10 +1,20 @@
-"""Fetches what lies round the play area (8 km ring): OSM main roads, water, green land; Overture buildings.
-Usage: data/.venv/bin/python src/ground/bake/ring_fetch.py osm|overture      Output: data/raw/ring/"""
+"""Fetches what lies round the areas (6 km past their borders, ring_box.py): OSM roads, water, green land; Overture buildings; heights of buildings.
+Usage: data/.venv/bin/python src/ground/bake/ring_fetch.py osm|overture|heights      Output: data/raw/ring/. What is there for the present frame is kept; a new area asks for all again."""
 import json, os, sys, time, urllib.parse, urllib.request
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ring_box import ROOT, LAT0, LON0, MX, MZ, X0, Z0, X1, Z1
 OUT = f'{ROOT}/data/raw/ring'; os.makedirs(OUT, exist_ok=True)
-S, W, N, E = 17.362, 78.303, 17.514, 78.463
-BB = f'{S},{W},{N},{E}'
+M = 200                                                       # metres more all round
+S, W, N, E = LAT0 - (Z1 + M) / MZ, LON0 + (X0 - M) / MX, LAT0 - (Z0 - M) / MZ, LON0 + (X1 + M) / MX
+BB = f'{S:.5f},{W:.5f},{N:.5f},{E:.5f}'
+def have(name):
+    """Is this file there, and was it fetched for this frame?"""
+    try: return json.load(open(f'{OUT}/frame.json')).get(name) == BB
+    except (OSError, ValueError): return False
+def done(name):
+    try: d = json.load(open(f'{OUT}/frame.json'))
+    except (OSError, ValueError): d = {}
+    d[name] = BB; json.dump(d, open(f'{OUT}/frame.json', 'w'))
 Q = {
     'roads': f'(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|unclassified|residential)$"]({BB});way["railway"~"^(rail|subway|light_rail)$"]({BB}););out tags geom;',
     'water': f'(way["natural"="water"]({BB});relation["natural"="water"]({BB}););out tags geom;',
@@ -14,31 +24,32 @@ MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.
 def osm():
     for k, q in Q.items():
         f = f'{OUT}/osm_{k}.json'
-        if os.path.exists(f) and os.path.getsize(f) > 2000: print(k, 'have'); continue
+        if have(k): print(k, 'have'); continue
         for t in range(9):
             u = MIRRORS[t % len(MIRRORS)]; t0 = time.time()
             try:
                 r = urllib.request.Request(u, data=('data=' + urllib.parse.quote(f'[out:json][timeout:110];{q}')).encode(), headers={'User-Agent': 'city-ride-build/0.1', 'Content-Type': 'application/x-www-form-urlencoded'})
                 s = urllib.request.urlopen(r, timeout=120).read(); n = len(json.loads(s)['elements'])
-                if n: open(f, 'wb').write(s); print(k, n, 'elements', round(len(s) / 1e6, 1), 'MB', round(time.time() - t0), 's', flush=True); break
+                if n: open(f, 'wb').write(s); done(k); print(k, n, 'elements', round(len(s) / 1e6, 1), 'MB', round(time.time() - t0), 's', flush=True); break
             except Exception as e: print(k, 'retry', type(e).__name__, u, flush=True); time.sleep(2 * (t + 1))
         else: print(k, 'FAILED'); sys.exit(1)
 def overture():
-    """Boxes only (position, size, height): enough for blocks seen from kilometres away. Borrows the range reader of the building pipeline."""
-    import duckdb; sys.path.insert(0, f'{ROOT}/pipeline'); import buildings_fetch_overture as F
-    F.W, F.S, F.E, F.N = W, S, E, N; t0 = time.time(); c = duckdb.connect(); c.execute("SET memory_limit='1500MB'; SET threads=4;"); n = 0
-    for i, u in enumerate(F.files('building')):
-        f = f'{OUT}/ov_{i}.parquet'; print(u.split('/')[-1], F.sparse(c, u, f), round(time.time() - t0), 's', flush=True)
-        c.execute(f"""COPY (SELECT (bbox.xmin+bbox.xmax)/2 AS lon, (bbox.ymin+bbox.ymax)/2 AS lat, (bbox.xmax-bbox.xmin)*106212 AS w, (bbox.ymax-bbox.ymin)*110668 AS d, height AS h, num_floors AS f, class AS k, names.primary AS name
-          FROM read_parquet('{f}') WHERE bbox.xmin < {E} AND bbox.xmax > {W} AND bbox.ymin < {N} AND bbox.ymax > {S}) TO '{OUT}/ov_boxes_{i}.parquet' (FORMAT PARQUET)"""); os.remove(f); n += 1
-    print(c.execute(f"SELECT count(*), count(h), count(f), max(h), max(f), sum((h>=30)::int), sum((f>=9)::int) FROM read_parquet('{OUT}/ov_boxes_*.parquet')").fetchall(), round(time.time() - t0), 's')
+    """Boxes only (position, size, height): enough for blocks seen from kilometres away."""
+    import duckdb; t0 = time.time(); c = duckdb.connect()
+    c.execute("SET memory_limit='1200MB'; SET threads=4; INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2'")
+    c.execute(f"""COPY (SELECT (bbox.xmin+bbox.xmax)/2 AS lon, (bbox.ymin+bbox.ymax)/2 AS lat,
+      (bbox.xmax-bbox.xmin)*{MX} AS w, (bbox.ymax-bbox.ymin)*{MZ} AS d, height AS h, num_floors AS f
+      FROM read_parquet('s3://overturemaps-us-west-2/release/2026-12-16.0/theme=buildings/type=building/*', hive_partitioning=1)
+      WHERE bbox.xmin < {E} AND bbox.xmax > {W} AND bbox.ymin < {N} AND bbox.ymax > {S})
+      TO '{OUT}/ov_boxes_0.parquet' (FORMAT PARQUET)""")
+    done('overture'); print(c.execute(f"SELECT count(*), count(h), count(f), max(h), max(f), sum((h>=30)::int), sum((f>=9)::int) FROM read_parquet('{OUT}/ov_boxes_0.parquet')").fetchall(), round(time.time() - t0), 's')
 def heights():
     """Google Open Buildings 2.5D Temporal (2023, CC BY 4.0): building height above ground, here the 4 m overview, on our metres. Needs the reader of the building pipeline."""
     import struct, zlib, numpy as np; from pyproj import Transformer; from concurrent.futures import ThreadPoolExecutor
     sys.path.insert(0, f'{ROOT}/pipeline'); import buildings_fetch_heights as F
-    man = json.load(open(F.OUT + '/manifest_2023.json')); to = Transformer.from_crs(4326, 32644, always_xy=True); t0 = time.time(); R, STEP = 8192, 4
-    g = np.arange(-R + STEP / 2, R, STEP); cx = np.linspace(-R, R, 65); X, Z = np.meshgrid(cx, cx); lat, lon = 17.4380 - Z / 110668.0, 78.3830 + X / 106212.0; ce, cn = to.transform(lon, lat)
-    from scipy.ndimage import map_coordinates; ij = (g + R) / (cx[1] - cx[0]); I, J = np.meshgrid(ij, ij, indexing='ij'); E2, N2 = map_coordinates(ce, [I, J], order=1), map_coordinates(cn, [I, J], order=1)
+    man = json.load(open(F.OUT + '/manifest_2023.json')); to = Transformer.from_crs(4326, 32644, always_xy=True); t0 = time.time(); STEP = 4
+    gx, gz = np.arange(X0 + STEP / 2, X1, STEP), np.arange(Z0 + STEP / 2, Z1, STEP); cx, cz = np.arange(X0, X1 + 1, 256.), np.arange(Z0, Z1 + 1, 256.); X, Z = np.meshgrid(cx, cz); lat, lon = LAT0 - Z / MZ, LON0 + X / MX; ce, cn = to.transform(lon, lat)
+    from scipy.ndimage import map_coordinates; I, J = np.meshgrid((gz - Z0) / 256, (gx - X0) / 256, indexing='ij'); E2, N2 = map_coordinates(ce, [I, J], order=1), map_coordinates(cn, [I, J], order=1)
     out = np.zeros(E2.shape, np.float32); size = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 12: 8}
     for s in man['tilesets'][0]['sources']:
         A, W0, H0 = s['affineTransform'], s['dimensions']['width'], s['dimensions']['height']
@@ -60,5 +71,5 @@ def heights():
         v = np.zeros(c.shape, np.float32)
         for k in need: q = blk == k; v[q] = data[k][r[q] % bh, c[q] % bw]
         out[ok] = v; print(url.split('/')[-1], W, 'blocks', len(need), round(sum(int(cnt[per + k]) for k in need) / 1e6, 1), 'MB', round(time.time() - t0), 's', flush=True)
-    out = np.nan_to_num(out, nan=0); out[out < 0] = 0; np.savez_compressed(f'{OUT}/heights_4m.npz', h=out.astype(np.float16), step=STEP, r=R); print('percentiles', np.percentile(out, [50, 90, 99, 99.9, 100]).round(1))
-{'osm': osm, 'overture': overture, 'heights': heights}[sys.argv[1]]()
+    out = np.nan_to_num(out, nan=0); out[out < 0] = 0; np.savez_compressed(f'{OUT}/heights_4m.npz', h=out.astype(np.float16), step=STEP, x0=X0, z0=Z0); done('heights'); print('percentiles', np.percentile(out, [50, 90, 99, 99.9, 100]).round(1))
+if __name__ == '__main__': {'osm': osm, 'overture': overture, 'heights': heights}[sys.argv[1]]()

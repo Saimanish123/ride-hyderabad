@@ -3,7 +3,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { gunzipSync } from 'node:zlib'
+import { toLat, toLon } from '../src/core/geo.ts'
 import { Ground } from '../src/core/ground.ts'
+import { heights, JOINED, joined, type Get } from '../src/core/join.ts'
 import { RoadGraph } from '../src/core/roads.ts'
 import { Solids } from '../src/core/solids.ts'
 import { Movers } from '../src/core/movers.ts'
@@ -16,6 +18,9 @@ export const file = (f: string) => STAGE && existsSync(STAGE + f) ? STAGE + f : 
 const W = PUB
 export const hasWorld = existsSync(W + 'roads.json') && existsSync(W + 'surf')
 const raw = (f: string) => { const b = readFileSync(file(f)); return b[0] === 0x1f && b[1] === 0x8b ? gunzipSync(b) : b }, json = (f: string) => JSON.parse(raw(f).toString()), bin = (f: string) => { const u = raw(f); return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) as ArrayBuffer }
+/** The tables of all areas as the game joins them (src/core/join.ts), by their path under public/world. */
+const get: Get = async (p, kind) => { const f = p.startsWith('world/') ? p.slice(6) : '../' + p; return (kind === 'json' ? json(f) : bin(f)) as any }
+export const whole = (f: string): Promise<any> => { const p = f.startsWith('../') ? f.slice(3) : 'world/' + f; return JOINED.has(p) ? joined(p, get) : Promise.resolve(json(f)) }
 
 export const TAG0 = 100, tags: string[] = []
 const tagId = new Map<string, number>()
@@ -38,34 +43,43 @@ class LazySurf extends Map<string, Uint8Array> {
 }
 export interface Boom { x0: number; z0: number; x1: number; z1: number; y: number }
 export interface RideWorld { ground: Ground; roads: RoadGraph; solids: TaggedSolids; movers: Movers; world: World; booms: Boom[]; decks: any[]; /** footprints: at(x, z) gives the building one stands in, or -1 */ city: any; counts: Record<string, number>; notes: string[] }
-export const where = (x: number, z: number, heading?: number) => `${(17.438 - z / 110668).toFixed(6)},${(78.383 + x / 106212).toFixed(6)}${heading === undefined ? '' : ',' + Math.round(((heading * 180 / Math.PI) % 360 + 360) % 360)}`
+export const where = (x: number, z: number, heading?: number) => `${toLat(z).toFixed(6)},${toLon(x).toFixed(6)}${heading === undefined ? '' : ',' + Math.round(((heading * 180 / Math.PI) % 360 + 360) % 360)}`
 
 export async function loadWorld(opt: { solids?: boolean; wet?: number } = {}): Promise<RideWorld> {
-  const ground = new Ground(), roads = new RoadGraph(), solids = new TaggedSolids(), movers = new Movers(), meta = json('height.json'), counts: Record<string, number> = {}, notes: string[] = [], booms: Boom[] = []
-  ground.setHeights(meta, new Int16Array(bin(meta.file ?? 'height.bin'))); const decks = json('decks.json'); ground.setDecks(decks); ground.surf = new LazySurf(); roads.load(json('roads.json'))
-  const world: World = { ground, solids, movers, roads: roads as any, bumps: new Bumps(json('bumps.json')), wet: opt.wet ?? 0, windX: 0, windZ: 0, moverAge: 0 }, out = { ground, roads, solids, movers, world, booms, decks, city: null as any, counts, notes }
+  const ground = new Ground(), roads = new RoadGraph(), solids = new TaggedSolids(), movers = new Movers(), { meta, h } = await heights(get), counts: Record<string, number> = {}, notes: string[] = [], booms: Boom[] = []
+  ground.setHeights(meta, h); const decks = await whole('decks.json'); ground.setDecks(decks); ground.surf = new LazySurf(); roads.load(await whole('roads.json'))
+  const world: World = { ground, solids, movers, roads: roads as any, bumps: new Bumps(await whole('bumps.json')), wet: opt.wet ?? 0, windX: 0, windZ: 0, moverAge: 0 }, out = { ground, roads, solids, movers, world, booms, decks, city: null as any, counts, notes }
   if (opt.solids === false) return out
   let had = 0; const count = (k: string) => { counts[k] = solids.count - had; had = solids.count }, src = (f: string) => import(new URL('../src/' + f, import.meta.url).href)
   // ---- decks: parapets, trench walls, piers (src/ground/index.ts and worker.ts)
   { const { buildDecks } = await src('ground/deck.ts'), under = roads.edges.map(e => ({ pts: e.pts, w: e.w, cls: e.cls, surf: e.surf ?? 1, oneway: e.oneway, flat: !e.bridge && !e.tunnel && !(e.layer > 0), a: e.a, b: e.b })).filter(e => e.flat && e.cls !== 'foot'), d = buildDecks(decks, under, (x: number, z: number) => ground.base(x, z)), w = d.walls, p = d.posts
     solids.as('deck wall'); for (let k = 0; k < w.length; k += 6) solids.addWall(w[k], w[k + 1], w[k + 2], w[k + 3], w[k + 4], w[k + 5]); solids.as('deck pier'); for (let k = 0; k < p.length; k += 5) solids.addCircle(p[k], p[k + 1], p[k + 2], p[k + 3], p[k + 4]); count('decks') }
   // ---- what the landmarks take over: asked as the game asks (src/build/claims.ts, src/towers/claims.ts), so a missing, broken or half-built landmark leaves the walls of the plain building
-  const LM = new URL('../src/landmarks/', import.meta.url), files = (f: string) => Object.fromEntries(readdirSync(LM).filter(id => existsSync(new URL(`${id}/${f}`, LM))).map(id => [`../landmarks/${id}/${f}`, () => src(`landmarks/${id}/${f}`)])), say = (...a: unknown[]) => notes.push(a.join(' '))
+  const lmDir = 'landmarks/'
+  const LM = new URL('../src/' + lmDir, import.meta.url), files = (f: string) => Object.fromEntries(readdirSync(LM).filter(id => existsSync(new URL(`${id}/${f}`, LM))).map(id => [`../landmarks/${id}/${f}`, () => src(lmDir + `${id}/${f}`)])), say = (...a: unknown[]) => notes.push(a.join(' '))
   const rng = (v: number) => { let a = v || 1; const n = () => (a = Math.imul(a, 48271) >>> 0) / 4294967296; return { next: n, range: (x: number, y: number) => x + (y - x) * n(), int: (k: number) => Math.floor(n() * k), pick: (l: any[]) => l[Math.floor(n() * l.length)], chance: (q: number) => n() < q, weighted: () => 0 } }
   const { Mesher } = await src('core/mesh.ts'), asked: any = { ground, roads, solids, env: { hour: 16, night: 0 }, quality: { level: 2, p: {} }, params: new URLSearchParams(), rng }, far = (l: any) => { const [x, z] = l.at, y = ground.base(x, z), m = new Mesher(); l.far(m, asked, y); return { built: m.out(), x, y, z } }
   // ---- generic buildings and their compound walls (src/build/worker.ts, 'solids')
-  { const [{ City }, { posts }, { fence, fenceSolids }, { towerIds }, { askLandmarks, leftOut }] = await Promise.all(['build/plan.ts', 'build/city.ts', 'build/street.ts', 'build/tower-ids.ts', 'build/claims.ts'].map(src)), ids = towerIds(json('towers.json')), city = out.city = new City(); city.roads = roads
-    if (existsSync(W + 'buildings/all.json')) city.add(json('buildings/all.json')); else for (const f of readdirSync(W + 'buildings').sort()) if (/^t_.*\.json$/.test(f)) city.add(json('buildings/' + f))
+  { const [{ City }, { posts }, { fence, fenceSolids }, { towerIds }, { askLandmarks, leftOut }] = await Promise.all(['build/plan.ts', 'build/city.ts', 'build/street.ts', 'build/tower-ids.ts', 'build/claims.ts'].map(src)), towers = await whole('towers.json'), ids = towerIds(towers), city = out.city = new City(); city.roads = roads
+    city.add(await whole('buildings/all.json'))
     const { gone, note } = leftOut(city.recs, await askLandmarks([...new Set(city.recs.flatMap((r: any) => r.lm ? [r.lm] : []))] as string[], files('ids.ts'), files('index.ts'), asked.params, far, say)); notes.push(...note)
     city.recs.forEach((r: any, n: number) => { if (gone.has(r.id) || ids.has(r.id)) return; const pl = city.plan(n); if (pl.st.pattern === 'open') { solids.as('build post'); for (const [x, z] of posts(pl)) solids.addCircle(x, z, 0.24, pl.foot, pl.top); return } solids.as('build ' + r.id); for (const e of pl.walls) solids.addWall(e.ax, e.az, e.bx, e.bz, pl.foot, pl.top); const f = fence(city, pl); if (f) { const w: number[] = []; fenceSolids(pl, f, w); solids.as('build fence ' + r.id); for (let o = 0; o < w.length; o += 7) solids.addWall(w[o + 1], w[o + 2], w[o + 3], w[o + 4], w[o + 5], w[o + 6]) } }); count('buildings') }
   // ---- towers (src/towers/worker.ts), without those that a landmark has taken over (src/towers/claims.ts, the same check as in the game)
-  { const { plan, walls } = await src('towers/kit.ts'), gy = (x: number, z: number) => ground.base(x, z), { claims, handOver } = await src('towers/claims.ts'), over = handOver(json('towers.json').towers ?? [], await claims(files('ids.ts'), files('index.ts'), asked.params, far, say)); notes.push(...over.note)
+  { const { plan, walls } = await src('towers/kit.ts'), gy = (x: number, z: number) => ground.base(x, z), { claims, handOver } = await src('towers/claims.ts'), over = handOver((await whole('towers.json')).towers ?? [], await claims(files('ids.ts'), files('index.ts'), asked.params, far, say)); notes.push(...over.note)
     for (const t of over.stay) try { const w = walls(plan(t, gy), gy); solids.as('tower ' + t.id); for (let o = 0; o < w.length; o += 6) if (w[o + 2] !== w[o + 2]) solids.addCircle(w[o], w[o + 1], w[o + 3], w[o + 4], w[o + 5]); else solids.addWall(w[o], w[o + 1], w[o + 2], w[o + 3], w[o + 4], w[o + 5]) } catch (e) { notes.push(`tower ${t.id}: ${(e as Error).message}`) } count('towers') }
   // ---- landmarks (src/landmarks/index.ts)
-  { const ctx: any = { ground, roads, solids }; for (const id of readdirSync(new URL('../src/landmarks/', import.meta.url))) { if (id === 'zz-test' || !existsSync(new URL(`../src/landmarks/${id}/index.ts`, import.meta.url))) continue; try { const l = (await src(`landmarks/${id}/index.ts`)).default; solids.as('landmark ' + id); l.solids?.(solids, ctx, ground.base(l.at[0], l.at[1])); count('landmark ' + id) } catch (e) { notes.push(`landmark ${id}: ${(e as Error).message}`) } } }
+  for (const id of readdirSync(LM)) {
+    if (id === 'zz-test' || !existsSync(new URL(`${id}/index.ts`, LM))) continue
+    try {
+      const mod = await src(lmDir + id + '/index.ts')
+      solids.as('landmark ' + id)
+      for (const l of mod.each ?? [mod.default]) l.solids?.(solids, asked, ground.base(l.at[0], l.at[1]))
+      count('landmark ' + id)
+    } catch (e) { notes.push(`landmark ${id}: ${(e as Error).message}`) }
+  }
   // ---- props (src/props/town.ts, solid() and boom()) and plants (src/veg/index.ts, tile())
   const kinds = await src('core/kinds.ts'), { PROPS, PROP0, PLANTS } = kinds, { META } = await src('props/meta.ts'), { SHAPES } = await src('props/kinds/index.ts'), D = Math.PI / 180, at = (x: number, z: number, h: number, lx: number, lz: number): [number, number] => { const s = Math.sin(h * D), c = Math.cos(h * D); return [x + lx * c - lz * s, z + lx * s + lz * c] }
-  const { Packed } = await src('props/pack.ts'), props = new Packed(bin('scatter/props.bin')); let some = 0
+  const { Packed } = await src('props/pack.ts'), props = new Packed(await whole('scatter/props.bin')); let some = 0
   for (const key of props.tiles.keys()) for (const r of props.rows(key)) { some++
     const n = PROPS[r[0] - PROP0] as string, M = META[n]; if (n === 'wire' || !M || !SHAPES[n]) continue; const [, x, y, z, h, sc] = r
     if (n === 'boom_post') { const len = 3.6 * (r[7] || 1), a = (r[8] || 1) > 0 ? h : h + 180, [bx, bz] = at(x, z, a, len, 0); booms.push({ x0: x, z0: z, x1: bx, z1: bz, y }) }
@@ -73,7 +87,7 @@ export async function loadWorld(opt: { solids?: boolean; wet?: number } = {}): P
     for (const s of M.solid) if (s.length <= 4) { const [a, b] = at(x, z, h, s[0] * sx, s[1] * sc); solids.addCircle(a, b, s[2] * sc, y - 0.5, y + s[3] * sc) } else { const [a, b] = at(x, z, h, s[0] * sx, s[1] * sc), [c, d] = at(x, z, h, s[2] * sx, s[3] * sc); solids.addWall(a, b, c, d, y - 0.5 + (s[5] ?? 0), y + s[4] * sc) }
   } count('props')
   { // plants_all.bin as src/veg/index.ts reads it: a count per 32 m cell, then x, z, height difference, kind, heading and scale, a byte or two each
-    const b = bin('scatter/plants_all.bin'), v = new DataView(b), CELL = 32; if (v.getUint32(0, true) !== 0x33544c50) throw new Error('plants_all.bin is of another format: see src/veg/index.ts')
+    const b: ArrayBuffer = await whole('scatter/plants_all.bin'), v = new DataView(b), CELL = 32; if (v.getUint32(0, true) !== 0x33544c50) throw new Error('plants_all.bin is of another format: see src/veg/index.ts')
     const n = v.getUint32(4, true), x0 = v.getFloat32(8, true), z0 = v.getFloat32(12, true), nx = Math.round(v.getFloat32(16, true) / CELL), cells = nx * Math.round(v.getFloat32(20, true) / CELL), many = new Uint16Array(b, 24, cells), B = 24 + 2 * cells, P = (k: number) => new Uint8Array(b, B + k * n, n), px = P(0), pz = P(1), lo = P(2), hi = P(3), kd = P(4), sc = P(6); let q = 0, yq = 0
     for (let c = 0; c < cells; c++) for (const end = q + many[c]; q < end; q++) { const d = lo[q] | hi[q] << 8; yq += d & 1 ? -(d + 1 >> 1) : d >> 1; const p = PLANTS[kd[q] - 1], s = (sc[q] & 127) / 25, y = yq / 50; if (!p || !(p.r > 0)) continue; solids.as('plant ' + p.key); solids.addCircle(x0 + (c % nx) * CELL + (px[q] + 0.5) / 256 * CELL, z0 + Math.floor(c / nx) * CELL + (pz[q] + 0.5) / 256 * CELL, p.r * s, y - 0.5, y + p.h * s * 0.45) }
     if (some < 20000 || n < 20000) throw new Error(`only ${some} props and ${n} plants read: the format has changed, and a test that sees none looks clean`)

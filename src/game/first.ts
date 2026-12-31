@@ -7,7 +7,8 @@ export const BEGIN = { lat: 17.4357, lon: 78.382439, heading: 126 }
 export const END = { x: toX(78.38994), z: toZ(17.43177), deck: true }
 /** Golden hour: the sun stands about 5 degrees high in core/env.ts. */
 export const GOLD = 17.4
-type Lesson = { teach: First['teach']; text: string; sub: string; /** seconds after which it lets one go on anyway */ long: number }
+export const DESTINATION = { id:'bridge', icon:'bridge', name:'Cable bridge', task:'To the cable bridge' }
+export type Lesson = { teach: First['teach']; text: string; sub: string; /** seconds after which it lets one go on anyway */ long: number }
 export const LESSONS: Lesson[] = [
   { teach: 'go', text: 'Set off', sub: 'Knowledge City is on your right, Inorbit and the lake are ahead.', long: 25 },
   { teach: 'steer', text: 'Lean left, then right', sub: 'Keep to the left side of the road. Everybody does, mostly.', long: 14 },

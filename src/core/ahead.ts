@@ -4,16 +4,19 @@
 // keeps nothing there in a private tab, and elsewhere asks the server again for every file (a first try that relied on it took 40 s). Measured on 27 December with tools/phone-start.mjs, on a slowed-down Mac: 12 Mbit/s 38.7, 34.1, 35.3, 34.2 s without and 32.9, 32.9, 31.9, 31.3 s with it; 60 Mbit/s 16.9 and 16.0 s;
 // the page needs no more memory at its peak. No three.js, no DOM: tests/ahead.test.ts asks it.
 
+import { AREAS } from './geo.ts'
+import { inArea } from './join.ts'
 /** The order in which a phone starts: what works long and downloads little first, meanwhile the large files arrive. What a system needs (`after`) still goes before it. */
 export const ORDER = ['ground', 'sky', 'landmarks', 'build', 'towers', 'water', 'props', 'traffic', 'bike', 'people', 'veg', 'audio', 'blast', 'game', 'ui']
 const CARS = 'auto auto_cargo bicycle bike_classic bike_commuter bus_city bus_staff hatch_micro hatch_modern mini_truck mpv scooter sedan_city sedan_mid suv_box suv_ladder suv_soft tanker truck'.split(' ')
 /** What the plants' worker reads besides its small list; `half`: Quality.small. */
 export const VEG = (half: boolean) => ['models.bin.gz', ...['leaf', 'imp'].flatMap(n => ['col', 'cut', 'dat'].map(k => `${n}-${k}${half ? '.s' : ''}.webp`))].map(f => 'assets/veg/' + f)
+const each = (p: string) => AREAS.map(a => inArea(p, a.id))
 /** Files of about 60 KB and more under public/, by the system that asks first. Only those that are read through Assets: a worker or a font that fetches for itself would load them a second time. */
 export const files = (half: boolean): Record<string, string[]> => ({
   traffic: CARS.map(c => `assets/vehicles/${c}.glb`), bike: ['assets/people/rider.glb', 'assets/vehicles/player_bullet.glb'],
   people: ['assets/people/people-mesh.bin.gz', 'assets/people/people-anim.bin.gz', `assets/people/people-color${half ? '.s' : ''}.webp`, 'assets/people/animals-color.webp', 'assets/people/animals-anim.bin.gz'],
-  veg: ['world/scatter/plants_all.bin', ...VEG(half)], audio: ['assets/audio/places.bin.gz'], ui: ['world/scatter/props.bin' /* the streets, right after the last system */],
+  veg: [...each('world/scatter/plants_all.bin'), ...VEG(half)], audio: each('assets/audio/places.bin.gz'), ui: [...each('world/scatter/props.bin') /* the streets, right after the last system */],
 })
 export interface Early { bytes: ArrayBuffer; type: string }
 export class Ahead {

@@ -4,7 +4,9 @@ import { BufferGeometry, Mesh, Quaternion, Vector3 } from 'three/webgpu'
 import { audio } from '../audio/api'
 import { LAYER, type Ctx, type System } from '../core/types'
 import { MOVER } from '../core/movers'
-import { BOUNDS } from '../core/geo'
+import type { Carrier } from '../areas/miyapur/cargo/index.ts'
+import { game } from '../game/store'
+import { toEnd, within } from '../core/geo'
 import { onPrefs, prefs, setPref } from '../ui/prefs'
 import { CameraRig, VIEWS, type ViewMode } from './camera'
 import { holdBack } from './edge'
@@ -15,7 +17,7 @@ import { Bike, Bumps, CAUSE, EV, MODE, quat, type World } from './physics'
 import { GetUp, type Lie } from './getup'
 import type { VehicleId } from './params'
 import { batMesh } from './bat'
-import { foot as told } from './api'
+import { foot as told, rider } from './api'
 import { HIGH, OnFoot, REACH, wrap, type Wish, FIST, LUNGE } from './onfoot'
 import { smash } from '../traffic/api'
 import { Shards } from './shards'
@@ -24,11 +26,12 @@ import { HeadLamp } from './lamp'
 import { early } from '../core/early'
 import { Ragdoll } from './ragdoll'
 import { armsFrom, personMaterial, readPerson, type Range } from './person'
-import { ARM, B, SAVED } from './rig'
+import { ARM, B, Rig, SAVED } from './rig'
 import { RiderPose } from './rider'
 import { Look, Machine, body, carry, newPose } from './view'
 const RAD = Math.PI / 180, IDS: VehicleId[] = ['cycle', 'scooter', 'bullet'], ONE = new Vector3(1, 1, 1), AT = new Vector3(), SH = new Vector3(), Q = new Quaternion()
 const PLATE: Record<VehicleId, string> = { cycle: 'TG 07|0000', scooter: 'TG 07|HK 4163', bullet: 'TG 07|JB 2359' } // invented numbers; 07 is Ranga Reddy district, where the area lies
+let parcels: Carrier | undefined
 let C: Ctx, bike: Bike, world: World, look: Look, cam: CameraRig, man: RiderPose, doll: Ragdoll, fx: Fx, lamp: HeadLamp, manMesh: Mesh, manCast: Mesh, visor: Mesh | null = null, /** places in the index, see person.ts */ range: Range = [0, 0, 0, 0], mat: any, matB: any
 const machines: Partial<Record<VehicleId, Machine>> = {}, making: Partial<Record<VehicleId, Promise<void>>> = {}, pose = newPose()
 let entries: Entry[] = [], decoder: any = null, now: VehicleId = 'cycle', hit = 0, wx = NaN, wz = NaN, wh = NaN, hidden = false, toot = false, mode: ViewMode = 'chase', rpmMax = 0, downT = 0, aside = 0, /** the fall: heading before it, speed before it, how long he lies; keys let go since; wants up */ fell = { h: 0, v: 0, lie: 6, free: false, up: false }, stuck = 0, wink = 0, winkT = 0, turnT = 0, sx = 0, sy = 0, sz = 0, edgeT = -99
@@ -93,7 +96,7 @@ function afoot(dt: number) {
     off.back -= dt; const p = beside(Math.sign((foot.x - pose.x) * Math.cos(pose.heading) + (foot.z - pose.z) * Math.sin(pose.heading)) || -1), dx = p[0] - foot.x, dz = p[1] - foot.z, D = Math.hypot(dx, dz); if (D < .16 || off.back <= 0) { getOn(); return } const a = wrap(Math.atan2(dx, -dz) - foot.cam), k = Math.min(1, D * 1.6 + .15); wish.ahead = Math.cos(a) * k; wish.right = Math.sin(a) * k; wish.run = wish.lock = false
   } else if (first) { foot.cam = wrap(foot.cam + wish.right * 2.1 * dt); wish.right = 0 } else if (Math.abs(wish.right) > .05) foot.cam = wrap(foot.cam + wish.right * (wish.ahead < -.1 ? .5 : 1.25) * dt)
   foot.skip = off.back > 0 ? 1 : -1; if (foot.swing < 0) aimAt = NaN; else if (aimAt !== aimAt || foot.count !== swung) { aimAt = target() || foot.cam; if (foot.count !== swung) { swung = foot.count; const f = foot.swing > 2; if (f) foot.aimY = Math.max(-.45, Math.min(.1, aimH * .9 - 1.49)); if (f) foot.dash = aimD < 8 ? Math.max(0, Math.min(LUNGE, aimD - .82)) : .12; C.bus.emit('sound', { id: 'whoosh', x: foot.x, y: foot.y + 1.4, z: foot.z, gain: f ? .35 : .7 }) } }
-  if (foot.step(dt, wish, { ground: C.ground, solids: C.solids, movers: C.movers, bounds: BOUNDS } as any, foot.swing >= 0 ? aimAt : NaN)) blow()
+  if (foot.step(dt, wish, { ground: C.ground, solids: C.solids, movers: C.movers, hold: within } as any, foot.swing >= 0 ? aimAt : NaN)) blow()
   if (foot.shove > 3.2) knocked()
 }
 /** A vehicle has driven into him: down he goes, like after a fall from the bike. */
@@ -120,12 +123,12 @@ const crowded = (x: number, y: number, z: number, h: number) => {
   let hit = false; C.movers.each(x, z, 9, i => { const m = C.movers.d, o = i * C.movers.stride; if (Math.hypot(m[o] - x, m[o + 2] - z) < m[o + 4] + 2.2 && Math.abs(m[o + 1] - y) < 2.5) hit = true }); return hit
 }
 /** Metres to the border of the map, and whether somebody close to it looks out of the map. */
-const inner = (x: number, z: number) => Math.min(x - BOUNDS.x0, BOUNDS.x1 - x, z - BOUNDS.z0, BOUNDS.z1 - z), outward = (x: number, z: number, h: number, near: number) => inner(x, z) < near && inner(x + Math.sin(h) * 5, z - Math.cos(h) * 5) < inner(x, z) - 1
+const inner = toEnd, outward = (x: number, z: number, h: number, near: number) => inner(x, z) < near && inner(x + Math.sin(h) * 5, z - Math.cos(h) * 5) < inner(x, z) - 1
 /** Puts the bike on the nearest road, left side, right direction, where nobody stands, never at or beyond the border. */
 function toRoad(x: number, z: number, heading: number, y: number, far = 140) {
   // close to the border and looking at it: R turns round as well, onto a road or lane that leads back in
   const out = outward(x, z, heading, 45); if (out) heading += Math.PI
-  const R = C.roads, ok = (e: any) => e.cls !== 'foot' && e.len > 6 && !(out && e.oneway && inner(e.pts[e.pts.length - 1][0], e.pts[e.pts.length - 1][2]) < inner(e.pts[0][0], e.pts[0][2])), find = (m: number) => { const cx = Math.max(BOUNDS.x0 + m, Math.min(BOUNDS.x1 - m, x)), cz = Math.max(BOUNDS.z0 + m, Math.min(BOUNDS.z1 - m, z)); return R.nearest(cx, cz, far, y, ok) ?? R.nearest(cx, cz, 900, undefined, ok) }
+  const R = C.roads, ok = (e: any) => e.cls !== 'foot' && e.len > 6 && !(out && e.oneway && inner(e.pts[e.pts.length - 1][0], e.pts[e.pts.length - 1][2]) < inner(e.pts[0][0], e.pts[0][2])), find = (m: number) => { const c = within(x, z, m), cx = c.x, cz = c.z; return R.nearest(cx, cz, far, y, ok) ?? R.nearest(cx, cz, 900, undefined, ok) }
   let n = find(12); for (const m of [30, 70, 150]) if (n && inner(n.x, n.z) < 9) n = find(m); if (!n) { bike.reset(world, x, z, heading, y + .3); return }
   const e = R.edges[n.edge], back = !e.oneway && Math.cos(n.heading - heading) < 0, side = Math.max(.7, e.oneway ? Math.min(e.w / 2 - 1, e.w * .3) : Math.min(e.w / 4 + .2, e.w / 2 - .7)) * (back ? 1 : -1), P = { edge: 0, s: 0, side: 0, dist: 0, x: 0, y: 0, z: 0, heading: 0 }
   for (const d of [0, 5, -5, 10, -10, 16, -16, 24, -24, 34, -34, 46, -46]) {
@@ -219,12 +222,33 @@ const sys: System = {
   async init(ctx) {
     C = ctx; const p = ctx.player, want = (ctx.params.get('vehicle') || prefs.vehicle || p.vehicle || 'bullet') as VehicleId, id = IDS.includes(want) ? want : 'bullet'
     const [list, bumps, dec, who] = await Promise.all([ctx.assets.json('assets/vehicles/vehicles.json').catch(() => null), ctx.assets.json('world/bumps.json').catch(() => []), import('three/addons/libs/meshopt_decoder.module.js').catch(() => null), ctx.params.get('rider') === 'old' ? null : ctx.assets.bin('assets/people/rider.glb').then(b => readPerson(b as any, !!ctx.quality.small)).catch(e => { console.warn('[bike] rider.glb', e); return null })])
+    { const { Carrier } = await import('../areas/miyapur/cargo/index.ts'); parcels = new Carrier(ctx) }
     entries = ((list as any)?.vehicles ?? []).filter((v: any) => v.player); decoder = (dec as any)?.MeshoptDecoder ?? null
     world = { ground: ctx.ground, solids: ctx.solids, movers: ctx.movers, roads: ctx.roads as any, bumps: new Bumps(Array.isArray(bumps) ? bumps : []), moverAge: 0, wet: 0, windX: 0, windZ: 0 }
     bike = new Bike(id); cam = new CameraRig(); seen = Object.create(bike.out, { riderOff: { value: true }, riderX: { value: 0, writable: true }, riderY: { value: 0, writable: true }, riderZ: { value: 0, writable: true } })
     // after a fall physics.ts puts the bike on the nearest road by itself. Here he gets up where he lies; that jump is kept for the lake and for places with no way on
     jump = bike.recover.bind(bike); bike.recover = () => { if (bike.out.mode !== MODE.CRASH || bike.out.cause === CAUSE.WATER) jump() }; man = new RiderPose(who?.rig); if (who) { man.eyeAt[0] = .038; man.eyeAt[1] = .072 } doll = new Ragdoll(man.rig); fx = new Fx(ctx); lamp = new HeadLamp(); if (!(ctx.params.get('cut') ?? '').includes('lamp')) ctx.scene.add(lamp, lamp.target); look = new Look(ctx); mat = look.material(); matB = look.material(true)
     let g: BufferGeometry, skin = mat
+    let spare: Rig | undefined
+    rider.showPose = (frame, pose) => {
+      if (!spare) {
+        spare = new Rig(man.rig.R)
+        spare.grip.set(man.rig.grip)
+        spare.knuckle.set(man.rig.knuckle)
+      }
+      pose(spare)
+      spare.write(look.dq, PARTS * 2)
+      look.air.value.z = 0
+      bat.show(false)
+      if (visor) visor.visible = false
+      const [start, , end] = range
+      for (const mesh of [manMesh, manCast]) {
+        mesh.visible = true
+        mesh.matrix.copy(frame)
+        mesh.matrixWorldNeedsUpdate = true
+        if (end > start) mesh.geometry.setDrawRange(start, end - start - (manMesh.geometry.userData.bag ?? 0))
+      }
+    }
     if (who) { early(ctx, who.maps.color, who.maps.normal, who.maps.orm); g = who.geo; skin = personMaterial(look, who.maps); range = who.range; if (who.visor) { visor = body(who.visor, personMaterial(look, null), 'bike-visor'); visor.castShadow = false; visor.layers.set(LAYER.MAIN); visor.renderOrder = 4; ctx.scene.add(visor) } }
     else { const k = figure({ shirt: 0x6b2a38, trousers: 0x3c4a63, shoes: 0x2a2b2e, helmet: 0x17191c, bag: 0x1b1d21, skin: 0x8a5a3c, open: false }); g = k.geometry(); range = [0, k.cut, g.index!.count, g.index!.count] }
     const full = new BufferGeometry(); for (const n in g.attributes) full.setAttribute(n, g.attributes[n]); full.setIndex(g.index); full.boundingSphere = g.boundingSphere
@@ -256,7 +280,7 @@ const sys: System = {
   },
   update(dt, ctx) {
     const p = ctx.player, o = bike.out, i = ctx.input, M = machines[now]; if (!M) return
-    if (p.mode === 'free') { if (!hidden) { hidden = true; M.show(false); fx.hide(); lamp.set(0, 0, 0, 0, 0, 0, -1); manMesh.visible = manCast.visible = false; if (visor) visor.visible = false; audio.setEngine('none', 0, 0) } wx = NaN; return }
+    if (p.mode === 'free') { if (!hidden) { hidden = true; parcels?.hide(); M.show(false); fx.hide(); lamp.set(0, 0, 0, 0, 0, 0, -1); manMesh.visible = manCast.visible = false; if (visor) visor.visible = false; audio.setEngine('none', 0, 0) } wx = NaN; return }
     if (hidden || wx !== p.x || wz !== p.z || wh !== p.heading) { hidden = false; M.show(true); bike.reset(world, p.x, p.z, p.heading * RAD, p.y + .3); arrive() } manMesh.visible = manCast.visible = true
     const free = o.mode === MODE.RIDE && !up.on && !doll.on && man.mount <= 0; told.on = foot.on; told.can = free && off.t < 0 && !foot.on; told.bat = foot.on && foot.want > 0
     const walking = foot.on || off.down /* R means the saddle there, not the road as well */
@@ -271,6 +295,7 @@ const sys: System = {
     // ---- machine and rider
     const v0 = Math.abs(o.speed); M.dt = dt; M.pose(look.dq, pose, o, 0); if (o.foot && v0 < 1) { const g = ctx.ground.at(pose.x + Math.cos(pose.heading) * o.foot * .33, pose.z + Math.sin(pose.heading) * o.foot * .33, pose.y + .3).y - pose.y; man.step = Math.abs(g) < .3 ? g : 0 } if (off.t >= 0) { off.t += dt / .85; man.mount = Math.min(1, off.t); man.from = off.side; man.pose(look.dq, pose, o, 0, 0); if (off.t >= 1) stepOff() } else if (!doll.on && !up.on && !foot.on && !off.down) man.pose(look.dq, pose, o, dt, 0); AT.set(pose.x, pose.y, pose.z); Q.set(pose.qx, pose.qy, pose.qz, pose.qw)
     for (const m of [M.mesh, M.haze, manMesh]) { m.matrix.compose(AT, Q, ONE); m.matrixWorldNeedsUpdate = true }
+    parcels?.pose(ctx,game.goal,now,M.mesh.matrix)
 if (doll.on) { AT.set(o.riderX, o.riderY, o.riderZ); doll.pose(man.rig, ctx.alpha, AT.x, AT.y, AT.z); man.rig.write(look.dq, PARTS * 2); manMesh.matrix.makeTranslation(AT.x, AT.y, AT.z); manMesh.matrixWorldNeedsUpdate = true }
     else if (up.on) { const r = M.model.rider, own = up.side > 0 ? r.gripR : r.gripL, off = up.side > 0 ? r.gripL : r.gripR; carry(look.dq, PART.steer, own, AT).applyMatrix4(M.mesh.matrix).toArray(holds, 0); AT.set(up.side * .06, r.seat[1] + .02, r.seat[2] + .16).applyMatrix4(M.mesh.matrix).toArray(holds, 3); carry(look.dq, PART.steer, off, AT).applyMatrix4(M.mesh.matrix).toArray(holds, 6); up.pose(man.rig, holds); man.rig.write(look.dq, PARTS * 2); Q.set(0, Math.sin(-up.yaw / 2), 0, Math.cos(up.yaw / 2)); manMesh.matrix.compose(AT.set(up.x, up.y, up.z), Q, ONE); manMesh.matrixWorldNeedsUpdate = true }
     if (foot.on) { foot.pose(man.rig, mode === 'ride' ? -.1 : 0, mode === 'ride'); man.rig.write(look.dq, PARTS * 2); Q.set(0, Math.sin(-foot.yaw / 2), 0, Math.cos(foot.yaw / 2)); manMesh.matrix.compose(AT.set(foot.x, foot.y, foot.z), Q, ONE); manMesh.matrixWorldNeedsUpdate = true; const P = man.rig.P, h = B.head * 3, E = man.eye, k = 1 - Math.exp(-dt * 14); E.x += (P[h] * .6 - E.x) * k; E.y += (P[h + 1] + man.eyeAt[0] - E.y) * k; E.z += (P[h + 2] - man.eyeAt[1] - E.z) * k }

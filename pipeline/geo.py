@@ -3,11 +3,29 @@ import os, json, math, hashlib, pickle, time
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW, BUILD, WORLD = (os.path.join(ROOT, p) for p in ('data/raw', os.environ.get('HYD_BUILD', 'data/build'), os.environ.get('HYD_WORLD', 'public/world')))      # HYD_BUILD=data/build/next HYD_WORLD=data/build/world bakes aside; bake_ground.py publish copies it over in one go
-LAT0, LON0, MX, MZ, Y0_ASL = 17.4380, 78.3830, 106212.0, 110668.0, 560.0
-PLAY = (17.416, 78.362, 17.460, 78.404)                    # s, w, n, e
+# One map, made of areas (src/core/areas.json). Every area is baked by itself, but in the same metres from the same zero point and on the same
+# 256 m tiles, so nothing is moved when they are put together. HYD_AREA picks the one to bake; without it, HITEC City. See docs/AREAS.md.
+MX, MZ, Y0_ASL = 106212.0, 110668.0, 560.0
+with open(f'{ROOT}/src/core/areas.json') as f: AREAS = json.load(f)
+LAT0, LON0, AREA = AREAS['lat'], AREAS['lon'], os.environ.get('HYD_AREA', 'hitec')
+_area = next(a for a in AREAS['areas'] if a['id'] == AREA)
+def area_raw(i): return f'{ROOT}/data/raw' if i == 'hitec' else f'{ROOT}/data/raw/{i}'
+def area_build(i): return f'{ROOT}/data/build' if i == 'hitec' else f'{ROOT}/data/build/{i}'
+RAW, BUILD = area_raw(AREA), os.path.join(ROOT, os.environ['HYD_BUILD']) if 'HYD_BUILD' in os.environ else area_build(AREA)
+TILES = os.path.join(ROOT, os.environ.get('HYD_WORLD', 'public/world'))      # ground/, paint/ and surf/ of every area. HYD_BUILD=data/build/next HYD_WORLD=data/build/world bakes next to the published world
+WORLD = TILES if AREA == 'hitec' else f'{TILES}/areas/{AREA}'                 # the tables of this area
+if AREA == 'hitec': PLAY = tuple(_area['fetch'])                              # s, w, n, e
+else: PLAY = (LAT0 - _area['box'][3] / MZ, LON0 + _area['box'][0] / MX, LAT0 - _area['box'][1] / MZ, LON0 + _area['box'][2] / MX)
 PX0, PX1 = (PLAY[1] - LON0) * MX, (PLAY[3] - LON0) * MX     # play area in metres
 PZ0, PZ1 = -(PLAY[2] - LAT0) * MZ, -(PLAY[0] - LAT0) * MZ
+HITEC = AREA == 'hitec'       # steps with coordinates and lists of HITEC City run only there
+if AREA == 'kondapur': PZ1 = -(AREAS['areas'][0]['fetch'][2] - LAT0) * MZ      # the line where HITEC City's roads really end: -2434.696, in the table of areas rounded to -2435
+def own(part):
+    """The module pipeline/<area>/<part>.py with what only this area needs, or None."""
+    import importlib, importlib.util
+    try: found = importlib.util.find_spec(f'{AREA}.{part}')
+    except ModuleNotFoundError: found = None
+    return importlib.import_module(f'{AREA}.{part}') if found else None
 TILE = 256.0
 TI0, TI1 = math.floor(PX0 / TILE), math.floor(PX1 / TILE)   # inclusive tile range
 TJ0, TJ1 = math.floor(PZ0 / TILE), math.floor(PZ1 / TILE)

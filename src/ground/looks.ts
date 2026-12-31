@@ -26,7 +26,7 @@ const L: Record<string, Look2> = {
   scrub: { a: 'grass_dry', tint: [0.5, 0.64, 0.52], b: 'soil_red', share: 0.3, soft: 0.1, tintB: [0.8, 1.25, 1.4], drift: 0.36 },
   rock: { a: 'granite_rock', b: 'grass_dry', share: 0.2, soft: 0.06, drift: 0.24 },
   water: { a: 'soil_red', tint: [0.4, 0.62, 0.62], b: 'dust_gravel', share: 0.3, soft: 0.2, drift: 0.2 },
-  ballast: { a: 'stone_rubble', tint: [0.9, 0.88, 0.86], drift: 0.14 },
+  ballast: { a: 'dust_gravel', tint: [0.5, 0.67, 1.04], bump: 1.7, drift: 0.16 } /* broken granite, grey: as light as the concrete beside it is dark in the pictures of the depot */,
 }
 /** Asphalt of the cable bridge and its approaches, new in 2020, against that on the streets: 0.03 to 0.05, neutral. From dashcam photos of the cable bridge and its approaches (kv_3277305_100, _116, kv_3322917_176) against the grey card. */
 export const DECK: [number, number, number] = [0.58, 0.6, 0.63]

@@ -2,7 +2,8 @@ import { SURF, SURFACES } from './surfaces.ts'
 export interface Hit { y: number; nx: number; ny: number; nz: number; surface: number; deck: number }
 export interface Deck { id: string; kind: string; name: string; pts: [number, number, number][]; w: number; thick: number; rail?: string; surf?: number; walk?: [number, number]
   /** all road edges carried; `edge` is the first */ edge?: number; edges?: number[]; /** 1..3, -1 for an underpass */ level?: number
-  /** metres along pts [from, to]: solid earth between retaining walls, and boxed-over parts of an underpass */ fill?: [number, number][]; cover?: [number, number][] }
+  /** metres along pts [from, to]: solid earth between retaining walls, and boxed-over parts of an underpass */ fill?: [number, number][]; cover?: [number, number][]
+  /** a raised median shared with the twin deck that lies against this side: 1 right, -1 left */ median?: 1 | -1; /** metres along pts [from, to] where a landmark draws what stands on the left edge */ open?: [number, number][] }
 /** The floor between two deck ends that meet at a bend or leave a slit: a level piece bounded by both end lines. `a` and `b` are the deck numbers. */
 export interface Landing { a: number; b: number; /** corners in order round the piece */ poly: [number, number][]; /** for each deck end: a point on it, its height, and the direction into the deck */ ends: [number, number, number, number, number][] }
 /** Deck ends are cut square, so on the outside of a bend a wedge stays open between two parts. Found once from the deck list, for the wheels here and for the drawn deck in src/ground/deck.ts. */
@@ -26,6 +27,7 @@ export const landingY = (l: Landing, x: number, z: number) => { const [a, b] = l
 export const onLanding = (l: Landing, x: number, z: number, m = 0) => { const P = l.poly; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], ex = b[0] - a[0], ez = b[1] - a[1]; if ((ex * (z - a[1]) - ez * (x - a[0])) < -m * Math.sqrt(ex * ex + ez * ez)) return false } return true }
 const HOLE = SURF.hole
 const CELL = 16
+type WaterBox = readonly [minX:number, minZ:number, maxX:number, maxZ:number, y:number]
 /** Heights of everything one can stand or ride on: the height grid, raised kerbs from the surface raster, and decks (bridges). */
 export class Ground {
   x0 = 0; z0 = 0; nx = 0; nz = 0; step = 4; lakeY = -1e9
@@ -39,7 +41,19 @@ export class Ground {
   private lands: Landing[] = []; private landGrid = new Map<number, number[]>()
   readonly hit: Hit = { y: 0, nx: 0, ny: 1, nz: 0, surface: 0, deck: -1 }
   constructor() { for (const s of SURFACES) this.raise[s.id] = s.raise }
-  setHeights(meta: { x0: number; z0: number; nx: number; nz: number; step: number; lakeY?: number }, h: Int16Array) {
+  private waters: readonly WaterBox[] = []; private zones: readonly WaterBox[] = []
+  /** Different lakes need not share a waterline. Older packs expose a single
+   * datum. The surface raster, not elevation alone, tells us where land ends. */
+  waterAt(x:number,z:number,surface?:number) {
+    // Where one level holds for a whole area (HITEC City), it says how deep one stands, water or not.
+    for (const q of this.zones) if (x>=q[0] && z>=q[1] && x<=q[2] && z<=q[3]) return q[4]
+    if (!this.waters.length) return this.lakeY
+    if ((surface ?? this.surfaceAt(x,z)) !== SURF.water) return -Infinity
+    for (const q of this.waters) if (x>=q[0] && z>=q[1] && x<=q[2] && z<=q[3]) return q[4]
+    return -Infinity
+  }
+  setHeights(meta: { x0: number; z0: number; nx: number; nz: number; step: number; lakeY?: number; waters?: readonly (readonly number[])[]; zones?: readonly (readonly number[])[] }, h: Int16Array) {
+    this.waters = (meta.waters ?? []) as readonly WaterBox[]; this.zones = (meta.zones ?? []) as readonly WaterBox[]
     this.x0 = meta.x0; this.z0 = meta.z0; this.nx = meta.nx; this.nz = meta.nz; this.step = meta.step; this.h = h; if (meta.lakeY !== undefined) this.lakeY = meta.lakeY
   }
   /**

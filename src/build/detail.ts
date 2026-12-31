@@ -175,7 +175,8 @@ function mullions(pl: Plan, w: Wall, t: Taste, m: Mesher, y0: number, k0: number
 const proud = (w: Wall) => w.pat === PAT.ribbon ? 0.13 : 0
 /** Businesses inside without a front of their own: their names one below the other beside the entrance, or above the shops. */
 function tenantBoard(pl: Plan, w: Wall, shops: Shop[], k: Skin, m: Mesher, env: Env) {
-  if (!w.tenants.length || w.L < 1.4) return; const by = new Map<number, Tenant[]>(); for (const b of w.tenants) { const q = [...by.keys()].find(a => Math.abs(a - b.at) < 0.02); if (q === undefined) by.set(b.at, [b]); else by.get(q)!.push(b) }
+  if (!w.tenants.length || w.L < 1.4) return; for (const u of hung(pl, w)) upperBoard(pl, w, u, k, m, env); const by = new Map<number, Tenant[]>(); for (const b of w.tenants) {
+    if (b.up) continue; const q = [...by.keys()].find(a => Math.abs(a - b.at) < 0.02); if (q === undefined) by.set(b.at, [b]); else by.get(q)!.push(b) }
   for (const [at, all] of by) {
     const list = all.map(b => realOf(env.names, b.name, b.te)).filter(f => !!f); if (!list.length) continue
     const cols = list.length > 4 && w.L > 3.6 ? 2 : 1, rows = Math.ceil(list.length / cols), W = Math.min(list.length < 3 ? 2 : 1.6, (w.L - 0.2) / cols), H = Math.min(W * 0.25, (pl.gh - 1.2) / rows), T = W * cols, s0 = Math.min(w.L - T - 0.1, Math.max(0.1, at * w.L - T / 2)), high = w.ground === 'stilt' || shops.some(s => s.s1 > s0 && s.s0 < s0 + T)
@@ -184,16 +185,38 @@ function tenantBoard(pl: Plan, w: Wall, shops: Shop[], k: Skin, m: Mesher, env: 
     list.forEach((f, i) => { const a = s0 + (i % cols) * W, y = y0 + (rows - 1 - Math.floor(i / cols)) * H; lettered(k, pl, w, a + 0.01, a + W - 0.01, y + 0.01, y + H - 0.01, z, z, f!, c, 0.25) })
   }
 }
+interface Hung { b: Tenant; s: number; W: number }
+/** Where the large boards of a wall hang: as near as possible to where they were seen, beside one another on their storey, a little narrower if there is no other way. */
+export function hung(pl: { lv: number }, w: { L: number; tenants: Tenant[] }): Hung[] {
+  const out: Hung[] = [], rows = new Map<number, [number, number][]>()
+  for (const b of w.tenants.filter(b => b.up && b.up < pl.lv).sort((p, q) => (q.w ?? 4) - (p.w ?? 4))) {
+    const want = Math.min(b.w ?? 4, w.L - 0.2), at = b.at * w.L; let row = rows.get(b.up!); if (!row) rows.set(b.up!, row = [])
+    let lo = 0.1, best: Hung | null = null, far = 1e9; for (const [a, e] of [...row, [w.L - 0.1, 0] as [number, number]].sort((p, q) => p[0] - q[0])) {
+      const W = Math.min(want, a - lo); if (W >= Math.min(want, Math.max(1.2, want * 0.6))) { const s = Math.min(a - W / 2, Math.max(lo + W / 2, at)), d = Math.abs(s - at) + (want - W); if (d < far) { far = d; best = { b, s, W } } } lo = Math.max(lo, e + 0.12)
+    }
+    if (best && far < 9) { out.push(best); row.push([best.s - best.W / 2 - 0.12, best.s + best.W / 2]) }
+  }
+  return out
+}
+/** A business upstairs with a large board of its own, between the windows of its storey and those below. */
+function upperBoard(pl: Plan, w: Wall, { b, s, W }: Hung, k: Skin, m: Mesher, env: Env) {
+  const f = realOf(env.names, b.name, b.te); if (!f) return
+  const H = Math.min(1.25, Math.max(0.62, W / 4.4)), y = pl.gh + (b.up! - 1) * pl.fh - 0.12, bal = pl.st.balcony[1]
+  // In front of the rails where a balcony lies behind the board.
+  let out = pl.st.pattern === 'balcony'; for (let i = Math.floor((s - W / 2) / w.bw); i * w.bw < s + W / 2 && !out; i++) out = i >= 0 && i < w.nb && !glassy(w.pat) && colType(w.seed, i, w.kind, bal) === BALC
+  const z = out ? Math.max(0.14, Math.min(pl.st.balcony[0], w.gap - 0.7, w.road > 90 ? 9 : w.road + 0.2)) + 0.12 : 0.14 + proud(w); if (z > w.road + 0.4 && w.road > 0.2) return
+  lettered(k, pl, w, s - W / 2, s + W / 2, y, y + H, z, z, f, BOARD[b.bc ?? cellHash(w.seed, b.up!, 613) % BOARD.length], 0.55); m.look({ col: 0x55595b, rough: 0.6, metal: 0.3 }).box(s, y - 0.03, z - 0.05, W + 0.06, H + 0.06, 0.08, '')
+}
 const PLAIN: [number, number][] = [[0xf0ede4, 0x1f2937], [0x1b1d20, 0xe3c574], [0xf0ede4, 0x7d1c1c], [0x23405f, 0xf2f2ee]]
-/** The real name of the building itself, over its entrance. Not where a shop with that name has its board already. */
+/** The real name of the building itself, over its entrance, or on the edge of the roof where businesses upstairs have their boards. Not where a shop with that name has its board already. */
 function nameBoard(pl: Plan, w: Wall, shops: Shop[], k: Skin, m: Mesher, env: Env) {
   const f = realOf(env.names, pl.rec.name); if (!f || pl.rec.use === 'house' || w.L < 3 || shops.some(s => s.name === pl.rec.name)) return false
-  const W = Math.min(w.L * 0.8, 6, 2.6 + pl.rec.name!.length * 0.12), H = Math.min(1.1, W / 4), z = pl.st.pattern === 'balcony' && pl.lv > 1 ? 1.32 : 0.14 + proud(w), y = pl.lv > 1 ? pl.gh + 0.15 : Math.max(2.3, pl.gh - H - 0.1), s = w.L / 2, c = PLAIN[cellHash(pl.seed, 1, 612) % PLAIN.length]; if (z > w.road && w.road > 0.2) return false
+  const W = Math.min(w.L * 0.8, 6, 2.6 + pl.rec.name!.length * 0.12), H = Math.min(1.1, W / 4), z = pl.st.pattern === 'balcony' && pl.lv > 1 ? 1.32 : 0.14 + proud(w), high = w.tenants.some(b => b.up), y = high ? pl.roof - pl.yb + Math.min(0, pl.par - H) - 0.05 : pl.lv > 1 ? pl.gh + 0.15 : Math.max(2.3, pl.gh - H - 0.1), s = w.L / 2, c = PLAIN[cellHash(pl.seed, 1, 612) % PLAIN.length]; if (z > w.road && w.road > 0.2) return false
   lettered(k, pl, w, s - W / 2, s + W / 2, y, y + H, z, z, f, c, 0.5); m.look({ col: 0x55595b, rough: 0.6, metal: 0.3 }).box(s, y - 0.03, z - 0.05, W + 0.06, H + 0.06, 0.08, ''); return true
 }
 /** Boards above the shops: a hostel, a clinic on the first floor, a tall board down the corner, a sheet on the balcony rail. */
 function upperSigns(pl: Plan, w: Wall, k: Skin, m: Mesher, env: Env, shops: boolean, lod: number) {
-  const id = pl.st.id, q = cellHash(pl.seed, 3, 601), busy = shops ? 0.75 : id === 'apt_balcony' ? 0.2 : id === 'office_small' ? 0.8 : id === 'mixed_shop' ? 0.6 : 0.03; if (pl.lv < 2 || at01(q, 0) > busy || w.L < 4) return
+  const id = pl.st.id, q = cellHash(pl.seed, 3, 601), busy = shops ? 0.75 : id === 'apt_balcony' ? 0.2 : id === 'office_small' ? 0.8 : id === 'mixed_shop' ? 0.6 : 0.03; if (pl.lv < 2 || at01(q, 0) > busy || w.L < 4 || w.tenants.some(b => b.up)) return
   const trade = ['hostel', 'clinic', 'tutor', 'gym', 'salon', 'office', 'dental', 'hostel'][q >>> 9 & 7], c = BOARD[(q >>> 13) % BOARD.length], uv = inventedOf(env.names, trade, pl.seed, 0).uv, y = pl.gh + 0.02
   if (at01(q, 4) < 0.6) { const W = Math.min(w.L * 0.7, 2.6 + at01(q, 5) * 3), a = 0.2 + at01(q, 6) * (w.L - W - 0.4), z = pl.st.pattern === 'balcony' ? 1.3 : 0.12 + proud(w), H = Math.min(0.82, W / 4 * 1.1); if (z < w.road) { board(k, pl, w, a, a + W, y + 0.02, y + 0.02 + H, z, z, uv, c, 0.55); m.look({ col: 0x55595b, rough: 0.6, metal: 0.3 }).box(a + W / 2, y + 0.02, z - 0.04, W, H, 0.06, lod === 2 ? 's' : 'sb') } }
   const W = Math.min(1.15, w.road); if (at01(q, 7) > 0.45 || W < 0.6) return

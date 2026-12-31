@@ -1,9 +1,12 @@
-// The road graph for game tests: public/world/roads.json when it has been baked, else a plain one made from the raw OSM ways.
+// The road graph for game tests: the baked roads of all areas in one, as the game joins them, else a plain one made from the raw OSM ways.
 import { existsSync, readFileSync } from 'node:fs'
 import { RoadGraph } from '../src/core/roads.ts'
-import { toX, toZ, BOUNDS } from '../src/core/geo.ts'
+import { AREAS, toX, toZ, inside as onMap } from '../src/core/geo.ts'
+import { inArea, joinRoads } from '../src/core/join.ts'
 const root = new URL('../', import.meta.url), at = (p: string) => new URL(p, root)
-export const raw = (k: string): any[] => JSON.parse(readFileSync(at(`data/raw/osm_${k}.json`), 'utf8')).elements
+/** What OpenStreetMap has, all areas that were fetched. */
+export const raw = (k: string): any[] => AREAS.map(a => at(`data/raw/${a.id === 'hitec' ? '' : a.id + '/'}osm_${k}.json`)).filter(f => existsSync(f)).flatMap(f => JSON.parse(readFileSync(f, 'utf8')).elements)
+export const hasRawOf = (area: string) => existsSync(at(`data/raw/${area === 'hitec' ? '' : area + '/'}osm_roads.json`))
 export const hasRaw = existsSync(at('data/raw/osm_roads.json'))
 export let source = 'none'
 const CLS: Record<string, string> = { motorway: 'trunk', trunk: 'trunk', primary: 'primary', secondary: 'secondary', tertiary: 'tertiary', unclassified: 'residential', residential: 'residential', living_street: 'residential', service: 'service', motorway_link: 'link', primary_link: 'link', secondary_link: 'link', tertiary_link: 'link' }
@@ -13,7 +16,7 @@ function fromOsm() {
   for (const w of ways) { for (const n of new Set<number>(w.nodes)) use.set(n, (use.get(n) ?? 0) + 1); for (const n of [w.nodes[0], w.nodes.at(-1)]) use.set(n, (use.get(n) ?? 0) + 1) }
   const nodes: number[][] = [], idx = new Map<number, number>(), edges: any[] = []
   const node = (id: number, p: number[]) => { let i = idx.get(id); if (i === undefined) { i = nodes.length; idx.set(id, i); nodes.push([p[0], 0, p[1], sig.has(id) ? 1 : 0]) } return i }
-  const inside = (p: number[]) => p[0] > BOUNDS.x0 && p[0] < BOUNDS.x1 && p[1] > BOUNDS.z0 && p[1] < BOUNDS.z1
+  const inside = (p: number[]) => onMap(p[0], p[1])
   for (const w of ways) {
     const t = w.tags, cls = CLS[t.highway], one = t.oneway === 'yes' || t.oneway === '-1' || t.junction === 'roundabout' || (t.highway === 'motorway' && t.oneway !== 'no' && t.name !== 'PJR Flyover')
     let nd: number[] = w.nodes, g = w.geometry.map((p: any) => [toX(p.lon), toZ(p.lat)]); if (nd.length !== g.length) continue; if (t.oneway === '-1') { nd = nd.slice().reverse(); g = g.slice().reverse() }
@@ -23,7 +26,7 @@ function fromOsm() {
 }
 let g: RoadGraph | null = null
 export function graph(): RoadGraph | null {
-  if (g) return g; const f = at('public/world/roads.json')
-  if (existsSync(f)) { source = 'roads.json'; g = new RoadGraph(); g.load(JSON.parse(readFileSync(f, 'utf8'))) } else if (hasRaw) { source = 'osm'; g = new RoadGraph(); g.load(fromOsm() as any) }
+  if (g) return g; const f = AREAS.map(a => at('public/' + inArea('world/roads.json', a.id))).filter(f => existsSync(f))
+  if (f.length) { source = 'roads.json'; g = new RoadGraph(); g.load(joinRoads(f.map(q => JSON.parse(readFileSync(q, 'utf8')))) as any) } else if (hasRaw) { source = 'osm'; g = new RoadGraph(); g.load(fromOsm() as any) }
   return g
 }

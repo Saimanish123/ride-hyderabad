@@ -4,10 +4,13 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import { Solids } from '../src/core/solids.ts'
+import { within } from '../src/core/geo.ts'
 import { hasWorld, loadWorld, where } from './ride-world.ts'
 
-const LONGEST = 300, X = 2230, Z = 2435
+const LONGEST = 300
 /** Real walls that are longer than LONGEST: landmark, greatest length in metres, reason. Name a wall here, do not raise the limit. */
+/** Buildings that really stand across the end of the map, and by how many metres. */
+const OVER: Record<string, number> = { 'metro-yard': 33 /* the sheds of the depot */ }
 const LONG: { id: string; upTo: number; why: string }[] = []
 
 class Calls extends Solids {
@@ -18,7 +21,7 @@ class Calls extends Solids {
     const say = (what: string) => this.faults.push(`${this.id}: ${kind} ${what}, at ${where(...ends[0])}: ${numbers.map(v => +v.toFixed(1)).join(' ')}`)
     if (!numbers.every(Number.isFinite)) return void say('with a coordinate that is not a finite number')
     if (length > (LONG.find(l => l.id === this.id)?.upTo ?? LONGEST)) say(`${length.toFixed(0)} m long`)
-    if (ends.some(([x, z]) => Math.abs(x) > X || Math.abs(z) > Z)) say('outside the map')
+    if (ends.some(([x, z]) => { const q = within(x, z); return Math.hypot(q.x - x, q.z - z) > (OVER[this.id] ?? 0) })) say('outside the map')
   }
   override addWall(x0: number, z0: number, x1: number, z1: number, lo: number, hi: number) { const l = Math.hypot(x1 - x0, z1 - z0); this.walls++; if (l > this.longest) this.longest = l; this.look('wall', [x0, z0, x1, z1, lo, hi], [[x0, z0], [x1, z1]], l) }
   override addCircle(x: number, z: number, r: number, lo: number, hi: number) { this.circles++; this.look('post', [x, z, r, lo, hi], [[x, z]], 2 * r) }
@@ -27,7 +30,7 @@ class Calls extends Solids {
 test('the check itself sees a runaway wall, a NaN and a wall outside the map', () => {
   const bad = (f: (s: Calls) => void) => { const s = new Calls('trial'); f(s); return s.faults.length }
   assert.equal(bad(s => s.addWall(0, 0, 20, 0, 0, 3)), 0); assert.equal(bad(s => s.addWall(0, 0, 301, 0, 0, 3)), 1); assert.equal(bad(s => s.addWall(0, NaN, 20, 0, 0, 3)), 1)
-  assert.equal(bad(s => s.addWall(0, 0, 20, 0, 0, Infinity)), 1); assert.equal(bad(s => s.addWall(2220, 0, 2240, 0, 0, 3)), 1); assert.equal(bad(s => s.addCircle(0, -2436, 0.3, 0, 3)), 1)
+  assert.equal(bad(s => s.addWall(0, 0, 20, 0, 0, Infinity)), 1); assert.equal(bad(s => s.addWall(2220, 0, 2240, 0, 0, 3)), 1); assert.equal(bad(s => s.addCircle(0, -2436, 0.3, 0, 3)), 1); assert.equal(bad(s => s.addCircle(-1776, -2436, 0.3, 0, 3)), 0, 'the road to Miyapur begins there')
 })
 
 test('no landmark has a runaway wall', { skip: !hasWorld && 'public/world is not baked' }, async t => {
@@ -35,7 +38,7 @@ test('no landmark has a runaway wall', { skip: !hasWorld && 'public/world is not
   const ids = readdirSync(dir).filter(id => existsSync(new URL(`${id}/index.ts`, dir))); assert.ok(ids.length > 10, `only ${ids.length} landmarks found`)
   for (const id of ids) { const s = new Calls(id)
     // One that throws is skipped by the game: then nothing of it stops a wheel.
-    try { const l = (await import(new URL(`${id}/index.ts`, dir).href)).default; l.solids?.(s, { ground, roads, solids: s } as any, ground.base(l.at[0], l.at[1])) } catch (e) { faults.push(`${id}: throws ${(e as Error).message}`) }
+    try { const mod = await import(new URL(`${id}/index.ts`, dir).href); for (const l of mod.each ?? [mod.default]) l.solids?.(s, { ground, roads, solids: s } as any, ground.base(l.at[0], l.at[1])) } catch (e) { faults.push(`${id}: throws ${(e as Error).message}`) }
     t.diagnostic(`${id}: ${s.walls} walls, ${s.circles} posts, longest ${s.longest.toFixed(1)} m`); faults.push(...s.faults) }
   assert.deepEqual(faults, [])
 })

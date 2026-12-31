@@ -1,0 +1,219 @@
+{
+ "id": "miyapur-showrooms",
+ "osm": [],
+ "iouGate": false,
+ "parts": [
+  {
+   "name": "Kajaria",
+   "height": 4.7,
+   "floors": 1,
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026",
+   "ring": [
+    [
+     558.9,
+     -98.8
+    ],
+    [
+     540.8,
+     -95.5
+    ],
+    [
+     538.5,
+     -136.0
+    ],
+    [
+     555.6,
+     -136.7
+    ]
+   ],
+   "ringWhy": "The map has only a hut of 12 by 6 m at the back of the plot (way/355685977). Outline of the showroom from pipeline/miyapur/seen.json, checked against aerial pictures of December 2026"
+  },
+  {
+   "name": "Good Vibes",
+   "ring": [
+    [
+     396.75,
+     -89.52
+    ],
+    [
+     412.55,
+     -90.32
+    ],
+    [
+     410.55,
+     -126.82
+    ],
+    [
+     394.75,
+     -126.02
+    ]
+   ],
+   "ringWhy": "Not on the map. Outline of the district's buildings (pipeline/miyapur/seen.json), checked against aerial pictures of December 2026 to about 1 m",
+   "height": 17,
+   "floors": 5,
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "name": "sheet roof on Good Vibes",
+   "roof": true,
+   "local": [
+    [
+     410.31,
+     -119.8
+    ],
+    [
+     395.13,
+     -119.03
+    ],
+    [
+     396.19,
+     -98.06
+    ],
+    [
+     411.37,
+     -98.83
+    ]
+   ],
+   "height": 19.5,
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "name": "Tiles Studio",
+   "ring": [
+    [
+     494.4,
+     -97.0
+    ],
+    [
+     477.2,
+     -97.8
+    ],
+    [
+     474.0,
+     -134.32
+    ],
+    [
+     500.0,
+     -134.92
+    ]
+   ],
+   "ringWhy": "Not on the map. Outline of the district's buildings (pipeline/miyapur/seen.json), checked against aerial pictures of December 2026 to about 1 m",
+   "height": 5.1,
+   "floors": 1,
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "name": "blue shed",
+   "ring": [
+    [
+     462.25,
+     -134.22
+    ],
+    [
+     453.05,
+     -133.72
+    ],
+    [
+     456.25,
+     -90.32
+    ],
+    [
+     462.25,
+     -90.72
+    ]
+   ],
+   "ringWhy": "Not on the map. Outline of the district's buildings (pipeline/miyapur/seen.json), checked against aerial pictures of December 2026 to about 1 m; east side set 3 to 4 m west because the mapped lane beside it lies further west than in the pictures",
+   "height": 3.6,
+   "floors": 1,
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  }
+ ],
+ "facts": [
+  {
+   "what": "Order along the service lane, east to west",
+   "value": "Kajaria, hospital, Canara Bank, Tiles Studio, a lane, long blue shed, empty plot, yard, house of Good Vibes Liquors, Bajaj Electronics.",
+   "evidence": "counted",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "what": "Good Vibes",
+   "value": "Five storeys, dark grey, 16.3 to 16.7 m over the street and 17 with the raised ground floor. Black shop front with white letters, a white board over the windows of the first floor, a brown framed bay about 4 m wide at the west end, broad dark steps, light-blue sheet roof on posts about 20 m up.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "what": "Boards of Good Vibes",
+   "value": "GOOD VIBES LIQUORS, Dine China and TONE (its second word cannot be read) are in the pictures. BANQUET HALL stands for a white board that cannot be read.",
+   "evidence": "counted",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "what": "Tiles Studio",
+   "value": "Hall with a white ridged sheet roof, eaves at 3.6 to 3.8 m, front 26 m with a grey house at its east end; white board, a higher coloured board in the west, glass set back over a brick plinth, chequered paving.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026; pictures taken from the street, April 2026"
+  },
+  {
+   "what": "Ridge of the hall",
+   "value": "5.1 m.",
+   "evidence": "guess"
+  },
+  {
+   "what": "Blue shed",
+   "value": "About 9 by 44 m, 3.0 m high in the west and 3.5 to 4 in the east, light-blue sheets, blue-grey roof. It stands 3 to 4 m too far west here so that the lane of the map keeps its width.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "what": "Empty plot",
+   "value": "Dug red earth between the shed and a fence of blue and white sheets, 2.4 m high at its north end. The real plot lies lower than the street; here the earth lies on the level ground in low heaps.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "what": "Yard behind the fence",
+   "value": "A white sloping sheet roof on posts at 4 to 5 m, grey boxes along the fence. That these are containers, and their number, is not certain.",
+   "evidence": "guess"
+  },
+  {
+   "what": "Kajaria",
+   "value": "Dark grey board 6.2 to 6.6 m high, white name, long sloping awning over glass between grey piers, blue porch in the middle; the flat roof lies lower behind the board, here at 4.7 m.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026; pictures taken from the street, April 2026"
+  },
+  {
+   "what": "Front of the hospital",
+   "value": "White top storey over bronze panels, about 17 m high; a steel lattice over the forecourt. Its name cannot be read for certain: the board says HOSPITAL.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  },
+  {
+   "what": "Canara Bank",
+   "value": "Five storeys, 16.1 m, white, blue board over the shop front and a yellow one above. A plain house of the district with its reading in pipeline/miyapur/seen.json.",
+   "evidence": "estimated",
+   "source": "aerial pictures, December 2026"
+  }
+ ],
+ "viewpoints": [
+  {
+   "photo": "aerial pictures, December 2026 (not in the repository)",
+   "ll": "17.497204,78.365029,131.5",
+   "alt": 56.4,
+   "pitch": -18.9,
+   "fov": 29.1
+  }
+ ],
+ "unknown": [
+  "backs of all houses",
+  "windows on the east side of Good Vibes",
+  "depth of the dug plot",
+  "what the yard is used for"
+ ],
+ "solidAbove": 2.5,
+ "solidAboveWhy": "the blue shed is 3 m high along its west side"
+}

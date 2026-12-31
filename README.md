@@ -18,7 +18,7 @@ Ride a bicycle, a scooter or a motorbike through HITEC City, Mindspace, Knowledg
 
 *Pictures are from the game. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).*
 
-- About 4.5 by 4.9 km of the real city: some 16,700 buildings, 510 km of lanes and paths, and about 50 places modelled by hand.
+- About 34 km² of the real city in one map, from HITEC City through Kondapur and Hafeezpet to Miyapur: some 34,000 buildings, 810 km of roads, lanes and paths, and more than 60 places modelled by hand.
 - Traffic that drives on the left, people, metro trains, weather, and a day that passes.
 - Built with [three.js](https://threejs.org) (WebGPU, with WebGL 2 as the fallback) and TypeScript. No ready-made game engine, and no server behind the game.
 
@@ -37,7 +37,9 @@ Leave the terminal open and visit [http://127.0.0.1:5199](http://127.0.0.1:5199)
 
 The Windows setup was tested with Node.js 24.22.3 and npm 11.7.0. Some optional tools still require a Unix shell, including the `zsh` script used by `npm run bake`.
 
-The finished city (`public/world`) is in the repository, so you do not need Python or any map downloads to work on the game.
+HITEC City, Kondapur and Miyapur are one map: ride north on the Gachibowli–Miyapur Road, or press **M** and pick a place. [How the areas fit together](docs/AREAS.md) is for those who want to add one. The [Miyapur guide](docs/MIYAPUR.md) covers routes, postcards, cricket, map sources and mobile tests.
+
+The whole map (`public/world`) is in the repository, so you do not need Python or any map downloads to work on the game.
 
 | Command | What it does |
 |---|---|

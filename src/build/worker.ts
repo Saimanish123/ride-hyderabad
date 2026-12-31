@@ -1,14 +1,15 @@
 // Geometry worker. Holds every footprint, builds the skyline once, then near parts (128 m squares) and close relief (64 m cells)
 // on request. Nothing here touches the DOM or three.js.
 import { dated } from '../core/dated.ts'
-import { openJson } from '../core/pack.ts'
+import { fetcher, joined } from '../core/join.ts'
+import { open, openJson } from '../core/pack.ts'
 import { Mesher } from '../core/mesh.ts'
 import { RoadGraph } from '../core/roads.ts'
 import { cityBuilding, cityClutter, posts } from './city.ts'
 import { leftOut } from './claims.ts'
 import type { Claim } from '../towers/claims.ts'
 import { detail, type Env } from './detail.ts'
-import { CELL, City, CNX, CNZ, CX0, CZ0 } from './plan.ts'
+import { cellOf, CELLS, City, CNX } from './plan.ts'
 import { lettering } from './names.ts'
 import { drawAtlas } from './signs.ts'
 import { buffersOf, Skin, type SkinOut } from './skin.ts'
@@ -28,7 +29,7 @@ function castFirst(b: { pos: Float32Array; index: Uint16Array | Uint32Array; ni:
   for (let i = 0; i < b.ni; i += 3) { const e = V(i, i + 1), f = V(i + 1, i + 2), g = V(i + 2, i), h = (e + f + g) / 2, wide = 2 * Math.sqrt(Math.max(0, h * (h - e) * (h - f) * (h - g))) / Math.max(e, f, g, 1e-6), q = [x[i], x[i + 1], x[i + 2]]; if (wide > 0.05) { x[n++] = q[0]; x[n++] = q[1]; x[n++] = q[2] } else thin.push(...q) }
   for (let i = 0; i < thin.length; i++) x[n + i] = thin[i]; return n
 }
-export interface Ready { t: 'ready'; n: number; left: number; ms: number; cells: Float32Array; count: Uint16Array; blocks: { key: number; skin: SkinOut; cells: number[] }[] }
+export interface Ready { t: 'ready'; n: number; left: number; ms: number; cells: Float32Array; count: Uint16Array; /** which cell of the map each short number stands for */ raw: Uint32Array; blocks: { key: number; skin: SkinOut; cells: number[] }[] }
 export interface Letters { t: 'letters'; data: Uint8Array; w: number; h: number; telugu: boolean; ms: number; real: number }
 export interface Made { t: 'made'; id: number; kind: string; key: number; skin: SkinOut | null; parts: PartsOut | null; walls: Float32Array | null; ms: number; tris: number }
 
@@ -40,19 +41,19 @@ const getJson = async (url: string) => { const r = await fetch(url); if (!r.ok |
 
 async function init(m: Init) {
   ground = m.h; if (m.h) city.ground = groundAt
-  const [all, roads, towers] = await Promise.all([getJson(m.base + dated(m.dir + 'all.json')) as Promise<BuildingRec[] | null>, getJson(m.base + dated('world/roads.json')).catch(() => null), getJson(m.base + dated('world/towers.json')).catch(() => null)])
+  const get = fetcher(p => m.base + dated(p), open, openJson), own = m.dir === 'world/buildings/', [all, roads, towers] = await Promise.all([(own ? joined('world/buildings/all.json', get).catch(() => null) : getJson(m.base + dated(m.dir + 'all.json'))) as Promise<BuildingRec[] | null>, joined('world/roads.json', get).catch(() => null), joined('world/towers.json', get).catch(() => null)])
   if (roads) { city.roads = new RoadGraph(); city.roads.load(roads) }
   if (all) city.add(all); else { const got: (BuildingRec[] | null)[] = []; let at = 0; await Promise.all(Array.from({ length: 12 }, async () => { while (at < m.tiles.length) { const k = at++; got[k] = await getJson(m.base + dated(`${m.dir}t_${m.tiles[k]}.json`)).catch(() => null) } })); for (const g of got) if (g) city.add(g) }
   const t1 = performance.now(), ids = towerIds(towers); if (m.index === 0) postMessage({ t: 'carry', lm: [...new Set(city.recs.flatMap(r => r.lm ? [r.lm] : []))] } satisfies Carry)
-  const { gone, note } = leftOut(city.recs, await told), away = (r: BuildingRec) => gone.has(r.id) || ids.has(r.id), blocks = new Map<number, number[]>(), cells = new Float32Array(CNX * CNZ * 4).fill(NaN), count = new Uint16Array(CNX * CNZ); let left = 0
+  const { gone, note } = leftOut(city.recs, await told), away = (r: BuildingRec) => gone.has(r.id) || ids.has(r.id), blocks = new Map<number, number[]>(), cells = new Float32Array(CELLS * 4).fill(NaN), count = new Uint16Array(CELLS); let left = 0
   if (m.index === 0) for (const n of note) console.warn('[build]', n)
   // Landmarks and towers draw and collide for themselves. Their footprints stay in `city`, so neighbours still see a wall there.
   city.recs.forEach((r, n) => {
     if (away(r)) { left++; return }
     const p = city.polys[n]; let cx = 0, cz = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p) { cx += q[0] / p.length; cz += q[1] / p.length; x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]) }
-    const ci = Math.min(CNX - 1, Math.max(0, Math.floor((cx - CX0) / CELL))), cj = Math.min(CNZ - 1, Math.max(0, Math.floor((cz - CZ0) / CELL))), c = cj * CNX + ci, l = byCell.get(c); if (l) l.push(n); else byCell.set(c, [n]); count[c]++
+    const at = cellOf(cx, cz), ci = at % CNX, cj = Math.floor(at / CNX), c = city.cell(cx, cz), l = byCell.get(c); if (l) l.push(n); else byCell.set(c, [n]); count[c]++
     const o = c * 4; if (cells[o] !== cells[o]) { cells[o] = x0; cells[o + 1] = z0; cells[o + 2] = x1; cells[o + 3] = z1 } else { cells[o] = Math.min(cells[o], x0); cells[o + 1] = Math.min(cells[o + 1], z0); cells[o + 2] = Math.max(cells[o + 2], x1); cells[o + 3] = Math.max(cells[o + 3], z1) }
-    const b = Math.floor(cj / 16) * 5 + Math.floor(ci / 16), q = blocks.get(b); if (q) q.push(n); else blocks.set(b, [n])
+    const b = Math.floor(cj / 16) * (CNX / 16) + Math.floor(ci / 16), q = blocks.get(b); if (q) q.push(n); else blocks.set(b, [n])
   })
   const names = env.names = lettering(city.recs, r => !away(r)); if (names.over && m.index === 0) console.warn(`[build] no room for ${names.over} of ${names.real.length} real names`)
   if (m.index === m.of - 1 && m.letters > 0) try { const t = performance.now(), a = drawAtlas(names.big, names.small, names.real, m.letters); postMessage({ t: 'letters', ...a, real: names.real.length, ms: performance.now() - t } satisfies Letters, [a.data.buffer] as any) } catch (e) { console.warn('[build] lettering', e) }
@@ -60,15 +61,16 @@ async function init(m: Init) {
   for (const [key, list] of [...blocks].sort((a, b) => b[1].length - a[1].length)) {
     if (k++ % m.of !== m.index) continue; const s = new Skin(), cs = new Set<number>(), split: number[] = []
     // Sorted by piece (256 m), so each is one run of the index and can be culled by itself. Rooftop clutter comes last.
-    const place = (n: number) => { const c = city.plan(n).cell, i = c % CNX % 16, j = Math.floor(c / CNX) % 16; return (j >> 3) * 8 + (i >> 3) * 4 + (j >> 2 & 1) * 2 + (i >> 2 & 1) }, order = list.map(n => [place(n), n]).sort((a, b) => a[0] - b[0])
+    const place = (n: number) => { const c = city.raw[city.plan(n).cell], i = c % CNX % 16, j = Math.floor(c / CNX) % 16; return (j >> 3) * 8 + (i >> 3) * 4 + (j >> 2 & 1) * 2 + (i >> 2 & 1) }, order = list.map(n => [place(n), n]).sort((a, b) => a[0] - b[0])
     let now = -1, v0 = 0, i0 = 0; const close = () => { if (s.ni > i0) split.push(i0, s.ni - i0, ...s.ball(v0)); v0 = s.nv; i0 = s.ni }
     for (const [p, n] of order) { if (p !== now) { close(); now = p } const pl = city.plan(n); cs.add(pl.cell); try { cityBuilding(s, pl) } catch (e) { if (bad++ < 5) console.warn('[build] building', city.recs[n].id, e) } }
     close(); const base = s.ni, walls = split.splice(0); now = -1
     for (const [p, n] of order) { if (p !== now) { close(); now = p } cityClutter(s, city.plan(n)) } close()
     const o = s.out(); if (o) { o.split = walls; o.clutter = split; o.base = base } if (o) out.push({ key, skin: o, cells: [...cs] })
   }
-  const msg: Ready = { t: 'ready', n: city.recs.length, left, ms: performance.now() - t1, cells, count, blocks: out }
-  postMessage(msg, [cells.buffer, count.buffer, ...out.flatMap(b => buffersOf(b.skin))] as any)
+  const raw = Uint32Array.from(city.raw); if (raw.length >= CELLS && m.index === 0) console.warn('[build] more cells with buildings than there are numbers')
+  const msg: Ready = { t: 'ready', n: city.recs.length, left, ms: performance.now() - t1, cells, count, raw, blocks: out }
+  postMessage(msg, [cells.buffer, count.buffer, raw.buffer, ...out.flatMap(b => buffersOf(b.skin))] as any)
 }
 function make(a: Ask) {
   const t0 = performance.now(); let skin: SkinOut | null = null, parts: PartsOut | null = null, walls: Float32Array | null = null, tris = 0

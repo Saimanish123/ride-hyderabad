@@ -1,4 +1,5 @@
 // One job from the first "yes" to the last thank-you. Pure: no three.js, no DOM.
+import { areaAt } from '../core/geo.ts'
 import { RULES, payFor, type Job, type Rules, type Stop } from './jobs.ts'
 import type { Atlas, Halt } from './atlas.ts'
 import { slop, type Motion, type PlayerView } from './motion.ts'
@@ -27,6 +28,8 @@ export const jobLimit = (j: Job, legs: Route[], veh: Vehicle) => !j.slack ? 0 : 
 const near = (p: { x: number; y: number; z: number }, h: Halt) => { const a = Math.hypot(p.x - h.mx, p.z - h.mz), b = Math.hypot(p.x - h.x, p.z - h.z) - Math.max(0, h.hw - 3); return Math.max(0, Math.min(a, b)) + (Math.abs(p.y - h.y) > 3.5 && h.y !== 0 ? 50 : 0) }
 
 export type Event = '' | 'ready' | 'stop' | 'done' | 'fail'
+/** Metres from the line after which a rider is on another road. HITEC City's main roads are so wide that 25 m is still the same one. */
+export const astray = (x: number, z: number) => areaAt(x, z)?.id === 'hitec' ? 40 : 25
 export class JobRun {
   readonly job: Job; readonly rules: Rules; readonly veh: Vehicle; readonly halts: Halt[]
   phase: 'plan' | 'ride' | 'done' | 'fail' = 'plan'; legs: (Route | null)[] = []; i = 0
@@ -36,7 +39,7 @@ export class JobRun {
   /** set by the follower of an escort */ astray = 0
   private offFor = 0; private askAt = 0; private asked = 0; private plan: Planner; routeV = 0
   constructor(job: Job, atlas: Atlas, plan: Planner, veh: Vehicle, p: PlayerView) {
-    this.job = job; this.rules = RULES[job.kind]; this.veh = veh; this.plan = plan; this.halts = job.to.map(s => atlas.get(s.at)); this.legs = job.to.map(() => null)
+    this.job = job; this.rules = job.rules ?? RULES[job.kind]; this.veh = veh; this.plan = plan; this.halts = job.to.map(s => atlas.get(s.at)); this.legs = job.to.map(() => null)
     plan.chain([{ x: p.x, y: p.y, z: p.z }, ...this.halts], veh, legs => { this.legs = legs; this.begin(legs.some(r => !r)) }, p.heading)
   }
   get stop(): Stop { return this.job.to[Math.min(this.i, this.job.to.length - 1)] }
@@ -64,7 +67,7 @@ export class JobRun {
     if (s && this.load < s.keep) return this.end('spill'); if (this.limit && this.t > this.limit) return this.end('time')
     if (this.astray > 45) return this.end('lost')
     // Off the line for a while: look for a new way from here. The clock does not change.
-    const f = this.follow; f.update(p.x, p.y, p.z); this.askAt += dt; this.offFor = f.off > 40 || m.jumped ? this.offFor + dt : 0
+    const f = this.follow; f.update(p.x, p.y, p.z); this.askAt += dt; this.offFor = f.off > astray(p.x, p.z) || m.jumped ? this.offFor + dt : 0
     if ((this.offFor > 1.2 || (!f.route && this.askAt > 6)) && this.askAt > 3 && this.plan.idle) { this.askAt = 0; this.offFor = 0; const k = this.i, n = ++this.asked; this.plan.ask(p, this.halt, this.veh, r => { if (r && k === this.i && n === this.asked && this.phase === 'ride') { f.set(r); this.routeV++ } }, p.heading) }
     return this.arrived(dt, p) ? this.next() : ''
   }

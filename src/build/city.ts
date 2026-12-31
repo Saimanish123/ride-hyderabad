@@ -56,10 +56,10 @@ export function rooftop(pl: Plan) {
   return out
 }
 /** Ground storeys split into shops, by wall. Shops keep the number they have here in every level: the shader hashes it. */
-export interface Shop { s0: number; s1: number; i: number; trade: string; h: number; /** real name, as mapped */ name?: string; te?: string }
+export interface Shop { s0: number; s1: number; i: number; trade: string; h: number; /** real name, as mapped */ name?: string; te?: string; bc?: number }
 export function shopsOf(pl: Plan, wi: number): Shop[] {
   const w = pl.walls[wi], out: Shop[] = []; if (w.L < 2.2) return out
-  for (const s of w.shops) { let a = Math.max(0.05, s.from * w.L), b = Math.min(w.L - 0.05, s.to * w.L); if (b - a < 1.6) continue; const { name, te } = s as { name?: string; te?: string }, n = name ? 1 : Math.max(1, Math.round((b - a) / 4.6)); for (let j = 0; j < n; j++) out.push({ s0: a + (b - a) * j / n, s1: a + (b - a) * (j + 1) / n, i: out.length, trade: s.trade, h: 0, name, te }) }
+  for (const s of w.shops) { let a = Math.max(0.05, s.from * w.L), b = Math.min(w.L - 0.05, s.to * w.L); if (b - a < 1.6) continue; const { name, te, bc } = s, n = name ? 1 : Math.max(1, Math.round((b - a) / 4.6)); for (let j = 0; j < n; j++) out.push({ s0: a + (b - a) * j / n, s1: a + (b - a) * (j + 1) / n, i: out.length, trade: s.trade, h: 0, name, te, bc }) }
   // guess: rows of shops go on past the mapped ones; what nobody mapped stands shut and nameless in six places of ten, the rest is wall with windows.
   if (out.length && pl.st.ground === 'shops' && pl.st.id !== 'mall' && w.kind <= OPEN) {
     out.sort((a, b) => a.s0 - b.s0); let at = 0; for (const e of [...out.map(s => [s.s0, s.s1]), [w.L, w.L]]) { const G = e[0] - at, n = Math.round(G / 4); if (G >= 3.2) for (let j = 0; j < n && out.length < 250; j++) if ((cellHash(w.seed, out.length + j, 205) >>> 9 & 255) < 154) out.push({ s0: at + G * j / n + 0.05, s1: at + G * (j + 1) / n - 0.05, i: out.length, trade: 'closed', h: 0 } as Shop); at = e[1] }

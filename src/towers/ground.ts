@@ -24,7 +24,7 @@ const SHOPS = ['CHAI KATTA', 'DECCAN DOSA', 'BREWLINE', 'TELLA KAGITAM', 'CITY P
 
 function lobby(k: K, R: Run, T: Tier, S: Side, d: number) {
   const m = k.m, L = R.L, n = Math.max(1, Math.round(L / 2.4)), bw = L / n, y0 = T.y0, y1 = T.y1, fas = Math.min(0.7, (y1 - y0) * 0.14)
-  if (k.lv === BASE) { m.glass(S.tint, Math.min(S.mirror, 0.32), 0.92, k.seed + R.id, { rooms: ROOMS.lobby, spandrel: 0, joints: 2 }); face(m, R, 0, L, y0, y1 - fas, d, 99, 0, 0, 1 / bw, 1 / (y1 - y0 - fas)); clad(k, S.trim, 'acp', { tex: 0 }); rail(m, R, 0, L, y1 - fas, y1, d, d + 0.12, false, false, true); clad(k, 0x4a4642, 'stone'); rail(m, R, 0, L, y0, y0 + 0.22, d, d + 0.05, false, true, false) }
+  if (k.lv === BASE) { m.glass(S.tint, Math.min(S.mirror, 0.32), 0.92, k.seed + R.id, { rooms: ROOMS.lobby, spandrel: 0, joints: 2 }); face(m, R, 0, L, y0, y1 - fas, d, 99, 0, 0, 1 / bw, 1 / (y1 - y0 - fas)); clad(k, S.trim, 'acp', { tex: 0 }); rail(m, R, 0, L, y1 - fas, y1, d, d + 0.12, false, false, true); if (k.r.far) ledge(m, R, 0, L, y1, d, d + 0.12, true); clad(k, 0x4a4642, 'stone'); rail(m, R, 0, L, y0, y0 + 0.22, d, d + 0.05, false, true, false) }
   if (k.lv === NEAR && L > 1.5) { metal(k, S.trim); for (let i = 0; i <= n; i++) post(m, R, i * bw, 0.09, y0, y1 - fas, d, d + 0.15) }
   if (k.lv === CLOSE && L > 1.5) { metal(k, S.trim); for (const y of [y0 + 2.6, y0 + 4.4]) if (y < y1 - fas - 0.6) rail(m, R, 0, L, y - 0.04, y + 0.04, d, d + 0.1); m.look({ col: 0xf2f2ee, rough: 0.6, age: 0 }); for (let i = 0; i < n * 6 && i < 160; i++) face(m, R, (i + 0.35) * bw / 6, (i + 0.65) * bw / 6, y0 + 1.28, y0 + 1.36, d + 0.006) }
 }
@@ -71,14 +71,14 @@ function parking(k: K, R: Run, T: Tier, col: number, kind: string) {
 }
 /** Ground storey of any kind. */
 export function groundFloor(k: K, g: Ring, T: Tier, S: (R: Run) => Side, kind: string, foot: number, d = 0, /** top of the bare foundation on this wall */ under: (R: Run) => number = () => T.y0) {
-  if (kind === 'stilt') { if (k.lv === FAR) { solid(k, 0x33343a, 0.9); for (const R of g.runs) face(k.m, R, 0, R.L, foot, T.y1, -0.8) } else stilt(k, g, T, S(g.runs[0])); return }
+  if (kind === 'stilt') { if (k.lv === FAR) { solid(k, k.r.far ? 0x5e5a53 : 0x33343a, 0.9); for (const R of g.runs) face(k.m, R, 0, R.L, foot, T.y1, -0.8) } else stilt(k, g, T, S(g.runs[0])); return }
   const real = frontsOn(g, k.t.fronts); for (const R of g.runs) {
     const s = S(R), m = k.m, low = under(R), F = real.get(R.id)
     // Ribs of a panel wall run down into the ground, past the base, on every level.
     if (kind === 'panel' && s.sys === 'panel' && [s, ...(s.zones ?? [])].some(q => (q.fins?.w ?? 0) > 0.5) && k.lv !== NEAR) { wall(k, R, { ...T, y0: foot, n: 1, fh: T.y1 - foot, part: true }, { ...s, boxes: undefined }, k.t.use); continue }
     if (k.lv === FAR) { clad(k, s.trim, 'stone', { tex: 0 }); face(m, R, 0, R.L, foot, low, 0.05); if (kind === 'glass' || kind === 'shops') { m.glass(s.tint, 0.3, 0.9, k.seed, { rooms: ROOMS.lobby, spandrel: 0.1, joints: 1 }); face(m, R, 0, R.L, T.y0, T.y1, 0, 99, 0, 0, 1 / 6, 1 / (T.y1 - T.y0)) } else { clad(k, s.col, s.mat, { tex: 0 }); face(m, R, 0, R.L, T.y0, T.y1, 0) } continue }
     if (k.lv === BASE) { clad(k, blendStone(s.trim), 'stone'); face(m, R, 0, R.L, foot, low, d + 0.05, low); ledge(m, R, 0, R.L, low, d, d + 0.05, true) }
-    if (kind === 'glass') lobby(k, R, T, s, d); else if (kind === 'shops') shops(k, R, T, s, F); else if (k.lv === BASE) { clad(k, s.col, s.mat); face(m, R, 0, R.L, T.y0, T.y1, d, T.top) } else if (k.lv === NEAR && R.L > 4) { const n = Math.floor(R.L / 4); for (let i = 0; i < n; i++) { const c = R.L * (i + 0.5) / n, door = i === n >> 1 && sideSteps(k, R, c, T.y0, d); metal(k, 0x4c5256); block(m, R, c - 0.6, c + 0.6, T.y0 + (door ? 0 : 1.3), T.y0 + (door ? 2.2 : 2.1), d, d + 0.05); m.glass(s.tint, 0.4, 0.4, k.seed + i, { rooms: ROOMS.dark, spandrel: 0, joints: 0 }); face(m, R, c - 0.52, c + 0.52, T.y0 + (door ? 0.05 : 1.38), T.y0 + (door ? 2.12 : 2.02), d + 0.055, 99, 0, 0, 1, 1) } }
+    if (kind === 'glass') lobby(k, R, T, s, d); else if (kind === 'shops') shops(k, R, T, s, F); else if (k.lv === BASE) { clad(k, s.col, s.mat); face(m, R, 0, R.L, T.y0, T.y1, d, T.top) } else if (k.lv === NEAR && R.L > 4 && kind !== 'blank') { const n = Math.floor(R.L / 4); for (let i = 0; i < n; i++) { const c = R.L * (i + 0.5) / n, door = i === n >> 1 && sideSteps(k, R, c, T.y0, d); metal(k, 0x4c5256); block(m, R, c - 0.6, c + 0.6, T.y0 + (door ? 0 : 1.3), T.y0 + (door ? 2.2 : 2.1), d, d + 0.05); m.glass(s.tint, 0.4, 0.4, k.seed + i, { rooms: ROOMS.dark, spandrel: 0, joints: 0 }); face(m, R, c - 0.52, c + 0.52, T.y0 + (door ? 0.05 : 1.38), T.y0 + (door ? 2.12 : 2.02), d + 0.055, 99, 0, 0, 1, 1) } }
     if (F && kind !== 'shops') F.forEach((q, i) => shopfront(k, R, q, T.y0, T.y1, d, s, kind === 'glass', i))
   }
 }

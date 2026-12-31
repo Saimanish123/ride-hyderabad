@@ -1,4 +1,5 @@
 // Time trials on real roads, with a ghost of the best run. Pure.
+import { MIYAPUR_TRIALS } from '../areas/miyapur/routes.ts'
 import { headingDir, toX, toZ } from '../core/geo.ts'
 import { Follow, join, type Route, type Spot, type Vehicle } from './route.ts'
 
@@ -8,6 +9,7 @@ export const TRIALS: readonly TrialDef[] = [
   { id: 'flyover', name: 'HITEC flyover loop', about: 'Past Cyber Towers over the flyover, round, and back over it.', via: [[17.4481, 78.378618], [17.4531431, 78.3826067, 1], [17.4528622, 78.3823916, 1], [17.44619, 78.37756]] },
   { id: 'circuit', name: 'Knowledge City circuit', about: 'Round the glass: T-Hub, Knowledge City, Inorbit Mall Road, T-Works and home.', via: [[17.43297, 78.37934], [17.43183, 78.38164], [17.43528, 78.37774], [17.43297, 78.37934]] },
   { id: 'lake', name: 'Round the Secret Lake', about: 'Over the bridge, through Kavuri Hills and down the lake road.', via: [[17.4313, 78.38803, 1], [17.43177, 78.38994, 1], [17.4351401, 78.3948058], [17.4388, 78.389], [17.43382, 78.38826], [17.43127, 78.38823]] },
+  ...MIYAPUR_TRIALS,
 ]
 export const viaSpots = (t: TrialDef): Spot[] => t.via.map(([la, lo, d]) => ({ x: toX(lo), z: toZ(la), deck: !!d }))
 /** Trials pass their points on the very road named, not on the one beside it. */
@@ -34,29 +36,30 @@ const turn = (r: Route, a: number, b: number) => { const h0 = Math.atan2(r.x[a +
 export const HZ = 4
 /** seconds; a run longer than this is called off, so the ghost always holds the whole run */
 const MAX = 1200
-const S = 5
+/** Tenths of a metre in 16 bits end 3.2 km from the zero point, and the map goes on for 7: since then the first sample has three bytes a number (text begins with 2). Ghosts of before (1) are still read. */
+const S = 5, FIRST = [0, 2, 3]
 export class Recorder {
-  private d = new Int16Array(S * HZ * MAX); n = 0; private next = 0
+  private d = new Int32Array(S * HZ * MAX); n = 0; private next = 0
   reset() { this.n = 0; this.next = 0 }
   add(t: number, x: number, y: number, z: number, heading: number, lean: number) { while (t >= this.next && (this.n + 1) * S <= this.d.length) { const o = this.n++ * S, d = this.d; d[o] = Math.round(x * 10); d[o + 1] = Math.round(y * 10); d[o + 2] = Math.round(z * 10); d[o + 3] = Math.round((((heading % 360) + 360) % 360) / 360 * 256) & 255; d[o + 4] = Math.round(lean * 80); this.next += 1 / HZ } }
   /** First sample in full, then steps of one byte; a step too large for a byte ends the ghost there (a crash reset). */
   encode() {
-    const out: number[] = [1], d = this.d; if (!this.n) return ''; for (let k = 0; k < S; k++) out.push(d[k] & 255, (d[k] >> 8) & 255)
+    const out: number[] = [2], d = this.d; if (!this.n) return ''; for (let k = 0; k < S; k++) out.push(d[k] & 255, d[k] >> 8 & 255, d[k] >> 16 & 255)
     for (let i = 1; i < this.n; i++) { const row: number[] = []; for (let k = 0; k < S; k++) { let v = d[i * S + k] - d[(i - 1) * S + k]; if (k === 3) v = ((v + 128) & 255) - 128; if (v < -128 || v > 127) return toText(out); row.push(v & 255) } out.push(...row) }
     return toText(out)
   }
 }
 const toText = (b: number[]) => { let s = ''; for (const v of b) s += String.fromCharCode(v); return btoa(s) }
 export class Ghost {
-  readonly d: Int16Array; readonly n: number
-  private constructor(d: Int16Array, n: number) { this.d = d; this.n = n }
+  readonly d: Int32Array; readonly n: number
+  private constructor(d: Int32Array, n: number) { this.d = d; this.n = n }
   static decode(text: unknown): Ghost | null {
     try {
       if (typeof text !== 'string' || text.length < 16 || text.length > 40000) return null
-      const s = atob(text), L = s.length; if (s.charCodeAt(0) !== 1 || (L - 1 - S * 2) % S) return null
-      const n = 1 + (L - 1 - S * 2) / S, d = new Int16Array(n * S), at = (i: number) => s.charCodeAt(i)
-      for (let k = 0; k < S; k++) d[k] = (at(1 + k * 2) | at(2 + k * 2) << 8) << 16 >> 16
-      for (let i = 1; i < n; i++) for (let k = 0; k < S; k++) { const v = at(1 + S * 2 + (i - 1) * S + k) << 24 >> 24; d[i * S + k] = k === 3 ? (d[(i - 1) * S + 3] + v) & 255 : d[(i - 1) * S + k] + v }
+      const s = atob(text), L = s.length, w = FIRST[s.charCodeAt(0)]; if (!w || (L - 1 - S * w) % S) return null
+      const n = 1 + (L - 1 - S * w) / S, d = new Int32Array(n * S), at = (i: number) => s.charCodeAt(i)
+      for (let k = 0; k < S; k++) d[k] = w === 2 ? (at(1 + k * 2) | at(2 + k * 2) << 8) << 16 >> 16 : (at(1 + k * 3) | at(2 + k * 3) << 8 | at(3 + k * 3) << 16) << 8 >> 8
+      for (let i = 1; i < n; i++) for (let k = 0; k < S; k++) { const v = at(1 + S * w + (i - 1) * S + k) << 24 >> 24; d[i * S + k] = k === 3 ? (d[(i - 1) * S + 3] + v) & 255 : d[(i - 1) * S + k] + v }
       return new Ghost(d, n)
     } catch { return null }
   }

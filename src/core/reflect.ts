@@ -1,9 +1,10 @@
 // What glass and polished metal mirror: the mirrored ray walks across the map of the city (citymap.ts) to the house, tree, vehicle or
 // patch of street it meets, and that is painted from a few numbers. Every pixel finds its own point, so edges are straight and stand
 // where the houses stand, nothing is redrawn while riding, and the picture never jumps. docs/research/materials.md
-import { ClampToEdgeWrapping, DataArrayTexture, DataTexture, LinearFilter, NearestFilter, NoColorSpace, RedFormat, RGBAFormat, UnsignedByteType, Vector4, type Mesh, type Texture } from 'three/webgpu'
+import { Box3, ClampToEdgeWrapping, DataArrayTexture, DataTexture, LinearFilter, NearestFilter, NoColorSpace, RedFormat, RepeatWrapping, RGBAFormat, UnsignedByteType, Vector3, Vector4, type Mesh, type Texture } from 'three/webgpu'
 import * as TSL from 'three/tsl'
-import { COARSE, DIST, HIGH, LOOKS, MAP, STACK, STEP, type CityMap } from './citymap'
+import { BLOCK, COARSE, DIST, HIGH, LOOKS, MAP, ROOFS, slotOf, STACK, STEP, WINDOW, windowAt } from './citymap'
+import type { Answer, Ask, City } from './citymap.worker'
 import { MOVER } from './movers'
 import { SOLIDS } from './texindex.ts'
 import type { Built } from './mesh.ts'
@@ -14,8 +15,12 @@ const sat = (x: N): N => clamp(x, 0, 1)
 /** Share of a stretch of width `w` round `x` that is filled, when each unit is filled from 0 to `fill`: a mean, so nothing flickers far off. */
 const bars = (x: N, fill: N, w: N): N => { const o = max(w, 0.001), I = (t: N) => floor(t).mul(fill).add(min(fract(t), fill)); return sat(I(x.add(o.mul(0.5))).sub(I(x.sub(o.mul(0.5)))).div(o)) }
 const setup = <T extends Texture>(t: T, soft: boolean): T => { t.magFilter = t.minFilter = soft ? LinearFilter : NearestFilter; t.wrapS = t.wrapT = ClampToEdgeWrapping; t.generateMipmaps = false; t.colorSpace = NoColorSpace; t.unpackAlignment = 1; t.needsUpdate = true; return t }
-const plane = (px: Uint8Array, w: number, h: number, soft: boolean) => setup(new DataTexture(px as N, w, h, RGBAFormat, UnsignedByteType), soft)
-const pile = (px: Uint8Array, w: number, h: number, n: number) => { const t = new DataArrayTexture(px as N, w, h, n); t.format = RedFormat; t.type = UnsignedByteType; return setup(t as unknown as Texture, true) }
+const plane = (px: Uint8Array | null, w: number, h: number, soft: boolean) => setup(new DataTexture(px as N, w, h, RGBAFormat, UnsignedByteType), soft)
+const pile = (px: Uint8Array | null, w: number, h: number, n: number) => { const t = new DataArrayTexture(px as N, w, h, n); t.format = RedFormat; t.type = UnsignedByteType; return setup(t as unknown as Texture, true) }
+const round = (t: Texture) => { t.wrapS = t.wrapT = RepeatWrapping; return t }
+/** A texture that wraps round and is filled piece by piece: space on the graphics card, but nothing to send there. */
+const space = (t: Texture) => { t.source.dataReady = false; return round(t) }
+/** Texels of the map and of the stack in a block. */ const BT = BLOCK / STEP, BS = BLOCK / STACK.step
 
 /** Uniforms and noise the city's materials have anyway. */
 export interface Light { night: N; late: N; haze: N; hazeK: N; sunDir: N; sun: N; floor: N; rnd: N; wx: N }
@@ -24,17 +29,20 @@ export interface Ray {
   /** the sky in that direction, and what lies on the horizon there */ sky: N; land: N; /** light from the whole sky on the mirror's wall */ irr: N; /** spread of the mirrored picture in radians */ blur?: N; /** longest walk */ steps: N; /** houses in one mean colour, no lit rooms, nobody on the street */ plain?: boolean
 }
 const REACH = 450
+/** So near no block may be missing, metres: what a wall 150 m away mirrors, which is where most glass is. */ const NEED = REACH + 150
 /** How many vehicles and people round the rider low glass can mirror, and from how far away. */ const MANY = 16, ROUND = 42
 /** guess: for vehicles the traffic does not know (`paintOf`), the usual shares: white, silver, grey, black, red, blue */
 const PAINTS = [[0.72, 0.72, 0.7], [0.72, 0.72, 0.7], [0.72, 0.72, 0.7], [0.45, 0.46, 0.47], [0.45, 0.46, 0.47], [0.1, 0.1, 0.11], [0.03, 0.03, 0.03], [0.34, 0.03, 0.03], [0.04, 0.08, 0.24]], SHIRTS = [[0.5, 0.5, 0.48], [0.1, 0.17, 0.32], [0.3, 0.08, 0.07], [0.06, 0.07, 0.09], [0.42, 0.33, 0.18], [0.12, 0.22, 0.12]]
 
 export class CityMirror {
-  private map: N = texture(plane(new Uint8Array([255, 0, 0, 0]), 1, 1, true)); private looks: N = texture(plane(new Uint8Array(LOOKS * 12), LOOKS, 3, false)); private stack: N = texture(pile(new Uint8Array(STACK.n).fill(255), 1, 1, STACK.n))
+  private map: N = texture(round(plane(new Uint8Array([255, 0, 0, 0]), 1, 1, true))); private looks: N = texture(plane(new Uint8Array(LOOKS * 12), LOOKS, 3, false)); private stack: N = texture(round(pile(new Uint8Array(STACK.n).fill(255), 1, 1, STACK.n)))
   /** 0 until the map is in, then up to 1 in a second */ on = (uniform(0) as N).setGroup(renderGroup)
   private pixel = (uniform(0.0008) as N).setGroup(renderGroup); private roof = (uniform(170) as N).setGroup(renderGroup)
   /** x, z, sine and cosine of the heading */ private where = Array.from({ length: MANY }, () => new Vector4()); /** half length, half width, height, foot */ private size = Array.from({ length: MANY }, () => new Vector4()); /** colour; kind: 0 person, 1 two-wheeler, 2 car, 3 bus or lorry */ private kind = Array.from({ length: MANY }, () => new Vector4())
   private whereU = (uniformArray(this.where as N, 'vec4') as N).setGroup(renderGroup); private sizeU = (uniformArray(this.size as N, 'vec4') as N).setGroup(renderGroup); private kindU = (uniformArray(this.kind as N, 'vec4') as N).setGroup(renderGroup); private many = (uniform(0, 'int') as N).setGroup(renderGroup); private pick = new Int32Array(MANY); private off = new Float32Array(MANY)
-  private u: Light; private got: CityMap | null = null; private roofs: Uint8Array | null = null; private cell = -1; private asked = false; private fresh: Texture[] = []; private piled: DataArrayTexture | null = null; private layer = 0
+  private u: Light; private roofs = new Uint8Array(ROOFS.w * ROOFS.h); private cell = -1; private asked = false
+  /** the blocks on the graphics card, by their place in the window, as "i_j" */ private have: string[] = Array(WINDOW * WINDOW).fill(''); private win: { i: number; j: number } | null = null; private worker: Worker | null = null; /** asked for and not laid yet */ private due = new Set<string>(); private come: Extract<Answer, { t: 'block' }>[] = []; private table: Uint8Array | null = null; private ready = false
+  /** the window itself, and the small textures through which its blocks go there */ private big: { map: Texture; stack: Texture; a: Texture; b: Texture } | null = null
   /** what loading cost, in ms */ times: Record<string, number> = {}
   constructor(u: Light) { this.u = u }
 
@@ -42,28 +50,41 @@ export class CityMirror {
   private kept: { m: Mesh; b: Built; glass: boolean }[] = []
   /** Far twin of a landmark, for the map: kept here, as the drawing side lets go of its numbers once they are on the graphics card. */
   keep(m: Mesh, b: Built, glass: boolean) { if (!this.asked) this.kept.push({ m, b, glass }) }
-  /** Fetches and bakes in a worker; the first ride does not wait for it. */
+  /** Starts the worker that bakes; the first ride does not wait for it. */
   load(ctx: Ctx) {
-    if (this.asked) return; this.asked = true; import('../traffic/api').then(a => { this.paintOf = a.paintOf }).catch(() => {}); const g = ctx.ground, t0 = performance.now(), w = new Worker(new URL('./citymap.worker.ts', import.meta.url), { type: 'module', name: 'citymap' })
-    w.onmessage = (e: MessageEvent<CityMap & { error?: string }>) => { w.terminate(); if (e.data.error) { console.error('[glass] map:', e.data.error); return } this.got = e.data; this.times = { ...e.data.ms, worker: performance.now() - t0 } }
-    w.onerror = e => { w.terminate(); console.error('[glass] map:', e.message) }
-    w.postMessage({ base: new URL(ctx.assets.url(''), location.href).href, g: { x0: g.x0, z0: g.z0, nx: g.nx, nz: g.nz, step: g.step, h: g.h }, natural: SOLIDS.map(s => s.mean), models: this.kept.map(({ m, b, glass }) => ({ id: m.name.replace(/:far.*/, ''), at: m.matrixWorld.elements.slice(12, 15), glass, pos: b.pos, att: b.att, index: b.index })) }); this.kept = []
+    if (this.asked) return; this.asked = true; import('../traffic/api').then(a => { this.paintOf = a.paintOf }).catch(() => {}); const g = ctx.ground, t0 = performance.now(), w = this.worker = new Worker(new URL('./citymap.worker.ts', import.meta.url), { type: 'module', name: 'citymap' })
+    const stop = (why: string) => { w.terminate(); this.worker = null; console.error('[glass] map:', why) }; w.onerror = e => stop(e.message)
+    w.onmessage = (e: MessageEvent<Answer>) => { const m = e.data; if (m.t === 'error') stop(m.error); else if (m.t === 'looks') { this.table = m.looks; Object.assign(this.times, m.ms, { worker: performance.now() - t0 }) } else { this.come.push(m); this.times.block = Math.max(this.times.block ?? 0, m.ms) } }
+    w.postMessage({ t: 'city', base: new URL(ctx.assets.url(''), location.href).href, g: { x0: g.x0, z0: g.z0, nx: g.nx, nz: g.nz, step: g.step, h: g.h }, natural: SOLIDS.map(s => s.mean), models: this.kept.map(({ m, b, glass }) => ({ id: m.name.replace(/:far.*/, ''), at: m.matrixWorld.elements.slice(12, 15) as unknown as [number, number, number], glass, pos: b.pos, att: b.att, index: b.index })) } satisfies City); this.kept = []
   }
+  /** Asks for the blocks round the point that are not there yet, the nearest first, three at a time. */
+  private want(x: number, z: number) {
+    if (!this.worker || !this.ready) return; const w = this.win = windowAt(x, z, this.win); if (this.due.size >= 3) return; const list: [number, number, number][] = []
+    for (let j = w.j; j < w.j + WINDOW; j++) for (let i = w.i; i < w.i + WINDOW; i++) if (this.have[slotOf(i, j)] !== i + '_' + j && !this.due.has(i + '_' + j)) list.push([Math.hypot((i + 0.5) * BLOCK - x, (j + 0.5) * BLOCK - z), i, j])
+    list.sort((a, b) => a[0] - b[0]); for (const [, i, j] of list.slice(0, 3 - this.due.size)) { this.due.add(i + '_' + j); this.worker.postMessage({ t: 'ask', i, j } satisfies Ask) }
+  }
+  /** One block goes to the graphics card: 0.4 MB. */
+  private lay(R: N) {
+    const m = this.come.shift(); if (!m) return; const k = m.i + '_' + m.j, w = this.win!; this.due.delete(k); if (m.i < w.i || m.i >= w.i + WINDOW || m.j < w.j || m.j >= w.j + WINDOW) return // left behind while it was being made
+    const t0 = performance.now(), s = slotOf(m.i, m.j), u = s % WINDOW, v = Math.floor(s / WINDOW)
+    if (!this.big) { this.big = { map: space(plane(null, MAP.w, MAP.h, true)), stack: space(pile(null, STACK.w, STACK.h, STACK.n)), a: plane(m.piece.map, BT, BT, true), b: pile(m.piece.stack, BS, BS, STACK.n) }; R.initTexture(this.big.map); R.initTexture(this.big.stack); this.come.unshift(m); this.due.add(k); this.times.space = performance.now() - t0; return } // the first block goes in the next frame
+    const B = this.big, give = (t: Texture, px: Uint8Array, to: Texture, n: number, d: number) => { (t.image as N).data = px; t.needsUpdate = true; R.copyTextureToTexture(t, to, new Box3(new Vector3(0, 0, 0), new Vector3(n, n, d)), new Vector3(u * n, v * n, 0)) }
+    give(B.a, m.piece.map, B.map, BT, 1); give(B.b, m.piece.stack, B.stack, BS, STACK.n); this.have[s] = k; const per = BLOCK / COARSE
+    for (let b = 0; b < per; b++) for (let a = 0; a < per; a++) { const i = m.i * per + a - ROOFS.i, j = m.j * per + b - ROOFS.j; if (i >= 0 && j >= 0 && i < ROOFS.w && j < ROOFS.h) this.roofs[j * ROOFS.w + i] = m.piece.roofs[b * per + a] }
+    this.cell = -1; this.times.upload = Math.max(this.times.upload ?? 0, performance.now() - t0); this.times.blocks = (this.times.blocks ?? 0) + 1
+  }
+  /** Is every block there that touches a circle round the point? */
+  private covers(x: number, z: number, r: number) { for (let j = Math.floor((z - r) / BLOCK); j <= Math.floor((z + r) / BLOCK); j++) for (let i = Math.floor((x - r) / BLOCK); i <= Math.floor((x + r) / BLOCK); i++) if (this.have[slotOf(i, j)] !== i + '_' + j) return false; return true }
   /** Once a frame. */
   tick(ctx: Ctx, dt: number) {
-    const R = ctx.renderer as N, c = ctx.camera as N, m = this.got
-    if (m) { // One texture a frame, so that no single frame carries all 33 MB.
-      const k = this.fresh.length, t0 = performance.now(), give = (t: Texture, to: N) => { t.needsUpdate = true; R.initTexture(t); to.value = t; this.fresh.push(t); (t.image as N).data = new Uint8Array(0) } // a second version, or three.js takes it for the blank one that stood here; the copy in main memory goes
-      if (k === 0) give(plane(m.looks, LOOKS, 3, false), this.looks)
-      else if (k === 1) { const t = this.piled ??= pile(m.stack, STACK.w, STACK.h, STACK.n) as DataArrayTexture; t.addLayerUpdate(this.layer); t.needsUpdate = true; R.initTexture(t); if (++this.layer === STACK.n) { this.stack.value = t; this.fresh.push(t); (t.image as N).data = new Uint8Array(0) } }
-      else if (k === 2) give(plane(m.map, MAP.w, MAP.h, true), this.map)
-      else { this.roofs = m.roofs; this.got = null; this.fresh.length = 0; this.cell = -1 }
-      this.times['upload' + k] = Math.max(this.times['upload' + k] ?? 0, performance.now() - t0)
-    } else if (this.roofs && this.on.value < 1) this.on.value = Math.min(1, this.on.value + dt)
+    const R = ctx.renderer as N, c = ctx.camera as N, { x, z } = c.position
+    if (this.table) { const t = plane(this.table, LOOKS, 3, false); R.initTexture(t); this.looks.value = t; this.table = null; this.ready = true } else if (this.ready) { this.want(x, z); this.lay(R) }
+    // After a jump the window still shows the place left behind: then glass goes back to the sky until the blocks round the rider are in.
+    const here = this.ready && this.covers(x, z, NEED); if (!here) this.on.value = 0; else { if (this.map.value !== this.big!.map) { this.map.value = this.big!.map; this.stack.value = this.big!.stack } if (this.on.value < 1) this.on.value = Math.min(1, this.on.value + dt) }
     if (this.on.value > 0) this.crowd(ctx)
     this.pixel.value = 2 * Math.tan((c.fov ?? 60) * Math.PI / 360) / Math.max(1, R.domElement?.height ?? 900)
-    if (this.roofs) { // Highest roof within reach: above that a ray only meets the sky.
-      const W = Math.ceil(MAP.w * STEP / COARSE), H = this.roofs.length / W, i = Math.floor((c.position.x - MAP.x0) / COARSE), j = Math.floor((c.position.z - MAP.z0) / COARSE)
+    if (here) { // Highest roof within reach: above that a ray only meets the sky.
+      const W = ROOFS.w, H = ROOFS.h, i = Math.floor(x / COARSE) - ROOFS.i, j = Math.floor(z / COARSE) - ROOFS.j
       if (j * 1000 + i !== this.cell) { this.cell = j * 1000 + i; let top = 0; for (let b = Math.max(0, j - 14); b <= Math.min(H - 1, j + 14); b++) for (let a = Math.max(0, i - 14); a <= Math.min(W - 1, i + 14); a++) top = Math.max(top, this.roofs[b * W + a]); this.roof.value = top / HIGH.per + HIGH.lo + 1 }
     }
   }
@@ -78,11 +99,12 @@ export class CityMirror {
     this.many.value = n
   }
 
-  private uv(q: N, w: number, h: number, s: number): N { return q.sub(vec2(MAP.x0, MAP.z0)).div(vec2(w * s, h * s)) }
+  /** Both textures wrap round, so a place in the world is a place in them. */
+  private uv(q: N, w: number, h: number, s: number): N { return q.div(vec2(w * s, h * s)) }
   /** x: metres to the nearest wall, y: height of ground and trees */
   private near(q: N): N { const c = this.map.sample(this.uv(q, MAP.w, MAP.h, STEP)).level(0); return vec2(c.x.mul(255 / DIST.per).add(DIST.lo), c.y.mul(255 / HIGH.per).add(HIGH.lo)) }
   /** x: height of the roof, y: number of the look; not blended with the neighbours */
-  private house(q: N): N { const i = clamp(floor(q.sub(vec2(MAP.x0, MAP.z0)).div(STEP)), vec2(0), vec2(MAP.w - 1, MAP.h - 1)), c = this.map.load(ivec2(int(i.x), int(i.y))); return vec2(c.z.mul(255 / HIGH.per).add(HIGH.lo), c.w.mul(255)) }
+  private house(q: N): N { const i = floor(q.div(STEP)), c = this.map.load(ivec2(int(i.x).bitAnd(MAP.w - 1), int(i.y).bitAnd(MAP.h - 1))); return vec2(c.z.mul(255 / HIGH.per).add(HIGH.lo), c.w.mul(255)) }
   /** number of the highest rung below y */ private rungAt(y: N): N { return clamp(floor(log2(max(y.sub(STACK.base).mul(STACK.grow).add(1), 0.4)).mul(3).add(1)), 0, STACK.n - 1) }
   private far(q: N, k: N): N { return this.stack.sample(this.uv(q, STACK.w, STACK.h, STACK.step)).depth(int(k)).level(0).x.mul(255 / STACK.per) }
 

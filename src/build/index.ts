@@ -4,19 +4,21 @@
 import { BufferAttribute, BufferGeometry, DataTexture, Group as Node3, InterleavedBuffer, InterleavedBufferAttribute, LinearFilter, LinearMipmapLinearFilter, Mesh, RGFormat, Sphere, Vector3, type Material } from 'three/webgpu'
 import { LAYER, type Ctx, type System, type TileKey } from '../core/types.ts'
 import { running } from '../core/engine.ts'
-import { clamp } from '../core/geo.ts'
+import { BOUNDS, clamp, hasTile, TILE, tileKey } from '../core/geo.ts'
 import { Mesher } from '../core/mesh.ts'
 import type { Landmark } from '../landmarks/index.ts'
 import { askLandmarks } from './claims.ts'
 import { known } from '../towers/claims.ts'
 import { CellFade, makeMaterials, type BuildMats } from './facade.ts'
-import { CELL, CNX, CNZ, CX0, CZ0 } from './plan.ts'
+import { cellOf, CELL, CELLS, CNX } from './plan.ts'
 import type { SkinOut } from './skin.ts'
 import type { Ask, Claims, Init, Letters, Made, PartsOut, Ready } from './worker.ts'
 
 interface Group { meshes: { m: Mesh; part: boolean }[]; cells: number[]; soft: number; tris: number; bytes: number }
 interface Square { key: number; cells: number[]; x0: number; z0: number; x1: number; z1: number; state: 0 | 1 | 2; g: Group | null; want: boolean; d: number; kind: 'near' | 'close'; n: number }
-const NC = CNX * CNZ
+const NC = CELLS
+/** The short number of a cell of the map, for those that hold buildings. */
+const numbers = new Map<number, number>()
 export const S = { mats: null as unknown as BuildMats, fade: null as unknown as CellFade, workers: [] as Worker[], busy: [] as number[], blocks: [] as Group[], city: [] as Block[], clutter: 700, real: 0, /** for measuring: 1 skyline, 2 near parts, 4 close relief, 8 their shadows are not drawn */ off: 0, near: [] as Square[], close: [] as Square[], ofNear: new Int32Array(NC).fill(-1), ofClose: new Int32Array(NC).fill(-1), ofBlock: new Int32Array(NC).fill(-1), wNear: new Float32Array(NC), wClose: new Float32Array(NC), active: new Set<number>(), queue: [] as { q: Square; m: Made }[], solids: [] as { owner: string; w: Float32Array; at: number }[], asks: [] as { a: Ask; d: number }[], pend: new Map<number, (m: Made) => void>(), id: 1, px: 1e9, pz: 1e9, cityMs: 0, lettersMs: 0, workMs: 0, workN: 0, workMax: 0, upBytes: 0, count: 0, left: 0, dirty: false }
 
 function skinGeometry(s: SkinOut) {
@@ -125,19 +127,19 @@ const sys: System = {
   async init(ctx) {
     const p = ctx.params, dir = p.get('bdir') ?? 'world/buildings/', base = new URL(import.meta.env.BASE_URL, location.href).href
     S.fade = new CellFade(); const blank = new DataTexture(new Uint8Array([0, 0]), 1, 1, RGFormat); blank.needsUpdate = true; S.mats = makeMaterials(ctx, S.fade, blank)
-    const g = ctx.ground, h = g.nx ? { x0: g.x0, z0: g.z0, nx: g.nx, nz: g.nz, step: g.step, data: g.h } : null, tiles: string[] = []; for (let i = -9; i <= 8; i++) for (let j = -10; j <= 9; j++) tiles.push(`${i}_${j}`)
+    const g = ctx.ground, h = g.nx ? { x0: g.x0, z0: g.z0, nx: g.nx, nz: g.nz, step: g.step, data: g.h } : null, tiles: string[] = []; for (let i = Math.floor(BOUNDS.x0 / TILE); i * TILE < BOUNDS.x1; i++) for (let j = Math.floor(BOUNDS.z0 / TILE); j * TILE < BOUNDS.z1; j++) if (hasTile(i, j)) tiles.push(tileKey(i, j))
     const far = (l: Landmark) => { const [x, z] = l.at, y = g.base(x, z), m = new Mesher(); l.far(m, ctx, y); return { built: m.out(), x, y, z } }
     const n = ctx.quality.lean || ctx.quality.device ? 1 /* each holds a copy of the city (core/rescue.ts) */ : clamp(Math.floor((navigator.hardwareConcurrency || 4) / 3), 2, 3), t0 = performance.now()
     const first = await Promise.all(Array.from({ length: n }, (_, index) => new Promise<Ready>((ok, no) => {
-      const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }); S.workers.push(w); S.busy.push(0); w.onerror = e => no(new Error('building worker: ' + e.message))
+      const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'buildings' }); S.workers.push(w); S.busy.push(0); w.onerror = e => no(new Error('building worker: ' + e.message))
       w.onmessage = e => { const m = e.data; if (m.t === 'ready') ok(m); else if (m.t === 'carry') askLandmarks(m.lm, IDS(), MODELS(), p, far, undefined, known).catch(e => { console.error('[build] landmarks', e); return [] }).then(list => { for (const q of S.workers) q.postMessage({ t: 'claims', list } satisfies Claims) }); else if (m.t === 'letters') setLetters(m); else if (m.t === 'failed') no(new Error(m.error)); else { S.busy[index]--; const f = S.pend.get(m.id); S.pend.delete(m.id); f?.(m); pumpAsks() } }
       const m: Init = { t: 'init', base, dir, index, of: n, tiles, h, letters: ctx.quality.level > 1 ? 1 : 0.5 }; w.postMessage(m)
     })))
     S.cityMs = performance.now() - t0; S.count = first[0].n - first[0].left; S.left = first[0].left
     for (const r of first) for (const b of r.blocks) { const k = cityMeshes(ctx, b.skin, 'build-city-' + b.key); S.city.push(k); for (const c of b.cells) S.ofBlock[c] = S.blocks.length; S.blocks.push(groupOf(b.cells, b.skin.ni / 3, [k.base, k.tail, k.extra].flatMap(m => m ? [{ m, part: false }] : []))) }
     const b0 = first.flatMap(r => r.blocks)[0]; if (b0) standIns(ctx, b0.skin)
-    const { cells, count } = first[0], quads = new Map<number, Square>()
-    for (let c = 0; c < NC; c++) { if (!count[c]) continue; const o = c * 4, b = { x0: cells[o], z0: cells[o + 1], x1: cells[o + 2], z1: cells[o + 3] }, i = c % CNX, j = Math.floor(c / CNX), k = (j >> 1) * CNX + (i >> 1)
+    const { cells, count, raw } = first[0], quads = new Map<number, Square>()
+    for (let c = 0; c < raw.length; c++) { numbers.set(raw[c], c); if (!count[c]) continue; const o = c * 4, b = { x0: cells[o], z0: cells[o + 1], x1: cells[o + 2], z1: cells[o + 3] }, i = raw[c] % CNX, j = Math.floor(raw[c] / CNX), k = (j >> 1) * CNX + (i >> 1)
       S.ofClose[c] = S.close.length; S.close.push({ key: c, cells: [c], ...b, state: 0, g: null, want: false, d: 0, kind: 'close', n: count[c] })
       const q = quads.get(k); if (q) { q.cells.push(c); q.n += count[c]; q.x0 = Math.min(q.x0, b.x0); q.z0 = Math.min(q.z0, b.z0); q.x1 = Math.max(q.x1, b.x1); q.z1 = Math.max(q.z1, b.z1) } else quads.set(k, { key: k, cells: [c], ...b, state: 0, g: null, want: false, d: 0, kind: 'near', n: count[c] }) }
     for (const q of quads.values()) { for (const c of q.cells) S.ofNear[c] = S.near.length; S.near.push(q) }
@@ -145,7 +147,7 @@ const sys: System = {
   },
   async tile(t: TileKey, on, ctx) {
     const owner = `build:${t.key}`, my = (gen.get(owner) ?? 0) + 1; gen.set(owner, my); ctx.solids.remove(owner); S.solids = S.solids.filter(s => s.owner !== owner); if (!on || t.lod > 0) return
-    const list: number[] = [], i0 = (t.i * 256 - CX0) / CELL, j0 = (t.j * 256 - CZ0) / CELL; for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { const i = i0 + a, j = j0 + b; if (i >= 0 && j >= 0 && i < CNX && j < CNZ) list.push(j * CNX + i) }
+    const list: number[] = []; for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { const c = numbers.get(cellOf(t.i * 256 + (a + 0.5) * CELL, t.j * 256 + (b + 0.5) * CELL)); if (c !== undefined) list.push(c) }
     const p = ask({ t: 'solids', key: 0, list }, 0).then(m => { if (m.walls && gen.get(owner) === my) S.solids.push({ owner, w: m.walls, at: 0 }) }); pumpAsks(); if (!started) { await p; addSolids(ctx, 1e9) }
   },
   update(dt, ctx) {

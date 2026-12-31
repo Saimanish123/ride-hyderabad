@@ -59,8 +59,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches
   $('.help', cover).textContent = touch ? (Math.min(innerWidth, innerHeight) < 600 ? 'Hold a thumb anywhere to ride. Slide to steer, pull down to brake.' : 'Left thumb steers. Right thumb rides and brakes.') : 'W to ride, A and D to steer, S to brake. M opens the map.'
   // Where the ride begins: ?ll=lat,lon,heading or the same start as src/core/main.ts.
+  const params = new URLSearchParams(location.search)
   let again; try { again = JSON.parse(sessionStorage.getItem('hyd.again') || '{}').ll } catch {} // after a loss (src/core/rescue.ts) it goes on where it was
-  const q = (new URLSearchParams(location.search).get('ll') || again || '17.4357,78.382439,126').split(',').map(Number), at = { x: (q[1] - 78.383) * 106212, z: -(q[0] - 17.438) * 110668, h: q[2] || 0 }
+  const q = (params.get('ll') || again || '17.4357,78.382439,126').split(',').map(Number), at = { x: (q[1] - 78.383) * 106212, z: -(q[0] - 17.438) * 110668, h: q[2] || 0 }
   const view = () => ({ w: innerWidth, h: innerHeight, d: Math.min(devicePixelRatio || 1, touch ? 1.25 : 1.5) })
 
   function painter(post) {

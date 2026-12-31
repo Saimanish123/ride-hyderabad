@@ -17,7 +17,7 @@ from ground_kerbs import kerb_class, kerb_plain
 def init():
     L, P = load('level'), load('polys'); W['g'] = Grid(L['h'] / 100.0); W['seg'] = P['segs2']; W['cell'] = P['cell']
     W['sid'] = np.array([SID[k][0] for k, _ in P['polys']], np.uint8); W['poly'] = np.array([p for _, p in P['polys']], dtype=object); W['ptree'] = STRtree(W['poly'])
-    E = [e for e in L['edges'] if not (e['bridge'] or e['tunnel'] or e['emb']) and e['cls'] != 'foot']; W['ln'] = np.array([LineString(e['p']) for e in E], dtype=object); W['hw'] = np.array([e['w'] / 2 for e in E]); W['ltree'] = STRtree(W['ln']); W['big'] = np.array([e['cls'] not in ('residential', 'service') for e in E])
+    E = [e for e in L['edges'] if not (e['bridge'] or e['tunnel'] or e['emb']) and e['cls'] != 'foot']; W['ln'] = np.array([LineString(e['p']) for e in E], dtype=object); W['hw'] = np.array([e['w'] / 2 for e in E]); W['s0'] = np.array([e.get('s0', 0.) for e in E]); W['ltree'] = STRtree(W['ln']); W['big'] = np.array([e['cls'] not in ('residential', 'service') for e in E])
     D = [d for d in L['decks']]; W['deck'] = np.array([LineString(d['p']).buffer(d['w'] / 2, cap_style='flat') for d in D], dtype=object); W['dtree'] = STRtree(W['deck']); W['dinfo'] = [(LineString(d['p']), cum(d['p']), d['y']) for d in D]
     B = [shapely.Polygon(way_xz(b)) for b in load_osm('buildings') if b['type'] == 'way' and len(b['geometry']) > 3]; W['bld'] = np.array(B, dtype=object); W['btree'] = STRtree(W['bld'])
     W['nose'] = P['nose']; W['ntree'] = cKDTree(P['nose'][:, :2]) if len(P['nose']) else None
@@ -103,7 +103,7 @@ def tile(ij):
     q = shapely.points(X); r = W['ltree'].query(q, predicate='dwithin', distance=34.0); hwv = W['hw'][r[1]]; d = shapely.distance(q[r[0]], W['ln'][r[1]]); o = np.lexsort((d - hwv, r[0])); r0, r1, d = r[0][o], r[1][o], d[o]; first = np.r_[True, r0[1:] != r0[:-1]] if len(r0) else np.zeros(0, bool)
     ed, off, sal = np.full(len(X), -1), np.full(len(X), 99.0), np.zeros(len(X)); ed[r0[first]] = r1[first]; off[r0[first]] = d[first]; k = ed >= 0
     if k.any():
-        ln = W['ln'][ed[k]]; s = shapely.line_locate_point(ln, q[k]); sal[k] = s; L = shapely.length(ln); p0, p1 = shapely.get_coordinates(shapely.line_interpolate_point(ln, np.maximum(s - .2, 0))), shapely.get_coordinates(shapely.line_interpolate_point(ln, np.minimum(s + .2, L))); dd = p1 - p0; v = X[k] - p0
+        ln = W['ln'][ed[k]]; s = shapely.line_locate_point(ln, q[k]); sal[k] = s + W['s0'][ed[k]]; L = shapely.length(ln); p0, p1 = shapely.get_coordinates(shapely.line_interpolate_point(ln, np.maximum(s - .2, 0))), shapely.get_coordinates(shapely.line_interpolate_point(ln, np.minimum(s + .2, L))); dd = p1 - p0; v = X[k] - p0
         side = np.sign(dd[:, 0] * v[:, 1] - dd[:, 1] * v[:, 0]); lat_ = off[k] * side                 # positive = right of travel
     hw = np.where(k, W['hw'][ed], 1.0); u_road = np.full(len(X), 128.0); 
     if k.any(): u_road[k] = 127.5 + 127.5 * np.clip(lat_ / hw[k], -1, 1)
@@ -147,13 +147,13 @@ def tile(ij):
         emit(pi[fi], y[fi], np.tile(fs, 4)[fi], aa[fi], np.tile(fx, 4)[fi], np.tile(fz, 4)[fi], np.concatenate([ua, ub, ub, ua])[fi], low2(wear[pi][fi], fc[fi], np.tile(fs, 4)[fi]), inv[T3])
     cat = [np.concatenate(l) for l in (vx, vy, vz, vs, va, vnx, vnz, vu, vw)]; TT = np.vstack(tr_out)
     cx_, cz_ = cat[0][TT].mean(1), cat[2][TT].mean(1); TT = TT[np.lexsort((morton((cx_ * 2).astype(np.int64), (cz_ * 2).astype(np.int64)), cat[3][TT[:, 0]]))]; _, fi, inv = np.unique(TT.ravel(), return_index=True, return_inverse=True); rank = np.argsort(np.argsort(fi)); newid = rank[inv].reshape(-1, 3); oldid = _[np.argsort(fi)]
-    write_mesh(f'{WORLD}/ground/t_{i}_{j}.bin', *[a[oldid] for a in cat], newid)
+    write_mesh(f'{TILES}/ground/t_{i}_{j}.bin', *[a[oldid] for a in cat], newid)
     sr = raster(P, pid, x0, z0); z = sr == 0
     if z.any():
         rc = np.argwhere(z); sr[z] = pid[pt.nearest(shapely.points(x0 + (rc[:, 1] + .5) * .25, z0 + (rc[:, 0] + .5) * .25))]
     rc = np.argwhere(sr == 10)
     if len(rc): k = kerb_plain(x0 + (rc[:, 1] + .5) * .25, z0 + (rc[:, 0] + .5) * .25); sr[rc[k, 0], rc[k, 1]] = 7
-    sr.tofile(f'{WORLD}/surf/t_{i}_{j}.bin')
+    sr.tofile(f'{TILES}/surf/t_{i}_{j}.bin')
     np_, tp = paint(i, j, X, H, T, sf)
     return dict(ij=ij, verts=nv, tris=len(TT), faces=2 * nf, area=float(area.sum()), hole=float(area[SID['hole'][0]]), rounds=it, pv=np_, pt=tp)
 
@@ -171,7 +171,7 @@ def bump_mesh(b, g):
 
 def paint(i, j, X, H, T, sf):
     """Clips paint strokes against the asphalt triangles so that they lie exactly on the mesh, 6 mm up; adds speed breakers."""
-    f = f'{WORLD}/paint/t_{i}_{j}.bin'; x0, z0 = i * TILE, j * TILE; pk = W['paint']; g_ = W['g']; out = []; nv = 0
+    f = f'{TILES}/paint/t_{i}_{j}.bin'; x0, z0 = i * TILE, j * TILE; pk = W['paint']; g_ = W['g']; out = []; nv = 0
     def add(x, y, z, col, nx, nz, u, wear, tri):
         nonlocal nv
         out.append((x, y, z, col, nx, nz, u, wear, tri + nv)); nv += len(x)
@@ -207,7 +207,7 @@ def main(only=None):
         ti = np.concatenate([ci, ci[onx] - 1, ci[onz]]); tj = np.concatenate([cj, cj[onx], cj[onz] - 1]); ii = np.concatenate([idx, idx[onx], idx[onz]]); code = ti * 1000 + tj; o = np.argsort(code, kind='stable'); code, ii = code[o], ii[o]; st = np.flatnonzero(np.r_[True, code[1:] != code[:-1]])
         for a, b in zip(st, np.r_[st[1:], len(code)]): cell[(int(code[a] // 1000), int(code[a] % 1000))] = ii[a:b]
         P['segs2'], P['cell'] = s, cell; save('polys', P)
-    for d in ('ground', 'paint', 'surf'): os.makedirs(f'{WORLD}/{d}', exist_ok=True)
+    for d in ('ground', 'paint', 'surf'): os.makedirs(f'{TILES}/{d}', exist_ok=True)
     T = only or tiles()
     if len(T) == 1: init(); R = [tile(T[0])]
     else:

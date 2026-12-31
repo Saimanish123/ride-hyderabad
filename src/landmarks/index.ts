@@ -58,7 +58,8 @@ const steer = (dt: number, ctx: Ctx) => {
       // The one shadow map reaches 44 m from the rider: houses farther off cast nothing into it that he would see.
       for (const s of spots) { const v = live.get(s)!; for (const g of [v.near, v.close]) if (g) for (const k of g.children) if (s.gap < 45) k.layers.enable(LAYER.SHADOW_NEAR); else k.layers.disable(LAYER.SHADOW_NEAR) } }
     for (const s of spots) { const v = live.get(s)!; if (s.want >= s.level || v.busy) continue
-      drop(ctx, v.close); v.close = null; if (!s.want) { drop(ctx, v.near); v.near = null; show(v, true) } s.level = s.want }
+      drop(ctx, v.close); v.close = null; if (!s.want) { drop(ctx, v.near); v.near = null; show(v, !s.out) } s.level = s.want }
+    for (const s of spots) { const v = live.get(s)!; if (!v.near && !v.busy) show(v, !s.out) }
   }
   // Behind the loading screen what must not appear before the rider's eyes comes first, and the screen waits for it.
   const lacks = !ride && spots.some(s => owes(s) || live.get(s)!.busy); if (E && lacks !== owed) { owed = lacks; E.pending += lacks ? 1 : -1 }
@@ -86,7 +87,7 @@ const sys: System = {
     const flag = ctx.params.get('lmplan') ?? '400', far: Group[] = []; most = 1e3 * (+flag === 1 ? 400 : +flag || 0)
     const want = (ctx.params.get('lm') ?? '').split(',').filter(Boolean)
     for (const p of Object.keys(found)) {
-      const id = p.split('/')[1]; if (want.length && !want.includes(id)) continue
+      const id = p.split('/').at(-2)!; if (want.length && !want.includes(id)) continue
       let mod; try { mod = await found[p]() } catch (e) { console.error(`[landmark ${id}]`, e); continue }
       for (const l of mod.each ?? [mod.default]) try { const y = ctx.ground.base(l.at[0], l.at[1]), f = group(ctx, l, y, m => l.far(m, ctx, y), l.id + ':far', LAYER.SHADOW_FAR); ctx.scene.add(f.g); if (most) { f.g.visible = false; far.push(f.g) } ctx.solids.begin('lm:' + l.id); l.solids?.(ctx.solids, ctx, y); ctx.solids.end(); all.push({ l, pieces: [l.near.bind(l), ...l.parts ?? []], more: [...l.close ? [l.close.bind(l)] : [], ...l.closeParts ?? []], y, far: f.g, near: null, close: null, level: 0, busy: false, ms: 0, tris: [f.tris, 0, 0], cells: most ? covers((f.g.children as Mesh[]).map(k => ({ pos: k.geometry.attributes.position.array, index: k.geometry.index!.array })), l.at[0], l.at[1]) : [] }) } catch (e) { ctx.solids.end(); console.error(`[landmark ${l?.id ?? id}]`, e) }
     }

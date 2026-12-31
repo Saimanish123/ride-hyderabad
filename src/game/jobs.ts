@@ -1,10 +1,12 @@
 // The jobs: who asks, what for, where to. Data only. People and small businesses here are invented; places are real (places.ts).
+import { MIYAPUR_JOBS } from '../areas/miyapur/jobs.ts'
 import type { LineId } from './lines.ts'
 
 export type JobKind = 'tiffin' | 'chai' | 'medicine' | 'metro' | 'photo' | 'escort' | 'flowers' | 'cycles' | 'sunrise' | 'heritage' | 'rain' | 'card'
 /** How a stop counts: `drop` = come to rest beside it, `pass` = ride through, `photo` = come to rest and look the right way. */
 export interface Stop { at: string; how?: 'drop' | 'pass' | 'photo'; /** compass degrees to look, for photos */ look?: number; /** "Hand over the tiffin" */ task: string }
 export interface Job {
+  /** Optional special cargo with its own handling and label. */ rules?: Rules
   id: string; kind: JobKind; who: string; from: string; to: Stop[]
   title: string; /** what they ask, one or two short sentences */ ask: string; done: string; fail: string
   say: LineId; thanks: LineId; sorry: LineId
@@ -72,6 +74,7 @@ export const JOBS: readonly Job[] = [
   // 12 The forgotten card
   { id: 'card-qualcomm', kind: 'card', who: NIKHIL, from: 'hitec-metro', to: [drop('qualcomm', 'Bring the card to the gate at Commerzone')], title: 'No card, no entry', ask: 'My friend is at the office gate. His card is in my hand. His stand-up starts soon. You see the problem.', done: 'Beep. Green light. He owes you a chai.', fail: 'He joined the stand-up from the pavement. It was shorter than usual.', say: 'forgot', thanks: 'thanksTe', sorry: 'noTension', slack: 1.25, hours: [8.5, 11], pay: [45, 14, 45] },
   { id: 'card-gateway', kind: 'card', who: NIKHIL, from: 'hitec-metro', to: [drop('gateway', 'Bring the card to the gate at Cyber Gateway')], title: 'The wrong lanyard', ask: 'We swapped lanyards at breakfast. Now the machine thinks I am called Swathi. Take her card to Cyber Gateway, please.', done: 'Swathi is Swathi again.', fail: 'Swathi made friends with the guard and got in anyway.', say: 'forgot', thanks: 'thanksHi', sorry: 'noTension', slack: 1.25, hours: [8.5, 11], pay: [40, 14, 40] },
+  ...MIYAPUR_JOBS,
 ]
 const ids = new Map(JOBS.map(j => [j.id, j]))
 export const job = (id: string) => ids.get(id)

@@ -3,6 +3,7 @@
 Layers are painted in order of priority on a 1/256 m precision grid; each keeps what the layers above it left free. All outlines
 plus the tile lines are then noded once, globally, so neighbouring polygons and neighbouring tiles share exactly the same points."""
 from geo import *
+from geo import own as area_own
 import shapely
 from shapely import STRtree, LineString, Point, Polygon, box, unary_union
 from shapely.ops import substring, polygonize
@@ -74,6 +75,20 @@ def capitaland():
     from roads_local import uo; R_ = lambda u0, u1, o0, o1: Polygon([uo(u0, o0), uo(u1, o0), uo(u1, o1), uo(u0, o1)])
     return [('concrete', R_(35.5, 50, 0, 20.9)), ('concrete', R_(86, 99, 13.5, 20.9)), ('concrete', R_(180, 192, 13.5, 20.9))], R_(50, 194, 15, 21), R_(61, 174, 13.5, 18)
 
+def tapers(E, nodes, inc, ln):
+    """Where a road goes straight on with another width, the wider part narrows gradually: wedges on the narrower one, about 5 m of length for each metre."""
+    out = []
+    for n, I in inc.items():
+        for x in range(len(I)):
+            for y in range(len(I)):
+                (i, a), (j, b) = I[x], I[y]
+                if x == y or E[i]['w'] - E[j]['w'] < .25 or E[j].get('given') or E[i]['cls'] in ('service', 'residential') and len(I) > 2: continue
+                p, q = (E[i]['p'] if a == 0 else E[i]['p'][::-1]), (E[j]['p'] if b == 0 else E[j]['p'][::-1]); u, v = p[1] - p[0], q[1] - q[0]
+                if u @ v > -.95 * np.hypot(*u) * np.hypot(*v) or any(E[k]['w'] > E[j]['w'] + .05 and k not in (i, j) and E[k]['cls'] == E[j]['cls'] for k, _ in I): continue
+                L = min(5 * (E[i]['w'] - E[j]['w']) + 5, .8 * ln[j].length); s = cum(q); t = np.linspace(0, L, 7); c = np.stack([np.interp(t, s, q[:, k]) for k in (0, 1)], 1); m = normals(c); f = t / L; w = E[i]['w'] / 2 + (E[j]['w'] - E[i]['w']) / 2 * f * f * (3 - 2 * f)
+                g = Polygon(np.vstack([c + m * w[:, None], (c - m * w[:, None])[::-1]])); out.append((j, g if g.is_valid else g.buffer(0)))
+    return out
+
 def steep_cells(g, limit):
     """4 m cells in which the ground is steeper than `limit` somewhere, with rounded outline."""
     h = g.h; dx = np.diff(h, axis=1) / STEP; dz = np.diff(h, axis=0) / STEP; s = np.hypot(np.maximum(np.abs(dx[:-1]), np.abs(dx[1:])), np.maximum(np.abs(dz[:, :-1]), np.abs(dz[:, 1:]))); j, i = np.nonzero(s > limit)
@@ -144,8 +159,12 @@ def main():
             _, i, q = best; sc = cum(q); L_ = min(20., sc[-1]); hw = E[i]['w'] / 2; nr = normals(q); st = np.concatenate([[0], np.linspace(min(3., L_ / 2), L_, 5)]); wd = np.maximum(np.interp(st, [0, min(3., L_ / 2), max(L_, .1)], [d['w'] / 2, d['w'] / 2, hw if L_ > 15 else d['w'] / 2]), hw)
             c_ = np.stack([np.interp(st, sc, q[:, 0]), np.interp(st, sc, q[:, 1])], 1); n_ = np.stack([np.interp(st, sc, nr[:, 0]), np.interp(st, sc, nr[:, 1])], 1); n0 = np.array([o[1], -o[0]]); n0 = n0 if n0 @ n_[0] > 0 else -n0; back = d['p'][k] - o * .9
             g = Polygon([back + n0 * d['w'] / 2, d['p'][k] + n0 * d['w'] / 2, *(c_ + n_ * wd[:, None])[1:], *(c_ - n_ * wd[:, None])[1:][::-1], d['p'][k] - n0 * d['w'] / 2, back - n0 * d['w'] / 2]); parts[kind(E[i])].append(g if g.is_valid else g.buffer(0)); mouths += 1
-    c('ramp mouths widened', mouths)
-    import ground_kcroad; KC = ground_kcroad.surfaces()
+    c('ramp mouths widened', mouths); OWN = None if HITEC else area_own('local')
+    if OWN:
+        T_ = tapers(E, nodes, inc, ln)
+        for i, g in T_: parts[kind(E[i])].append(g)
+        c('widths that pass into each other gradually:', len(T_))
+    import ground_kcroad; KC = ground_kcroad.surfaces() if HITEC else ([], [])
     for k, g in KC[0]: parts[k].append(g)
     done = hole; out = []
     def layer(key, g, minw=.06, simp=0):
@@ -161,9 +180,11 @@ def main():
     A = {}
     for k in order: A[k] = layer(k, U(parts[k]).simplify(.03), .1)
     # places whose surfaces come from photographs: (paved with the roads), (solids beside them)
-    import ground_inorbit, ground_mindspace, ground_kerbs; from ground_sattva import surfaces_, mall_ground; FR = [a + b + k for a, b, k in zip(surfaces_(), ground_inorbit.surfaces(), ([], KC[1]))]; FR[1] += capitaland()[0] + ground_mindspace.pavement() + ground_mindspace.paved()
+    import ground_inorbit, ground_mindspace, ground_kerbs; from ground_sattva import surfaces_, mall_ground
+    if HITEC: FR = [a + b + k for a, b, k in zip(surfaces_(), ground_inorbit.surfaces(), ([], KC[1]))]; FR[1] += capitaland()[0] + ground_mindspace.pavement() + ground_mindspace.paved()
+    else: FR = list(OWN.surfaces(E, ln, R)) if OWN else [[], []]
     for k, g in FR[0]: g = layer(k, g); A[k] = add(A[k], g)
-    Aall = U([a for a in A.values() if not a.is_empty]); FR[1] += capitaland_walk(Aall); solid = add(add(Aall, hole), U([g for _, g in FR[1]])); c('asphalt', {k: round(a.area) for k, a in A.items()})
+    Aall = U([a for a in A.values() if not a.is_empty]); FR[1] += capitaland_walk(Aall) if HITEC else []; solid = add(add(Aall, hole), U([g for _, g in FR[1]])); c('asphalt', {k: round(a.area) for k, a in A.items()})
 
     for k, g in FR[1]: layer(k, g, .04)
 
@@ -193,7 +214,7 @@ def main():
     wide = unary_union([w for w in flat(wide) if w.area > 5]); core = wide.buffer(-.2, join_style='mitre')
     med_all = layer('median', core, .1); layer('median_hard', cut(narrow.buffer(-.15, join_style='mitre'), core), .1); layer('kerb_yb', med, .04); c('medians and islands', round(med.area), 'm2')
 
-    PARK = ground_mindspace.park(); KNOWN = [(capitaland()[1], 3.0)]      # footpaths seen without a break, and their width
+    PARK = ground_mindspace.park() if HITEC else Polygon(); KNOWN = [(capitaland()[1], 3.0)] if HITEC else OWN.footpaths() if OWN else []      # footpaths seen without a break, and their width; 0 = seen that there is none
     # footpaths on the left kerb, broken on lesser roads
     FW = {'primary': 2.4, 'secondary': 2.2, 'tertiary': 1.8, 'link': 1.8}; MISS = {'primary': .06, 'secondary': .12, 'tertiary': .34, 'link': .1}; F = {'kerb_bw': [], 'kerb': []}; rng = np.random.default_rng(7)
     for i in R:
@@ -203,25 +224,27 @@ def main():
             n = max(1, round(ln[i].length / 38)); keep = rng.random(n) > MISS[e['cls']]; wide_ = np.full(n, FW[e['cls']])
             for q in range(n):
                 s = ln[i].length * (q + .5) / n; a, b = np.array(ln[i].interpolate(max(s - .5, 0)).coords[0]), np.array(ln[i].interpolate(s + .5).coords[0]); u = (b - a) / max(np.hypot(*(b - a)), 1e-6); m = Point((a + b) / 2 - side * (e['w'] / 2 + 1) * np.array([u[1], -u[0]]))
-                w = 2.0 if ground_inorbit.FRONT_WAY in e['ways'] else next((w for g, w in KNOWN if g.contains(m)), 0)
+                w = 2.0 if ground_inorbit.FRONT_WAY in e['ways'] else next((w for g, w in KNOWN if g.contains(m)), None)
                 if w: keep[q], wide_[q] = True, w
+                elif w == 0: keep[q] = False
             for a, b in [r for w in np.unique(wide_) for r in runs(keep & (wide_ == w))]:
                 s = substring(ln[i], ln[i].length * a / n, ln[i].length * (b + 1) / n); F['kerb' if e['cls'] == 'tertiary' and not PARK.contains(ln[i].interpolate(.5, normalized=True)) else 'kerb_bw'].append(s.buffer(side * (e['w'] / 2 + wide_[a]), single_sided=True, quad_segs=3))
     blds = unary_union([b.buffer(.4, join_style='mitre') for b in bt]); near = Aall.buffer(.15, quad_segs=2)
     for k in ('kerb_bw', 'kerb'):
         f = cut(cut(U(F[k]), done), blds); f = opened(f, .4).simplify(.03); f = unary_union([g for g in flat(f) if g.area > 5])
         layer('footpath', cut(f, near), .25); layer(k, f, .04)
-    layer('grass', cut(unary_union([ground_inorbit.BANK, capitaland()[2]]), blds), .2)
+    if HITEC: layer('grass', cut(unary_union([ground_inorbit.BANK, capitaland()[2]]), blds), .2)
     c('footpaths', round(sum(g.area for k, g in out if k == 'footpath')), 'm2')
 
     SH = {'residential': .8, 'service': .5}
     sh = U([ln[i].buffer(E[i]['w'] / 2 + SH.get(E[i]['cls'], 1.5), cap_style='flat', quad_segs=2) for i in R if E[i]['surf'] != 'dirt'])
     layer('shoulder', sh.simplify(.06), .15)
     layer('path', U([ln[i].buffer(e['w'] / 2, quad_segs=2) for i, e in enumerate(E) if e['cls'] == 'foot' and at(e)]).simplify(.05), .15)
-    layer('rock', ground_mindspace.PIT.buffer(1.5), .1)
-    layer('concrete', mall_ground()[1], .1)
-    # Knowledge City Road: trodden earth of the lay-by (photo Knowledge_City_2) and the rock mass behind it, outlines from the modeller of that front
-    layer('rock', Polygon([(-150, 800), (-330, 660), (-357, 695), (-257, 763), (-181, 839)]).buffer(0), .1); layer('soil', Polygon([(-155, 794), (-240, 728), (-247, 714), (-239, 699), (-141, 778)]).buffer(0), .1)
+    if HITEC:
+        layer('rock', ground_mindspace.PIT.buffer(1.5), .1)
+        layer('concrete', mall_ground()[1], .1)
+        # Knowledge City Road: trodden earth of the lay-by (photo Knowledge_City_2) and the rock mass behind it, outlines from the modeller of that front
+        layer('rock', Polygon([(-150, 800), (-330, 660), (-357, 695), (-257, 763), (-181, 839)]).buffer(0), .1); layer('soil', Polygon([(-155, 794), (-240, 728), (-247, 714), (-239, 699), (-141, 778)]).buffer(0), .1)
     wat = U([w['poly'] for w in L['water']]); layer('water', wat, .3, .35); c('shoulders, paths, water')
 
     land = defaultdict(list)
@@ -236,6 +259,10 @@ def main():
             if len(r) > 3 and np.hypot(*(r[0] - r[-1])) < 1:
                 g = Polygon(r); g = g if g.is_valid else g.buffer(0)
                 if not trial or g.intersects(area): land[k].append((g, e['tags']))
+    if AREA == 'kondapur':      # stones only where rails lie; beside them the railway's land is wild
+        from kondapur.rail import yard, front
+        bed, paved, _ = yard(); F = front(); land['scrub'] += [(g.difference(unary_union([paved, F['all']])), t) for g, t in land['ballast']]; land['ballast'] = [(bed, {})]
+        land['plaza'] += [(paved, {}), (F['paved'], {})]; land['soil'].append((F['beds'], {})); land['grass'].append((F['lawns'], {}))
     small = lambda k: U([g for g, t in land[k] if g.area < 2.5e5])
     from terrain_dem import contour
     nd = cover(); gx, gz = np.meshgrid(TX0 + np.arange(NX) * STEP, TZ0 + np.arange(NZ) * STEP); h = Grid(L['h'] / 100.0); sl_ = np.hypot(h.at(gx + 6, gz) - h.at(gx - 6, gz), h.at(gx, gz + 6) - h.at(gx, gz - 6)) / 12
@@ -244,7 +271,7 @@ def main():
     layer('ballast', small('ballast'), .3, .3)
     bfar = unary_union([b.buffer(5, quad_segs=2) for b in bt]); town = unary_union([b.buffer(9, quad_segs=1) for b in bt]).buffer(-3, quad_segs=1); com = small('plaza'); lots = unary_union([add(small('plot'), town), com])
     # rock: nobody has mapped the outcrops. guess: steep wild ground, more of it on the granite around Durgam Cheruvu, in patches
-    lake = [w['poly'] for w in L['water'] if w['name'] == 'Durgam Cheruvu'][0]; wild = cut(area, U([lots, bfar, small('grass')])); ld = shapely.distance(shapely.points(gx, gz), lake)
+    lake = [w['poly'] for w in L['water'] if w['name'] == 'Durgam Cheruvu'][0] if HITEC else Point(1e6, 1e6); wild = cut(area, U([lots, bfar, small('grass')])); ld = shapely.distance(shapely.points(gx, gz), lake)
     score = sl_ / .30 + .9 * (rough(gx, gz, 46, 31) - .5) + .7 * (rough(gx, gz, 15, 32) - .5) + .22 * np.exp(-ld / 220) - .5 * np.clip(nd - .45, 0, 1)
     layer('rock', cap(patch(score, 1.02, 60, .6), wild), .6)
     layer('scrub', cut(small('scrub'), bfar), 1, .4)
@@ -254,11 +281,19 @@ def main():
     layer('plaza', cut(com, small('soil')), .5, .4); layer('soil', small('soil'), .5, .4)
     layer('plot', add(small('plot'), town), .5, .6)
     layer('scrub', patch(nd, .30, 250), .8, .5)
-    rest = cut(area, done); out.append(('soil', unary_union(flat(rest)))); c('land', {k: round(g.area) for k, g in out[-6:]})
+    rest = cut(area, done); out.append(('soil', unary_union(flat(rest))))
+    if OWN:      # beyond the borders the ground is the neighbours'
+        TH, far = OWN.theirs(); out = [(k, cut(g, far)) for k, g in out]; hole = cut(hole, far)
+    else: TH = []
+    c('land', {k: round(g.area) for k, g in out[-6:]})
 
-    P = [('hole', p) for p in flat(cap(hole, area))] + [(k, p) for k, g in out for p in flat(g)]
+    P = [('hole', p) for p in flat(cap(hole, area))] + [(k, p) for k, g in out for p in flat(g)] + TH
     tot = sum(p.area for _, p in P); c(f'{len(P)} polygons, area {tot:.1f} of {area.area:.1f} m2, difference {tot - area.area:+.2f}')
     nose = noses(med) if os.environ.get('HYD_NOSE') else np.zeros((0, 4)); cuts = [g for x, z, dx, dz in nose for g in shapely.get_parts(LineString([(x + dx * .6 - dz * 1.2, z + dz * .6 + dx * 1.2), (x + dx * .6 + dz * 1.2, z + dz * .6 - dx * 1.2)]).intersection(med)) if g.length > .05]; c('median ends sloped down:', len(nose))
+    save_network(P, decks, nose, cuts, c)
+
+def save_network(P, decks, nose, cuts, c):
+    """Node all surface boundaries together at tile edges before triangulation."""
     grid = cuts + [LineString([(TX0 + i * TILE, TZ0), (TX0 + i * TILE, TZ1)]) for i in range(int((TX1 - TX0) / TILE) + 1)] + [LineString([(TX0, TZ0 + j * TILE), (TX1, TZ0 + j * TILE)]) for j in range(int((TZ1 - TZ0) / TILE) + 1)]
     net = shapely.union_all(np.array([p.boundary for _, p in P] + grid, dtype=object), grid_size=Q)
     xy, idx = shapely.get_coordinates(net.geoms if hasattr(net, 'geoms') else [net], return_index=True); same = idx[1:] == idx[:-1]; seg = np.hstack([xy[:-1][same], xy[1:][same]]); k = np.round((seg - [TX0, TZ0, TX0, TZ0]) / Q).astype(np.int64)

@@ -13,7 +13,7 @@ import { SURFACES } from '../core/surfaces.ts'
 
 // ---------------------------------------------------------------- what the world must offer (Ground, Solids, Movers, RoadGraph fit)
 export interface GroundHit { y: number; nx: number; ny: number; nz: number; surface: number; deck: number }
-export interface GroundLike { at(x: number, z: number, yHint?: number): GroundHit; lakeY?: number }
+export interface GroundLike { at(x: number, z: number, yHint?: number): GroundHit; lakeY?: number; waterAt?(x:number,z:number,surface?:number):number }
 export interface SolidsLike { query(x: number, z: number, r: number): { n: number; idx: Int32Array }; readonly data: Float32Array; ray(x: number, y: number, z: number, dx: number, dz: number, max: number): number }
 export interface MoversLike { readonly d: Float32Array; readonly stride: number; n: number }
 export interface RoadsLike { nearest(x: number, z: number, r?: number, yHint?: number, ok?: (e: any) => boolean): { edge: number; side: number; x: number; y: number; z: number; heading: number } | null; edges: { w: number; oneway: boolean; cls: string }[] }
@@ -518,7 +518,7 @@ export class Bike {
     const over = Math.abs(this.ph) - P.leanStrike; if (over > 0 && !flying) { if (this.scr <= 0) this.event(EV.SCRAPE, over, Math.sign(this.ph), 0); this.scr = Math.min(1, over * 8 + 0.2) } else this.scr = Math.max(0, this.scr - h * 6)
     if (Math.abs(this.ph) > P.leanCrash && !flying) return this.fall(CAUSE.LOWSIDE, au)
     if (Math.abs(this.th) > 1.05) return this.fall(CAUSE.FLIP, au)
-    if (F.surf === WATER) { const lake = this.world.ground.lakeY; if (lake !== undefined && lake - F.e > 0.45 && F.y < lake - 0.4) { this.event(EV.SPLASH, au, 0, 0); return this.fall(CAUSE.WATER, au) } }
+    if (F.surf === WATER) { const ground = this.world.ground, lake = ground.waterAt?.(this.x+sh*(P.L-P.b),this.z-ch*(P.L-P.b),F.surf) ?? ground.lakeY; if (lake !== undefined && lake - F.e > 0.45 && F.y < lake - 0.4) { this.event(EV.SPLASH, au, 0, 0); return this.fall(CAUSE.WATER, au) } }
     // remember a good place to come back to
     this.safeT += h; if (this.safeT > 0.5 && this.air === 0 && Math.abs(this.ph) < 0.35 && F.surf >= 1 && F.surf <= 14 && this.clrL > 0.5 && this.clrR > 0.5 && this.hitCool <= 0) { this.safeT = 0; this.safeX = this.x; this.safeY = this.ys; this.safeZ = this.z; this.safeH = this.hd }
   }
