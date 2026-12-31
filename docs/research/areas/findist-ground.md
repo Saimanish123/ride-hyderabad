@@ -16,6 +16,12 @@ The line is x -2230.452, where its roads really end (-2230 in `areas.json`). In 
 ## Roads that seem cut off
 The area's own network falls into 23 parts, the largest with 87.5 %. Most of the others are streets and campus roads that hang on HITEC City's side of the line. Counted over the border, 99.7 % of 128 km can be reached from HITEC City; one piece of 340 m cannot.
 
+## Streets, plants, map
+
+The area has 68,519 plants of 38 kinds and 5,620 street things of 39 kinds, plus 168 stalls and 28 signals. No bus stops are mapped in this area. Boulder Hills golf course gets 1,200 trees (neem, raintree, copperpod, peepal, gulmohar), 38 of 2,786 attempts refused. The Outer Ring Road has lamps only. The map screen shows 11 places, 30 parks, 6 water bodies, and the area name "Financial District" / "ఫైనాన్షియల్ డిస్ట్రిక్ట్". One street name is known: Outer Ring Road / ఔటర్ రింగు రోడ్డు (OpenStreetMap's own Telugu name).
+
+Guesses: the entire street dressing placement (lamps, poles, wires, stalls, bins at 9–66 m intervals), the lamps along the ring road at one every 35 m, the place, number and kind of the trees on the golf course, and all Telugu spellings except the Outer Ring Road, which is OpenStreetMap's own.
+
 ## Open
 - North of the box, at (-2382, 425), Shilpa Layout Flyover and the ring road come out at the same height. It is only a stub beyond the edge, but it can be seen from inside.
 - A foot bridge at (-4266, 761) begins with a step of 28 cm.
