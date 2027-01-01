@@ -56,6 +56,7 @@ export class BikeInput {
   /** both brakes, shared out by the rider, 0..1 */ brake = 0
   /** raw levers, 0..1, no help: these lock wheels and lift the back */ brakeF = 0; brakeR = 0
   /** -1 left .. 1 right */ steer = 0
+  /** a four-wheel machine: the border band widens, for a U-turn needs the room */ wide = false
   /** bicycle only: stand up and sprint, 0..1 */ sprint = 0
   hop = false; horn = false; reverse = false
   /** true for stick, touch or test values: skips the keyboard ramps */ analogue = false
@@ -201,7 +202,7 @@ export class Bike {
   constructor(id: VehicleId = 'cycle') { this.setVehicle(id) }
 
   setVehicle(id: VehicleId) {
-    const P = this.P = VEHICLES[id], F = this.F, R = this.R, D = P.drive; this.out.vehicle = id; this.K = riderGains(P)
+    const P = this.P = VEHICLES[id], F = this.F, R = this.R, D = P.drive; this.out.vehicle = id; this.input.wide = P.noFoot === true; this.K = riderGains(P)
     this.ms = P.mass - P.muf - P.mur; F.R = P.Rf; R.R = P.Rr; F.I = P.Iwf; R.I = P.Iwr; F.mu0 = P.muf; R.mu0 = P.mur; F.k = P.kf; R.k = P.kr; F.c = P.cf; R.c = P.cr; F.bump = P.travF; R.bump = P.travR; F.give = R.give = P.rigid ? 0.2 : 0.4; F.hold = P.rigid ? 1800 : 1e9; R.hold = P.rigid ? 2000 : 1e9
     F.ns = P.mass * G * P.b / P.L; R.ns = P.mass * G - F.ns; F.fs0 = F.ns - P.muf * G; R.fs0 = R.ns - P.mur * G; this.as = P.L * R.fs0 / (F.fs0 + R.fs0); this.bs = P.L - this.as
     this.gear = 0; this.ratio = D.type === 'cvt' ? D.low : D.gears[0]; this.wBal = D.type === 'pedal' ? D.wPrime : 0; this.rpm = this.rpmS = D.type === 'pedal' ? 0 : D.idle; this.motor = D.type === 'pedal' ? D.motor : 0
@@ -256,11 +257,13 @@ export class Bike {
   // -------------------------------------------------------------------------------------------------------------- input
   private readInput(dt: number) {
     const I = this.input, v = Math.abs(this.out.speed); let s = clamp(I.steer || 0, -1, 1); const t = clamp(I.throttle || 0, 0, 1), b = clamp(I.brake || 0, 0, 1)
+    if (this.P.noFoot) s *= clamp(1 - v / 90, 0.22, 1)   // a steering wheel does not swing to the stop at speed
     const ag = clamp(I.agile, 0.25, 3), bi = clamp(I.bite, 0.25, 3)
     if (I.analogue) { s = clamp(s * (0.65 + 0.35 * Math.abs(s)) * ag, -1, 1); this.wish = to(this.wish, s, 14 * ag * dt, 14 * ag * dt); this.thr = to(this.thr, t, 9 * dt, 14 * dt); this.brk = to(this.brk, Math.min(1, b * bi), 16 * bi * dt, 16 * dt) } else {
       // A key is all or nothing. The faster you go the longer it takes to reach full lean, so a tap stays a small correction.
-      const back = s === 0 || s * this.wish < 0, k = dt * ag / (back ? 0.06 + 0.004 * v : 0.06 + 0.008 * v)
-      this.wish = to(this.wish, s * Math.min(1, 0.5 + 0.5 * ag), k, k); this.thr = to(this.thr, t, 5 * dt, 9 * dt); this.brk = to(this.brk, b * Math.min(1, 0.3 + 0.7 * bi), 16 * bi * dt, 14 * dt)
+      // The bars and the levers take their time: a jab of the keys must not jerk the machine (the rider's own hands are never that quick).
+      const back = s === 0 || s * this.wish < 0, k = dt * ag / (back ? 0.11 + 0.006 * v : 0.12 + 0.012 * v)
+      this.wish = to(this.wish, s * Math.min(1, 0.5 + 0.5 * ag), k, k); this.thr = to(this.thr, t, 5 * dt, 9 * dt); this.brk = to(this.brk, b * Math.min(1, 0.3 + 0.7 * bi), 9 * bi * dt, 11 * dt)
     }
     // both hands at once: the brake wins
     if (I.assist > 0 && this.brk > 0.1 && v > 1) this.thr = Math.min(this.thr, Math.max(0, 1 - 2 * this.brk))
@@ -269,7 +272,7 @@ export class Bike {
     if (b > 0.5 && !this.brkWas && this.still > 0.2) this.rev = true; if (b <= 0.5 || t > 0.1) this.rev = false; this.brkWas = b > 0.5
     const back = (this.rev || I.reverse) && t < 0.1 && this.mode === 0; if (back) this.brk = 0
     this.hold = !back && slow && this.still > 0.1 && this.thr < 0.03
-    if (this.mode === 0) {
+    if (this.mode === 0 && !this.P.noFoot) {
       if (this.foot === 0 && v < 0.55 && this.thr < 0.05 && this.air === 0) { this.foot = this.ph > 0.02 ? 1 : -1; this.event(EV.FOOT, 1, this.foot, 0) }
       else if (this.foot !== 0 && !back && (v > 1.1 || (this.thr > 0.05 && v > 0.45))) { this.event(EV.FOOT, 0, this.foot, 0); this.foot = 0 }
     }
@@ -476,11 +479,11 @@ export class Bike {
     const Fyf = fx * sd + fy * cd, Fx = fx * cd - fy * sd + gx + push, Fy = Fyf + gz
     const wx = this.vx - (this.world.windX ?? 0), wz = this.vz - (this.world.windZ ?? 0), kD = 0.5 * RHO * P.CdA * Math.sqrt(wx * wx + wz * wz) / m
     this.vx += ((Fx * sh + Fy * ch) / m - kD * wx) * h; this.vz += ((-Fx * ch + Fy * sh) / m - kD * wz) * h
-    this.r += (a * Fyf - b * gz + hs * Fx + H * this.p * cp) / (P.Iz * cp * cp + P.Iy * sp * sp) * h
+    this.r += (a * Fyf - b * gz + hs * Fx + H * this.p * cp) / (P.Iz * cp * cp + P.Iy * sp * sp) * h; if (P.noFoot && Math.abs(this.r) < 0.35) this.r *= 1 - Math.min(1, h * 2.2)   // the track of four wheels refuses a slow circle: a straight line stays straight, a real bend is not touched
     // body weight moved sideways; with help on, a foot or knee saves what is about to fall
     // Beyond the lean where metal touches, or 14 degrees more than wanted (a kerb taken in a bend), knee and foot hold the machine up (owner's wish: falling is rare). Spring 180 1/s2, damping 14 1/s on machine and rider together: some 5 degrees further at most
     const past = Math.abs(this.ph) - Math.min(P.leanStrike, 0.24 + Math.abs(this.pr)), side = Math.sign(this.ph), save = past > 0 && this.air < 0.3 ? help * side * Itot / P.Ix * (180 * past + 14 * Math.max(0, this.p * side)) : 0
-    const Mr = N * hs - Fy * hc - H * this.r * cp, err = Math.abs(this.ph - this.pr), top = P.body * (1 + 3 * help * smooth(0.12, 0.3, err)), lazy = clamp(P.body * (9 * (this.pr - this.ph) + 1.5 * (this.ppr - this.p)), -top, top), pd = (Mr + (flying ? P.Ix * (-20 * this.ph - 7 * this.p) : body * (P.Ix * pdd - Mr) + (1 - body) * lazy)) / P.Ix - save; this.p += pd * h
+    const Mr = N * hs - Fy * hc - H * this.r * cp, err = Math.abs(this.ph - this.pr), top = P.body * (1 + 3 * help * smooth(0.12, 0.3, err)), lazy = clamp(P.body * (9 * (this.pr - this.ph) + 1.5 * (this.ppr - this.p)), -top, top), pd = (Mr + (flying ? P.Ix * (-20 * this.ph - 7 * this.p) : body * (P.Ix * pdd - Mr) + (1 - body) * lazy)) / P.Ix - save + (P.noFoot ? clamp((2.2 - u) / 1.4, 0, 1) * (-60 * this.ph - 14 * this.p) : 0); this.p += pd * h   // four wheels on the ground hold the body level: a stopped car needs no foot, and at speed the bend leans it like the model says
     this.vy += ((F.fs + R.fs) / this.ms - G + clamp(P.h * (sp * pd + cp * this.p * this.p), -12, 12)) * h
     // pitch: springs, forces at road level, wheels speeding up or slowing down; in the air the rider levels the machine
     let Mq = F.fs * (as * cT + P.h * sT) + R.fs * (-bs * cT + P.h * sT) + (Fx - push) * hc + dH

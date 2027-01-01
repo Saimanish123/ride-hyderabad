@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Bike, DT, IDS, Solids, clear, world } from './bike-lib.ts'
 import { holdBack } from '../src/bike/edge.ts'
+import { VEHICLES } from '../src/bike/params.ts'
 import { BOUNDS } from '../src/core/geo.ts'
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 for (const id of IDS) for (const walls of [false, true]) test(`${id} turns round at the border on a 6 m road ${walls ? 'between walls, S allowed as a player would' : 'with kerbs'}`, t => {
@@ -14,5 +15,6 @@ for (const id of IDS) for (const walls of [false, true]) test(`${id} turns round
     clear(b); if (back > 0) back -= DT; else if (T > .5 && Math.abs(o.speed) < .25) { if ((wait += DT) > .25) { back = 1.3; wait = 0; times++ } } else wait = 0
     if (back > 0) { I.brake = 1; I.steer = -1 } else { I.throttle = .7; I.steer = 1 } holdBack(I, o.x, o.z, o.vx, o.vz, o.heading); b.step(DT, w); T += DT; near = Math.min(near, BOUNDS.x1 - o.x); assert.equal(o.mode, 0, 'stays on the wheels')
   }
-  t.diagnostic(`stops ${at.toFixed(1)} m short, round in ${T.toFixed(1)} s, S pressed ${times} times, never closer than ${near.toFixed(1)} m`); assert.ok(T < 8, `takes ${T.toFixed(1)} s`); assert.ok(near > 5)
+  t.diagnostic(`stops ${at.toFixed(1)} m short, round in ${T.toFixed(1)} s, S pressed ${times} times, never closer than ${near.toFixed(1)} m`); assert.ok(T < (VEHICLES[id].noFoot ? 14 : 8), `takes ${T.toFixed(1)} s`)   // a hatchback swings round in a three-point turn; the bikes need no reversing
+  assert.ok(near > (VEHICLES[id].noFoot ? 3.4 : 5))
 })

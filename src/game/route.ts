@@ -1,16 +1,17 @@
 // Finding the way along roads.json. Pure: no three.js, no DOM. The search runs in slices, so a new route never costs a frame.
 import type { OnRoad, RoadEdge, RoadGraph } from '../core/roads.ts'
 
-export type Vehicle = 'cycle' | 'scooter' | 'bullet'
+export type Vehicle = 'cycle' | 'scooter' | 'bullet' | 'car'
 /** What an unhurried rider in this traffic manages, m/s: cruising speed, seconds lost at a signal on average, and per corner. */
 export const PACE: Record<Vehicle, { v: number; signal: number; corner: number; climb: number }> = {
   cycle: { v: 4.7, signal: 9, corner: 1.5, climb: 0.55 },      // 17 km/h
   scooter: { v: 9.7, signal: 12, corner: 3, climb: 0.95 },     // 35 km/h
   bullet: { v: 10.6, signal: 12, corner: 3.2, climb: 1 },      // 38 km/h
+  car: { v: 12.5, signal: 12, corner: 3.4, climb: 1 },         // 45 km/h
 }
 /** Share of the posted speed one really rides at, by road class. */
 const REAL: Record<string, number> = { trunk: 0.8, primary: 0.75, secondary: 0.75, tertiary: 0.75, link: 0.7, residential: 0.65, service: 0.6 }
-const VEHS: Vehicle[] = ['cycle', 'scooter', 'bullet']
+const VEHS: Vehicle[] = ['cycle', 'scooter', 'bullet', 'car']
 export const rideable = (e: RoadEdge) => e.cls !== 'foot'
 export const edgeSpeed = (e: RoadEdge, veh: Vehicle) => Math.max(2.2, Math.min(PACE[veh].v, (e.kmh || 30) / 3.6 * (REAL[e.cls] ?? 0.65)))
 const grade = (e: RoadEdge, rev: boolean) => { const a = e.pts[0], b = e.pts[e.pts.length - 1]; return (b[1] - a[1]) / Math.max(e.len, 8) * (rev ? -1 : 1) }
@@ -130,7 +131,7 @@ export class Router {
     list.reverse(); this.headRev = k === -2; const t = this.tail!; return this.build(list, this.a.edge, this.a.s, t.edge, t.s, t.rev)
   }
   private build(mid: { id: number; rev: boolean }[], e0: number, s0: number, e1: number, s1: number, rev1: boolean): Route {
-    const g = this.g, P: number[][] = [], ride: Record<Vehicle, number> = { cycle: 0, scooter: 0, bullet: 0 }, ids: number[] = [], tmp: any = {}; let sig = 0, turns = 0
+    const g = this.g, P: number[][] = [], ride: Record<Vehicle, number> = { cycle: 0, scooter: 0, bullet: 0, car: 0 }, ids: number[] = [], tmp: any = {}; let sig = 0, turns = 0
     const part = (id: number, from: number, to: number) => {
       const e = g.edges[id], rev = to < from, lo = Math.min(from, to), hi = Math.max(from, to), pts: number[][] = []; ids.push(id)
       g.point(id, lo, 0, tmp); pts.push([tmp.x, tmp.y, tmp.z]); for (let i = 0; i < e.pts.length; i++) if (e.cum[i] > lo + 0.5 && e.cum[i] < hi - 0.5) pts.push(e.pts[i]); g.point(id, hi, 0, tmp); pts.push([tmp.x, tmp.y, tmp.z]); if (rev) pts.reverse()
@@ -158,7 +159,7 @@ export class Router {
 }
 /** Joins routes end to end. */
 export function join(parts: Route[]): Route {
-  const n = parts.reduce((s, r) => s + r.n, 0), o: Route = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), cum: new Float32Array(n), n: 0, len: 0, sig: 0, turns: 0, ride: { cycle: 0, scooter: 0, bullet: 0 }, edges: [], endS: parts.length ? parts[parts.length - 1].endS : 0 }
+  const n = parts.reduce((s, r) => s + r.n, 0), o: Route = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), cum: new Float32Array(n), n: 0, len: 0, sig: 0, turns: 0, ride: { cycle: 0, scooter: 0, bullet: 0, car: 0 }, edges: [], endS: parts.length ? parts[parts.length - 1].endS : 0 }
   for (const r of parts) {
     for (let i = 0; i < r.n; i++) { const k = o.n, d = k ? Math.hypot(r.x[i] - o.x[k - 1], r.z[i] - o.z[k - 1]) : 0; if (k && d < 0.3) continue; o.x[k] = r.x[i]; o.y[k] = r.y[i]; o.z[k] = r.z[i]; o.cum[k] = k ? o.cum[k - 1] + d : 0; o.n++ }
     o.sig += r.sig; o.turns += r.turns; for (const v of VEHS) o.ride[v] += r.ride[v]; o.edges.push(...r.edges)
