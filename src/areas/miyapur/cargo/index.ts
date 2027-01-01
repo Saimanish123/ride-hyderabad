@@ -8,7 +8,7 @@ import { parcel } from './goods.ts'
 // Heights fitted to the rear saddle on the two GLBs and to the bicycle's
 // carrier. Positive z is behind the rider in the machine frame.
 const rack:Record<VehicleId,[number,number]>={
-  bullet:[.877,.799], scooter:[.799,.723], cycle:[.756,.778],
+  bullet:[.877,.799], scooter:[.799,.723], cycle:[.756,.778], car:[1.15,.9],
 }
 
 export class Carrier {

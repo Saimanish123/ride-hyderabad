@@ -3,7 +3,7 @@ import type { Route, Vehicle } from '../src/game/route.ts'
 import type { PlayerView } from '../src/game/motion.ts'
 import type { RoadGraph } from '../src/core/roads.ts'
 /** cruising m/s on a clear stretch, pull away and brake m/s2, sideways g in corners */
-export const RIDER: Record<Vehicle, { v: number; up: number; down: number; side: number }> = { cycle: { v: 5.0, up: 0.6, down: 1.4, side: 0.2 }, scooter: { v: 10.5, up: 1.4, down: 2.0, side: 0.25 }, bullet: { v: 11.5, up: 1.7, down: 2.1, side: 0.25 } }
+export const RIDER: Record<Vehicle, { v: number; up: number; down: number; side: number }> = { cycle: { v: 5.0, up: 0.6, down: 1.4, side: 0.2 }, scooter: { v: 10.5, up: 1.4, down: 2.0, side: 0.25 }, bullet: { v: 11.5, up: 1.7, down: 2.1, side: 0.25 }, car: { v: 13.0, up: 2.2, down: 2.6, side: 0.28 } }
 export function* rideAlong(g: RoadGraph, r: Route, veh: Vehicle, opt: { red?: number; dt?: number; stopAt?: boolean; pace?: number; side?: number } = {}): Generator<PlayerView> {
   const k = RIDER[veh], pace = opt.pace ?? 1, side = opt.side ?? k.side, dt = opt.dt ?? 1 / 30, n = r.n, cap = new Float32Array(n)
   // Speed limits: the road's own, then corners, then braking distance backwards.

@@ -15,7 +15,9 @@ import { figure } from './figure'
 import { readMachine, type Entry } from './load'
 import { Bike, Bumps, CAUSE, EV, MODE, quat, type World } from './physics'
 import { GetUp, type Lie } from './getup'
-import type { VehicleId } from './params'
+import { VEHICLES, type VehicleId } from './params'
+import { GROUPS, pumps, spot } from '../landmarks/petrol-stations/stations'
+import { PLACES } from '../game/places'
 import { batMesh } from './bat'
 import { foot as told, rider } from './api'
 import { HIGH, OnFoot, REACH, wrap, type Wish, FIST, LUNGE } from './onfoot'
@@ -30,11 +32,11 @@ import { ARM, B, Rig, SAVED } from './rig'
 import { RiderPose } from './rider'
 import { Look, Machine, body, carry, newPose } from './view'
 const RAD = Math.PI / 180, IDS: VehicleId[] = ['cycle', 'scooter', 'bullet'], ONE = new Vector3(1, 1, 1), AT = new Vector3(), SH = new Vector3(), Q = new Quaternion()
-const PLATE: Record<VehicleId, string> = { cycle: 'TG 07|0000', scooter: 'TG 07|HK 4163', bullet: 'TG 07|JB 2359' } // invented numbers; 07 is Ranga Reddy district, where the area lies
+const PLATE: Record<VehicleId, string> = { cycle: 'TG 07|0000', scooter: 'TG 07|HK 4163', bullet: 'TG 07|JB 2359', car: 'TG 07|AP 9_CAB' } // invented numbers; 07 is Ranga Reddy district, where the area lies
 let parcels: Carrier | undefined
 let C: Ctx, bike: Bike, world: World, look: Look, cam: CameraRig, man: RiderPose, doll: Ragdoll, fx: Fx, lamp: HeadLamp, manMesh: Mesh, manCast: Mesh, visor: Mesh | null = null, /** places in the index, see person.ts */ range: Range = [0, 0, 0, 0], mat: any, matB: any
 const machines: Partial<Record<VehicleId, Machine>> = {}, making: Partial<Record<VehicleId, Promise<void>>> = {}, pose = newPose()
-let entries: Entry[] = [], decoder: any = null, now: VehicleId = 'cycle', hit = 0, wx = NaN, wz = NaN, wh = NaN, hidden = false, toot = false, mode: ViewMode = 'chase', rpmMax = 0, downT = 0, aside = 0, /** the fall: heading before it, speed before it, how long he lies; keys let go since; wants up */ fell = { h: 0, v: 0, lie: 6, free: false, up: false }, stuck = 0, wink = 0, winkT = 0, turnT = 0, sx = 0, sy = 0, sz = 0, edgeT = -99
+let entries: Entry[] = [], decoder: any = null, now: VehicleId = 'cycle', hit = 0, wx = NaN, wz = NaN, wh = NaN, hidden = false, toot = false, mode: ViewMode = 'chase', rpmMax = 0, downT = 0, aside = 0, /** the fall: heading before it, speed before it, how long he lies; keys let go since; wants up */ fell = { h: 0, v: 0, lie: 6, free: false, up: false }, stuck = 0, wink = 0, winkT = 0, turnT = 0, sx = 0, sy = 0, sz = 0, edgeT = -99, /** 1 full .. 0 dry: the tank of a motor; a bicycle runs on biryani */ fuel = 0.55, fillT = 0, warnT = -99, mealT = 0, mealCool = -99
 /** getting up: the body, the machine as it lies, where bar and saddle are; what the camera sees meanwhile */
 const up = new GetUp(), lie = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, roll: 0 }, holds = new Float64Array(9); let seen: any = null, jump = () => {}
 // ---- off the bike
@@ -144,15 +146,17 @@ function write() {
 async function make(id: VehicleId) {
   await (making[id] ??= (async () => {
     let m: Model | null = null; const e = entries.find(v => v.id === 'player_' + id)
-    if (id !== 'cycle' && e && decoder) try { const bytes = await C.assets.bin('assets/vehicles/' + e.file); await decoder.ready; m = readMachine(bytes, decoder, e, e.paints[id === 'bullet' ? 0 : 1] ?? '#0d0e10') } catch (err) { console.warn('[bike]', id, err) }
+    if (id !== 'cycle' && e && decoder) try { const bytes = await C.assets.bin('assets/vehicles/' + e.file); await decoder.ready; m = readMachine(bytes, decoder, e, e.paints[id === 'scooter' ? 1 : 0] ?? '#0d0e10') } catch (err) { console.warn('[bike]', id, err) }
     const M = new Machine(m ?? roadster(), mat, matB); C.scene.add(M.mesh, M.haze); machines[id] = M
   })())
 }
 async function change(id: VehicleId) {
   await make(id); const M = machines[id]!, o = bike.out, on = now !== id; machines[now]?.show(false); now = id; bike.setVehicle(id); if (on) { bike.reset(world, o.x, o.z, o.heading, o.y + .3, Math.max(0, Math.min(8, o.speed))); doll.on = up.on = false; man.mount = man.rise = 0 }
-  look.paint(PLATE[id], M.model.dial?.max ?? 120); man.fit(M.model); cam.machine = id; M.show(true); rpmMax = id === 'scooter' ? 9000 : id === 'bullet' ? 6600 : 0; C.player.vehicle = id
+  look.paint(PLATE[id], M.model.dial?.max ?? 120); man.fit(M.model); cam.machine = id; M.show(true); rpmMax = id === 'scooter' ? 9000 : id === 'bullet' || id === 'car' ? 6600 : 0; C.player.vehicle = id
 }
-const NAME: Record<VehicleId, string> = { cycle: 'Cycle', scooter: 'Scooter', bullet: 'Motorbike' }
+const NAME: Record<VehicleId, string> = { cycle: 'Cycle', scooter: 'Scooter', bullet: 'Motorbike', car: 'Car' }
+const FOOD = PLACES.filter(p => p.kind === 'food')
+let PUMPS: [number, number][] | null = null; const pumpsAt = () => PUMPS ??= GROUPS.flatMap(g => g.list.flatMap(s => pumps(s).map(p => spot(s, p.a, p.b))))   // one point of every pump, in world metres
 function setView(m: ViewMode) { mode = m; cam.mode = m }
 const thing = (id: number, kind: number) => id < 0 ? kind === 99 ? 'kerb' : 'wall' : kind === MOVER.PERSON ? 'person' : kind === MOVER.ANIMAL ? 'animal' : kind === MOVER.PROP ? 'metal' : 'vehicle'
 function events() {
@@ -293,7 +297,7 @@ const sys: System = {
     // pushing and going nowhere (a bank too steep, a wall, soft ground): say what helps
     if (i.enabled && (i.throttle > .4 || i.brake > .4) && Math.abs(o.speed) < .5 && o.mode === MODE.RIDE && !up.on) { stuck += dt; if (stuck > 3.5) { stuck = -12; ctx.bus.emit('toast', { text: 'Stuck?', sub: 'R puts you back on the road.' }) } } else if (Math.abs(o.speed) > 1 || stuck > 0) stuck = 0
     // ---- machine and rider
-    const v0 = Math.abs(o.speed); M.dt = dt; M.pose(look.dq, pose, o, 0); if (o.foot && v0 < 1) { const g = ctx.ground.at(pose.x + Math.cos(pose.heading) * o.foot * .33, pose.z + Math.sin(pose.heading) * o.foot * .33, pose.y + .3).y - pose.y; man.step = Math.abs(g) < .3 ? g : 0 } if (off.t >= 0) { off.t += dt / .85; man.mount = Math.min(1, off.t); man.from = off.side; man.pose(look.dq, pose, o, 0, 0); if (off.t >= 1) stepOff() } else if (!doll.on && !up.on && !foot.on && !off.down) man.pose(look.dq, pose, o, dt, 0); AT.set(pose.x, pose.y, pose.z); Q.set(pose.qx, pose.qy, pose.qz, pose.qw)
+    const v0 = Math.abs(o.speed); const shown = now === 'car' ? pose.roll * 0.25 : pose.roll; M.dt = dt; M.pose(look.dq, { ...pose, roll: shown }, o, 0);   // a car's shell stays near level, whatever the single-track model holds inside; if (o.foot && v0 < 1) { const g = ctx.ground.at(pose.x + Math.cos(pose.heading) * o.foot * .33, pose.z + Math.sin(pose.heading) * o.foot * .33, pose.y + .3).y - pose.y; man.step = Math.abs(g) < .3 ? g : 0 } if (off.t >= 0) { off.t += dt / .85; man.mount = Math.min(1, off.t); man.from = off.side; man.pose(look.dq, pose, o, 0, 0); if (off.t >= 1) stepOff() } else if (!doll.on && !up.on && !foot.on && !off.down) man.pose(look.dq, pose, o, dt, 0); AT.set(pose.x, pose.y, pose.z); Q.set(pose.qx, pose.qy, pose.qz, pose.qw)
     for (const m of [M.mesh, M.haze, manMesh]) { m.matrix.compose(AT, Q, ONE); m.matrixWorldNeedsUpdate = true }
     parcels?.pose(ctx,game.goal,now,M.mesh.matrix)
 if (doll.on) { AT.set(o.riderX, o.riderY, o.riderZ); doll.pose(man.rig, ctx.alpha, AT.x, AT.y, AT.z); man.rig.write(look.dq, PARTS * 2); manMesh.matrix.makeTranslation(AT.x, AT.y, AT.z); manMesh.matrixWorldNeedsUpdate = true }
@@ -305,16 +309,27 @@ if (doll.on) { AT.set(o.riderX, o.riderY, o.riderZ); doll.pose(man.rig, ctx.alph
     // ---- lamps, wheels, wind
     const night = ctx.env.night, dark = Math.max(night, ctx.env.cover * .7), L = look, v = Math.abs(o.speed), motor = now !== 'cycle', blur = Math.min(1, Math.max(0, (v - 3.5) / 5))
     // indicators: on by themselves when the bars are held over at town speed, for as long as the turn lasts. guess: riders here often leave them off
-    const st = i.steer, hard = Math.abs(st) > .5 && v < 11 && motor; turnT = hard ? turnT + dt : 0; if (turnT > .3) { wink = Math.sign(st); winkT = 2.4 } else if ((winkT -= dt) <= 0) wink = 0
+    const st = i.steer, riding = !foot.on && !off.down && !doll.on && !up.on, hard = riding && Math.abs(st) > .5 && v < 11 && motor; turnT = hard ? turnT + dt : 0; if (turnT > .3) { wink = Math.sign(st); winkT = 2.4 } else if ((winkT -= dt) <= 0 || !riding) wink = 0   // the bars say nothing when he is off the machine: walking left and right never blinks a lamp
     const on = wink && (ctx.time * 1.4) % 1 < .55 ? 3.2 + 4 * dark : 0
-    const out = foot.on || off.down; L.lamp.value.set(out ? 0 : motor ? 1.6 + 7 * dark : dark > .2 ? Math.min(5, v * 1.2) : 0, out ? 0 : (motor ? .12 + dark : 0) + (o.brake > .05 && motor ? 2.6 + 1.5 * dark : 0), wink === -1 ? on : 0, wink === 1 ? on : 0); L.air.value.set(o.airSpeed, (L.air.value.y + dt * (6 + o.airSpeed * 2.2)) % 6283, 0, .035 + .055 * dark)
+    const out = foot.on || off.down; L.lamp.value.set(out ? 0 : motor ? 1.6 + 7 * dark : dark > .2 ? Math.min(5, v * 1.2) : 0, out ? 0 : (motor ? .12 + dark : 0) + (o.brake > .05 && motor ? 2.6 + 1.5 * dark : 0), wink === -1 && riding ? on : 0, wink === 1 && riding ? on : 0); L.air.value.set(o.airSpeed, (L.air.value.y + dt * (6 + o.airSpeed * 2.2)) % 6283, 0, .035 + .055 * dark)
     L.move.value.set(pose.crank * M.model.chain, blur, blur, .28); L.ahead.value.set(Math.sin(pose.heading), 0, -Math.cos(pose.heading))
     if (dt > 0) mirrors(M)
     chips.update(); fx.update(dt, pose, o, M.model.pivot[4][2] - M.model.pivot[3][2], M.model.rF, M.model.rR)
     // the head lamp turns with the bars; a bicycle's dynamo gives little, and nothing at rest
     if (dark > .06 && !out) { carry(look.dq, 1, M.model.head, AT); AT.applyMatrix4(M.mesh.matrix); const h = pose.heading + pose.steer * .8, e = pose.pitch - .035, on = (motor ? 1 : .32 * Math.min(1, v / 3)) * Math.min(1, (dark - .06) * 1.6) * (o.mode === MODE.CRASH ? .5 : 1); lamp.set(on, AT.x, AT.y, AT.z, Math.sin(h) * Math.cos(e), Math.sin(e), -Math.cos(h) * Math.cos(e)) } else lamp.set(0, 0, 0, 0, 0, 0, -1)
+    // ---- fuel: the tank burns as the kilometres go; stopped at any pump, the attendant fills it
+    { const tank = now === 'scooter' ? 1.2e5 : now === 'car' ? 2.4e5 : 1.8e5, rx = foot.on ? foot.x : pose.x, rz = foot.on ? foot.z : pose.z, still = (foot.on ? Math.hypot(foot.vx, foot.vz) : v) < 0.4
+      if (motor && !out) fuel = Math.max(0, fuel - dt * v / tank)
+      if (motor && fuel < 0.15 && ctx.time - warnT > 60) { warnT = ctx.time; ctx.bus.emit('toast', { text: fuel < 0.04 ? 'The tank is dry' : 'Fuel low', sub: 'Stop at a petrol pump and stand there.' }) }
+      if (motor && fuel <= 0 && riding) bike.input.throttle = Math.min(bike.input.throttle, 0.12)   // the engine sputters on fumes
+      let nearPump = false; if (motor && still && fuel < 1) for (const [px, pz] of pumpsAt()) { if ((px - rx) * (px - rx) + (pz - rz) * (pz - rz) < 30) { nearPump = true; break } }
+      if (nearPump) { fillT += dt; if (fillT > 1.2 && fillT - dt <= 1.2) ctx.bus.emit('toast', { text: 'Filling the tank', sub: 'The attendant takes over from here.' }); fuel = Math.min(1, fuel + dt / 22); if (fuel >= 1) { ctx.bus.emit('toast', { text: 'Tank full', sub: 'Pay the man. Or ride on.' }); fillT = 0 } } else fillT = 0 }
+    // ---- a meal outside: stand at a food place on foot, and the legs come back
+    { const still = foot.on && Math.hypot(foot.vx, foot.vz) < 0.4, rx = foot.x, rz = foot.z
+      if (still && ctx.time - mealCool > 45) { let at: { id: string; name: string } | null = null; for (const q of FOOD) { if ((q.x - rx) * (q.x - rx) + (q.z - rz) * (q.z - rz) < 24) { at = q; break } }
+        if (at) { mealT += dt; if (mealT > 2.5 && mealT - dt <= 2.5) { mealCool = ctx.time; ctx.bus.emit('meal', { id: at.id, name: at.name }); ctx.bus.emit('toast', { text: 'You eat at ' + at.name, sub: mealCool === ctx.time && game.meals === 0 ? 'Hot, quick, exact. The legs come back.' : 'The legs come back.' }); const D = VEHICLES[now].drive; if (D.type === 'pedal') (bike as any).wBal = D.wPrime } } else mealT = 0 } else mealT = 0 }
     // ---- camera
-    cam.aspect = ctx.camera.aspect; cam.fight = foot.on && foot.guard > .5; if (foot.on) { walker.x = foot.x; walker.y = foot.y; walker.z = foot.z; walker.heading = foot.cam } if (up.on) { seen.riderX = up.x; seen.riderY = up.y + .24; seen.riderZ = up.z } const c = cam.update(dt, foot.on ? walker as any : pose, foot.on ? stood : up.on || off.down ? (off.down && !up.on ? (seen.riderX = o.riderX, seen.riderY = o.riderY, seen.riderZ = o.riderZ) : 0, seen) : o, world, man.eye), k = ctx.camera; if (shake > .01) { shake *= Math.exp(-dt * 11); const a = ctx.time * 61; c.x += Math.sin(a) * .018 * shake; c.y += Math.sin(a * 1.3) * .022 * shake; c.z += Math.cos(a * .9) * .018 * shake } k.position.set(c.x, c.y, c.z); k.quaternion.set(c.qx, c.qy, c.qz, c.qw); if (Math.abs(k.fov - c.fov) > .01) { k.fov = c.fov; k.updateProjectionMatrix() } k.updateMatrixWorld(); bat.show(manMesh.visible && !(c.inside && !(foot.on && foot.bat.held))); L.air.value.z = c.inside ? 1 : 0; if (c.inside) for (let s = 0; s < 2; s++) { const P = man.rig.P, e = (s ? B.fore + ARM : B.fore) * 3, u = (s ? B.uparm + ARM : B.uparm) * 3; AT.set(P[e], P[e + 1], P[e + 2]).applyMatrix4(manMesh.matrix).applyMatrix4(k.matrixWorldInverse); SH.set(P[u], P[u + 1], P[u + 2]).applyMatrix4(manMesh.matrix).applyMatrix4(k.matrixWorldInverse); const t = armsFrom(SH, AT, Math.tan(k.fov * RAD / 2)), A = L.arms.value, q = 1 - Math.exp(-dt * 5) /* down at once, before the opening shows; back up slowly */; if (s) A.y = t < A.y ? t : A.y + (t - A.y) * q; else A.x = t < A.x ? t : A.x + (t - A.x) * q } const [bare, lap, neck, end] = range, face = now === 'bullet' && bare > 0, a = face ? 0 : bare, z = motor && !face ? end : neck; manMesh.geometry.setDrawRange(c.inside ? bare : a, c.inside ? lap - bare : z - a); manCast.geometry.setDrawRange(a, z - a) // full-face on the motorbike, open on the scooter, none on a roadster, as in the street
+    cam.aspect = ctx.camera.aspect; cam.fight = foot.on && foot.guard > .5; if (foot.on) { walker.x = foot.x; walker.y = foot.y; walker.z = foot.z; walker.heading = foot.cam } if (up.on) { seen.riderX = up.x; seen.riderY = up.y + .24; seen.riderZ = up.z } const c = cam.update(dt, foot.on ? walker as any : pose, foot.on ? stood : up.on || off.down ? (off.down && !up.on ? (seen.riderX = o.riderX, seen.riderY = o.riderY, seen.riderZ = o.riderZ) : 0, seen) : o, world, man.eye), k = ctx.camera; if (shake > .01) { shake *= Math.exp(-dt * 11); const a = ctx.time * 61; c.x += Math.sin(a) * .018 * shake; c.y += Math.sin(a * 1.3) * .022 * shake; c.z += Math.cos(a * .9) * .018 * shake } k.position.set(c.x, c.y, c.z); k.quaternion.set(c.qx, c.qy, c.qz, c.qw); if (Math.abs(k.fov - c.fov) > .01) { k.fov = c.fov; k.updateProjectionMatrix() } k.updateMatrixWorld(); bat.show(manMesh.visible && !(c.inside && !(foot.on && foot.bat.held))); L.air.value.z = c.inside ? 1 : 0; if (c.inside) for (let s = 0; s < 2; s++) { const P = man.rig.P, e = (s ? B.fore + ARM : B.fore) * 3, u = (s ? B.uparm + ARM : B.uparm) * 3; AT.set(P[e], P[e + 1], P[e + 2]).applyMatrix4(manMesh.matrix).applyMatrix4(k.matrixWorldInverse); SH.set(P[u], P[u + 1], P[u + 2]).applyMatrix4(manMesh.matrix).applyMatrix4(k.matrixWorldInverse); const t = armsFrom(SH, AT, Math.tan(k.fov * RAD / 2)), A = L.arms.value, q = 1 - Math.exp(-dt * 5) /* down at once, before the opening shows; back up slowly */; if (s) A.y = t < A.y ? t : A.y + (t - A.y) * q; else A.x = t < A.x ? t : A.x + (t - A.x) * q } const [bare, lap, neck, end] = range, face = (now === 'bullet' || now === 'car') && bare > 0, a = face ? 0 : bare, z = motor && !face ? end : neck; manMesh.geometry.setDrawRange(c.inside ? bare : a, c.inside ? lap - bare : z - a); manCast.geometry.setDrawRange(a, z - a) // full-face on the motorbike, open on the scooter, none on a roadster, as in the street
     if (mode !== 'ride' && c.arm < 1.2) { const P = man.rig.P, h = B.head * 3; AT.set(P[h], P[h + 1] + .1, P[h + 2]).applyMatrix4(manMesh.matrix); if (Math.hypot(AT.x - c.x, AT.y - c.y, AT.z - c.z) < .3) manMesh.visible = false /* the lens would be inside his head */ } if (visor) { visor.visible = manMesh.visible && (range[0] ? now === 'bullet' : motor) && !c.inside; visor.matrix.copy(manMesh.matrix); visor.matrixWorldNeedsUpdate = true }
     // ---- sound
     if (foot.on || off.down) audio.setEngine('none', 0, 0); else if (motor) audio.setEngine(now as 'scooter' | 'bullet', o.rpm, o.throttle > .02 ? o.throttle : -Math.min(1, v / 12)); else audio.setEngine('cycle', 0, 0)

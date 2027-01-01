@@ -20,7 +20,7 @@ export class Spring {
 }
 /** arm length, height of the point looked at, height of the arm's far end over that, how far to the right of the bike, lens */
 const ARM: Record<VehicleId, Record<'chase' | 'close', readonly [number, number, number, number, number]>> = {
-  cycle: { chase: [3.9, 1.12, .92, 0, 56], close: [2.35, 1.34, .42, .36, 60] }, scooter: { chase: [4.1, 1.06, .95, 0, 56], close: [2.45, 1.28, .45, .38, 60] }, bullet: { chase: [4.4, 1.04, .98, 0, 56], close: [2.6, 1.26, .48, .42, 60] },
+  cycle: { chase: [3.9, 1.12, .92, 0, 56], close: [2.35, 1.34, .42, .36, 60] }, scooter: { chase: [4.1, 1.06, .95, 0, 56], close: [2.45, 1.28, .45, .38, 60] }, bullet: { chase: [4.4, 1.04, .98, 0, 56], close: [2.6, 1.26, .48, .42, 60] }, car: { chase: [6.2, 1.35, 1.05, 0, 56], close: [3.6, 1.5, .5, .42, 60] },
 }
 /** on foot: over the right shoulder */ const FOOT = [3.7, 1.12, .62, .62, 58] as const
 /** fists up: nearer and further to the side, so that his back does not hide whoever he hits; the same tilt */ const FIGHT = [2.9, 1.12, .486, 1.02, 58] as const
@@ -96,7 +96,7 @@ export class CameraRig {
     a.f = lens + this.fast.to(13 * smooth(3, 30, v), 2, dt); this.out.arm = d
   }
 
-  /** how far the eye sits behind the real one so that bars and dial are in the picture, how far it looks down, and the lens, degrees */ private static BACK: Record<VehicleId, readonly [number, number, number]> = { cycle: [.22, -.54, 76], scooter: [.26, -.36, 72], bullet: [.24, -.30, 72] }
+  /** how far the eye sits behind the real one so that bars and dial are in the picture, how far it looks down, and the lens, degrees */ private static BACK: Record<VehicleId, readonly [number, number, number]> = { cycle: [.22, -.54, 76], scooter: [.26, -.36, 72], bullet: [.24, -.30, 72], car: [.3, -.26, 68] }
   /** The roadster's grips are low and close. With the bars far round (walking pace only) one hand goes down and the other stretches until shoulder and sleeve
    * would stand in the picture: the eye moves forward, looks a little further down, and the lens opens (numbers from the arm's joints, not by eye). */ private static HEAD = [-.03, -.04, 74] as const; private static LOCK = [.14, -.64, 85] as const; private lock = new Spring()
   private inHead(a: View, dt: number, p: CamPose, o: BikeOut, eye: { x: number; y: number; z: number }, glance: number, climb: number, v: number, w: CamWorld) {

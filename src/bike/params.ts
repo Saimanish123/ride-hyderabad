@@ -1,6 +1,6 @@
 // Vehicle constants for src/bike/physics.ts. SI units. Sources and reasoning: docs/research/physics.md.
 // "guess" marks values nobody publishes for these machines; they are set so that the published results come out right.
-export type VehicleId = 'cycle' | 'scooter' | 'bullet'
+export type VehicleId = 'cycle' | 'scooter' | 'bullet' | 'car'
 
 export const G = 9.81
 /** Air at 560 m above sea level and 28 C: 94.8 kPa / (287 * 301 K). */
@@ -35,6 +35,7 @@ export interface VehicleParams {
   /** speed into a wall and landing speed that throw the rider, m/s. Owner, 25 December 2026: falling off has to be rare, so the rider holds on far longer than a real one would (a real one goes at 3 to 4 m/s) */ hitCrash: number; landCrash: number
   /** grip of the tyres against the plain values in surfaces.ts: a warm motorcycle tyre reaches a peak of about 1 on dry asphalt */ grip: number
   /** upward speed of a hop, m/s */ hop: number
+  /** the rider stays in the seat at a stop: a car puts no foot down */ noFoot?: boolean
   drive: BicycleDrive | CvtDrive | GearedDrive
 }
 export interface BicycleDrive {
@@ -101,6 +102,20 @@ export const VEHICLES: Record<VehicleId, VehicleParams> = {
     // Overall ratios are a guess, set so that the measured 0-40, 0-60, 0-100 and top speed come out and 115 km/h lies near 5300 rpm.
     drive: { type: 'gears', rpm: [0, 1000, 2000, 3000, 4000, 5000, 5500, 6100, 6600, 7200], torque: [0, 17, 23, 26, 27, 26, 25, 23.3, 19, 0], idle: 1000, clutch: 2300, max: 6600, gears: [18.6, 12.1, 8.9, 6.95, 5.67], eff: 0.94, drag: 7.5, Ie: 0.008, shift: 0.16, upLo: 2700, upHi: 6050, downLo: 1550, downHi: 3300 },
   },
+  // A small hatchback, 880 kg with its rider. The model is a single-track one, so the car rides like
+  // a very planted two-wheeler: the body stays near level (the pose keeps its roll), the grip is that
+  // of four tyres, and there is no foot down at a stop and no hop.
+  car: {
+    id: 'car', mass: 950, h: 0.58, L: 2.46, b: 1.2, Ix: 340, Iy: 1750, Iz: 380,
+    trail: 0.02, caster: 7 * D, Is: 0.7, steerTorque: 70, steerStop: 34 * D,
+    Rf: 0.275, Rr: 0.275, Iwf: 1.1, Iwr: 1.2, muf: 36, mur: 40,
+    kf: 30000, kr: 32000, cf: 2100, cr: 2300, travF: 0.09, travR: 0.09, rigid: false,
+    kt: 250000, ct: 900, Ck: 26, Ca: 17, Cg: 0.75, relax: 0.24, crown: 0.004,
+    CdA: 0.82, crr: 1.3, leanStrike: 16 * D, leanCrash: 30 * D, leanPedal: 0.3,
+    rMin: 3.4, rGrow: 0.3, wRef: 6.2, pMax: 40 * D, aMax: 6, wCtl: 5.2, effort: 0.1,
+    body: 450, shift: 0.02, decel: 8.6, brakeF: 1500, brakeR: 950, rc: 0.74, height: 1.5, climb: 0.22, kerbCrash: 16, hitCrash: 15, landCrash: 12, grip: 1.02, hop: 0, noFoot: true,
+    drive: { type: 'gears', rpm: [0, 850, 1500, 2500, 3500, 4500, 5500, 6200, 6600, 7200], torque: [0, 62, 74, 82, 84, 80, 72, 62, 52, 0], idle: 850, clutch: 1600, max: 6600, gears: [14.6, 8.6, 5.7, 4.2, 3.35], eff: 0.94, drag: 20, Ie: 0.11, shift: 0.3, upLo: 2200, upHi: 5900, downLo: 1400, downHi: 3000 },
+  },
 }
 
 /** What the tests hold the model to. */
@@ -119,5 +134,9 @@ export const TARGETS: Record<VehicleId, { top: Target; t60?: Target; t100?: Targ
     top: { what: 'top speed', value: 115, tol: 4, unit: 'km/h', src: 'Autocar India long-term test; maker says 114' },
     t60: { what: '0-60', value: 4.73, tol: 0.6, unit: 's', src: 'Autocar India performance test' }, t100: { what: '0-100', value: 14.68, tol: 1.8, unit: 's', src: 'Autocar India performance test' },
     stop: { what: '60-0', value: 16.6, tol: 1.2, unit: 'm', src: 'owner, 25 December 2026: sharper brakes; 0.85 g, what a skilled rider gets from good tyres. Autocar India measured 19.87 m' }, from: 60,
+  },
+  car: {
+    top: { what: 'top speed', value: 145, tol: 8, unit: 'km/h', src: 'guess: a small 1.2 litre hatchback sits between 140 and 150' },
+    stop: { what: '60-0', value: 17.5, tol: 2, unit: 'm', src: 'guess: four-wheel brakes of a small car, about 0.8 g' }, from: 60,
   },
 }

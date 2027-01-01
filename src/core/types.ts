@@ -18,7 +18,7 @@ export interface Player {
   /** compass degrees */ heading: number
   /** m/s along the heading */ speed: number
   /** radians, positive to the right */ lean: number
-  vehicle: 'cycle' | 'scooter' | 'bullet'
+  vehicle: 'cycle' | 'scooter' | 'bullet' | 'car'
   mode: 'ride' | 'walk' | 'crash' | 'free'
   vx: number; vy: number; vz: number
 }

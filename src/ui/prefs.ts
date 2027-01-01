@@ -4,7 +4,7 @@ export type VolumeBus = BusName | 'master'
 export interface Prefs {
   /** 0..3, or -1 to let the game decide */ quality: number; /** drop resolution when frames run long */ adapt: boolean
   units: 'km' | 'mi'; camera: 'chase' | 'ride' | 'close' | 'cine'; northUp: boolean; clock24: boolean; subtitles: boolean
-  vehicle: '' | 'cycle' | 'scooter' | 'bullet'
+  vehicle: '' | 'cycle' | 'scooter' | 'bullet' | 'car'
   /** game hours that pass in a second: 1/60 is an hour a minute, 0 stands still */ timeFlow: number
   /** how quickly the bars and how hard the brakes answer, 0.5 to 2 */ steerSense: number; brakeSense: number
   /** 0..1, only where changed */ vol: Partial<Record<VolumeBus, number>>

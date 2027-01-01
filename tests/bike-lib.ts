@@ -6,7 +6,7 @@ import { Solids } from '../src/core/solids.ts'
 import { Movers } from '../src/core/movers.ts'
 
 export const DT = 1 / 120
-export const IDS: VehicleId[] = ['cycle', 'scooter', 'bullet']
+export const IDS: VehicleId[] = ['cycle', 'scooter', 'bullet', 'car']
 /** Ground from a height function; surface 1 is asphalt. The hit object is reused, as in the game. */
 export function ground(f: (x: number, z: number) => number = () => 0, surface = 1) {
   const r: GroundHit = { y: 0, nx: 0, ny: 1, nz: 0, surface, deck: -1 }

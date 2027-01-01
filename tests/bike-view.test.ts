@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Bike, DT, IDS, Movers, Solids, clear, ground, world } from './bike-lib.ts'
 import { CameraRig, VIEWS, type ViewMode } from '../src/bike/camera.ts'
+import type { VehicleId } from '../src/bike/params.ts'
 import { Ragdoll } from '../src/bike/ragdoll.ts'
 import { GetUp } from '../src/bike/getup.ts'
 import { quat } from '../src/bike/physics.ts'
@@ -13,7 +14,7 @@ const pose = () => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0, roll: 0, steer: 0,
 const EYE = { x: 0, y: 1.55, z: .1 }, wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 /** the ride: off, a left, a right, brake to a halt */ const drive = (b: Bike, t: number) => { const I = b.input; I.throttle = t < 7 ? 1 : 0; I.brake = t > 9 ? .8 : 0; I.steer = t > 3 && t < 3.8 ? -1 : t > 5 && t < 5.9 ? 1 : 0 }
 /** camera path at n frames a second, sampled at every full tenth of a second */
-function film(id: 'cycle' | 'scooter' | 'bullet', mode: ViewMode, n: number) {
+function film(id: VehicleId, mode: ViewMode, n: number) {
   const w = world(), b = new Bike(id), c = new CameraRig(), p = pose(); c.mode = mode; c.machine = id; b.reset(w, 0, 0, 0, 1, 0); clear(b); b.pose(1, p); c.snap(); c.update(0, p, b.out, w, EYE); const path: number[][] = [], raw: number[][] = []; let acc = 0, step = 0
   for (let f = 1; f <= 12 * n; f++) { acc += 1 / n; while (acc >= DT - 1e-9) { drive(b, step * DT); b.step(DT, w); step++; acc -= DT } b.pose(Math.max(0, acc / DT), p); const o = c.update(1 / n, p, b.out, w, EYE), q = [o.x, o.y, o.z, o.heading, o.pitch, o.roll, o.fov, p.x, p.y, p.z]; raw.push(q); if (f % (n / 10) === 0) path.push(q) }
   return { path, raw }
@@ -29,7 +30,7 @@ test('60 and 120 frames a second give the same picture, and no frame jumps', t =
   t.diagnostic(say.join('\n'))
 })
 /** views changed with C, R in every view, falls at a wall: all of it on ground at height h */
-function tour(id: 'cycle' | 'scooter' | 'bullet', h: number, Cam: typeof CameraRig = CameraRig) {
+function tour(id: VehicleId, h: number, Cam: typeof CameraRig = CameraRig) {
   const S = new Solids(); S.addWall(-40, -9, 40, -9, h - 5, h + 12); const w = world({ ground: ground(() => h), solids: S }), b = new Bike(id), c = new Cam(), p = pose(), raw: number[][] = []; let fell = 0; c.machine = id; b.reset(w, 0, 0, .6, 1, 0); clear(b); b.pose(1, p); c.snap()
   for (let i = 0; i < 60 * 14; i++) {
     if (i % 60 === 40) c.mode = VIEWS[(VIEWS.indexOf(c.mode) + 1) % 4]; if (i % 210 === 209) { b.reset(w, 0, 0, .6, 1, i % 420 === 209 ? 19 : 0); clear(b); c.snap() } /* every other time fast enough to be thrown */

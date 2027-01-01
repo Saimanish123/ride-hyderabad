@@ -34,6 +34,7 @@ export const AWARDS: readonly AwardDef[] = [
   { id: 'clean', name: 'Both knees intact', text: 'Five kilometres without a fall. Your mother can stop calling.', test: (_, r) => r.clean >= 5000 },
   { id: 'fall', name: 'Tested the road', text: 'You fell. The road is fine. So are you.', test: s => s.falls >= 1 },
   { id: 'dist25', name: 'Mileage kitna deti hai', text: 'Twenty-five kilometres. “How much mileage does it give?” Now you know what to say.', test: s => s.metres >= 25000 },
+  { id: 'streetfood', name: 'Five meals, five corners', text: 'Five meals eaten standing at a cart. The tea is included, the bench is not.', test: s => s.meals >= 5 },
   { id: 'dist100', name: 'Outer Ring legs', text: 'A hundred kilometres, and you never left the neighbourhood.', test: s => s.metres >= 100000 },
   { id: 'sunrise', name: 'Before the milk', text: 'On the cable bridge at sunrise. Only the walkers and you.', test: (_, r) => r.onBridge && r.hour > 5.8 && r.hour < 6.8 },
   { id: 'night', name: 'Raatko chai', text: 'Riding at three at night. The dogs have noted your number plate.', test: (_, r) => r.hour >= 2.9 && r.hour < 4 && r.speed > 3 },

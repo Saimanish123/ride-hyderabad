@@ -193,7 +193,7 @@ function lists() {
   game.places = PLACES.map(p => ({ id: p.id, name: p.name, te: p.te, fact: p.fact, seen: S.places.includes(p.id) })); game.secrets = SECRETS.map(s => ({ id: s.id, name: s.name, hint: s.hint, found: S.secrets.includes(s.id) })); game.awards = AWARDS.map(a => ({ id: a.id, name: a.name, text: a.text, got: S.awards.includes(a.id) }))
   game.trials = TRIALS.map(d => { const c = courses.get(d.id), m = c ? medals(c.route, C.player.vehicle) : { gold: 0, silver: 0, bronze: 0 }, b = S.trials[d.id + '/' + C.player.vehicle]; return { id: d.id, name: d.name, metres: c?.route.len ?? 0, gates: c?.gates.length ?? 0, ...m, best: b?.t ?? 0, medal: b && c ? medalOf(b.t, m) as '' : '' } })
   game.pins = [...stands.map(s => ({ kind: s.kind, id: s.id, icon: s.kind === 'job' ? jobIcon(s) : 'flag', name: s.kind === 'job' ? `${jobOf(s).who}: ${jobOf(s).title}` : s.def!.name, x: s.at.mx, y: s.at.y, z: s.at.mz, done: s.kind === 'trial' && !!S.trials[s.id + '/' + C.player.vehicle] })), ...PLACES.map(p => ({ kind: 'place' as const, id: p.id, icon: PLACE_ICON[p.kind] ?? 'dot', name: p.name, x: p.x, y: atlas.get(p.id).y, z: p.z, done: S.places.includes(p.id) }))]
-  let n = 0; for (const k in S.jobs) n += S.jobs[k].n; game.rupees = S.rupees; game.streak = S.streak; game.bestStreak = S.bestStreak; game.jobsDone = n; game.finished = Object.keys(S.jobs).filter(id=>S.jobs[id].n>0); changed()
+  let n = 0; for (const k in S.jobs) n += S.jobs[k].n; game.rupees = S.rupees; game.streak = S.streak; game.bestStreak = S.bestStreak; game.jobsDone = n; game.meals = S.meals; game.finished = Object.keys(S.jobs).filter(id=>S.jobs[id].n>0); changed()
 }
 function keep(p: Ctx['player']) {
   S.metres += skill.metres - was.metres; S.near += skill.near - was.near; was.metres = skill.metres; was.near = skill.near; S.top = Math.max(S.top, skill.top); S.vehicle = p.vehicle; S.hour = mode === 'free' ? C.env.hour : homeHour || C.env.hour
@@ -215,7 +215,8 @@ const sys: System = {
     const free = !q.has('ll') && !quiet; game.canResume = !!S.at && q.has('ll')
     if (free && S.at && S.taught) { p.x = S.at.x; p.z = S.at.z; p.heading = S.at.heading; p.y = ctx.ground.at(p.x, p.z, S.at.y + 0.5).y; p.vx = p.vy = p.vz = p.speed = 0 }
     if (free && !q.has('hour') && S.taught) ctx.env.hour = S.hour
-    ctx.bus.on('vehicle', e => { const v = e.id as Vehicle; if (v !== 'cycle' && v !== 'scooter' && v !== 'bullet') return; if (mode === 'line' || mode === 'trial') endTrial('A new ride, a new clock'); S.vehicle = v; game.vehicle = v; dirty = true; ready = 0 })
+    ctx.bus.on('vehicle', e => { const v = e.id as Vehicle; if (v !== 'cycle' && v !== 'scooter' && v !== 'bullet' && v !== 'car') return; if (mode === 'line' || mode === 'trial') endTrial('A new ride, a new clock'); S.vehicle = v; game.vehicle = v; dirty = true; ready = 0 })
+    ctx.bus.on('meal', () => { S.meals++; game.meals = S.meals; dirty = true })
     ctx.bus.on('bell', () => { belled = true }); ctx.bus.on('horn', e => { if (e.by === 'player') belled = true }); addEventListener('pagehide', () => { if (game.ready) keep(C.player) }); document.addEventListener('visibilitychange', () => { if (document.hidden && game.ready) keep(C.player) })
     act.yes = () => { wantYes = true }; act.stop = () => { wantStop = true }; act.resume = () => { if (S.at) { const a = S.at; void goTo(a.x, a.y, a.z, a.heading); game.canResume = false; changed() } }
     act.teach = () => { stopAll(); const e = C.env; e.hour = 16.4; void goTo(toX(BEGIN.lon), 1e9, toZ(BEGIN.lat), BEGIN.heading).then(startFirst) }

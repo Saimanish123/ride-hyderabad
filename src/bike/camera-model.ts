@@ -11,7 +11,7 @@ export interface CamOut { x: number; y: number; z: number; heading: number; pitc
 
 /** Eye point: above the road and behind (-) or ahead of the middle of the frame. Chase arm: length, height of the point looked at. */
 const VIEW: Record<VehicleId, { eye: number; back: number; arm: number; aim: number; rise: number }> = {
-  cycle: { eye: 1.62, back: -0.12, arm: 3.5, aim: 1.15, rise: 0.75 }, scooter: { eye: 1.48, back: -0.22, arm: 3.7, aim: 1.05, rise: 0.8 }, bullet: { eye: 1.5, back: -0.2, arm: 3.9, aim: 1.05, rise: 0.8 },
+  cycle: { eye: 1.62, back: -0.12, arm: 3.5, aim: 1.15, rise: 0.75 }, scooter: { eye: 1.48, back: -0.22, arm: 3.7, aim: 1.05, rise: 0.8 }, bullet: { eye: 1.5, back: -0.2, arm: 3.9, aim: 1.05, rise: 0.8 }, car: { eye: 1.35, back: -0.5, arm: 5.2, aim: 1.0, rise: 0.9 },
 }
 const PI2 = Math.PI * 2
 const clamp = (v: number, a: number, b: number) => v < a ? a : v > b ? b : v

@@ -60,6 +60,7 @@ export interface Game {
   goal: Goal | null; prompt: Prompt | null; card: Card | null; first: First | null
   pins: Pin[]; skill: Skill
   rupees: number; streak: number; bestStreak: number; jobsDone: number; finished: string[]
+  /** meals taken standing at a food cart */ meals: number
   /** lists for the "journal" page; rebuilt only when they change */ places: Seen[]; secrets: Secret[]; awards: Award[]; trials: Trial[]
   vehicle: Vehicle
   /** a saved ride exists: offer "Carry on" */ canResume: boolean
@@ -67,7 +68,7 @@ export interface Game {
 export const game: Game = {
   v: 0, ready: false, goal: null, prompt: null, card: null, first: null, pins: [],
   skill: { metres: 0, top: 0, near: 0, smooth: 100, allMetres: 0, allTop: 0, allNear: 0 },
-  rupees: 0, streak: 0, bestStreak: 0, jobsDone: 0, finished: [], places: [], secrets: [], awards: [], trials: [], vehicle: 'bullet', canResume: false,
+  rupees: 0, streak: 0, bestStreak: 0, jobsDone: 0, finished: [], meals: 0, places: [], secrets: [], awards: [], trials: [], vehicle: 'bullet', canResume: false,
 }
 
 /** Buttons. Safe to call at any time, also before the game is ready. Keys E (yes) and X (stop) do the same as `yes` and `stop`. */

@@ -7,6 +7,7 @@ export interface Events {
   signal: { node: number; state: number }
   splash: { x: number; y: number; z: number; force: number }
   place: { id: string; name: string }
+  /** a meal taken standing at a food cart: the journal counts it */ meal: { id: string; name: string }
   chat: { x: number; y: number; z: number; text: string; roman?: string; mean?: string; /** who speaks, when it matters: 'You', 'Driver' */ who?: string }
   /** the player on foot hits something with the bat or a fist: a vehicle's number, a person's number, or neither */ bat: { x: number; y: number; z: number; dx: number; dz: number; car?: number; /** the vehicle's handle, parked ones too: spotOf() in src/traffic/api.ts */ ref?: number; person?: number; /** how high and how hard, 1 = a full swing */ power?: number; /** with the bare hand: 1 straight left, 2 straight right, 3 hook */ fist?: number; /** who was thrown off a two-wheeler (Thrown in src/traffic/api.ts) */ thrown?: unknown[] }
   /** a vehicle blows up; `reach`: where the shock wave ends, m */ blast: { x: number; y: number; z: number; reach: number }
