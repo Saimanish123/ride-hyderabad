@@ -19,7 +19,7 @@ def init():
     W['sid'] = np.array([SID[k][0] for k, _ in P['polys']], np.uint8); W['poly'] = np.array([p for _, p in P['polys']], dtype=object); W['ptree'] = STRtree(W['poly'])
     E = [e for e in L['edges'] if not (e['bridge'] or e['tunnel'] or e['emb']) and e['cls'] != 'foot']; W['ln'] = np.array([LineString(e['p']) for e in E], dtype=object); W['hw'] = np.array([e['w'] / 2 for e in E]); W['s0'] = np.array([e.get('s0', 0.) for e in E]); W['ltree'] = STRtree(W['ln']); W['big'] = np.array([e['cls'] not in ('residential', 'service') for e in E])
     D = [d for d in L['decks']]; W['deck'] = np.array([LineString(d['p']).buffer(d['w'] / 2, cap_style='flat') for d in D], dtype=object); W['dtree'] = STRtree(W['deck']); W['dinfo'] = [(LineString(d['p']), cum(d['p']), d['y']) for d in D]
-    B = [shapely.Polygon(way_xz(b)) for b in load_osm('buildings') if b['type'] == 'way' and len(b['geometry']) > 3]; W['bld'] = np.array(B, dtype=object); W['btree'] = STRtree(W['bld'])
+    B = [shapely.Polygon(way_xz(b)) for b in load_houses() if b['type'] == 'way' and len(b['geometry']) > 3]; W['bld'] = np.array(B, dtype=object); W['btree'] = STRtree(W['bld'])
     W['nose'] = P['nose']; W['ntree'] = cKDTree(P['nose'][:, :2]) if len(P['nose']) else None
     W['shore'] = [shapely.boundary(w['poly']) for w in L['water']]
     f = f'{BUILD}/paint.pkl'; W['paint'] = load('paint') if os.path.exists(f) else None
@@ -211,7 +211,7 @@ def main(only=None):
     T = only or tiles()
     if len(T) == 1: init(); R = [tile(T[0])]
     else:
-        with mp.get_context('spawn').Pool(4, init) as pool:
+        with mp.get_context('spawn').Pool(int(os.environ.get('HYD_PROCS', 4)), init) as pool:
             R = []
             for r in pool.imap_unordered(tile, T, chunksize=3): R.append(r)
     t = np.array([r['tris'] for r in R]); c(f"{len(R)} tiles, triangles mean {t.mean():.0f} p95 {np.percentile(t, 95):.0f} max {t.max()}, faces {sum(r['faces'] for r in R)}, paint {sum(r['pt'] for r in R)}, area off {sum(r['area'] for r in R) - len(R) * 65536:.2f} m2")

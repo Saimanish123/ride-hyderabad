@@ -2,7 +2,8 @@
 // Company names stand where the map has them, in plain lettering; colours of the bands by eye, no logos.
 // Heights, island and pump numbers, offices, boards: guess, by the usual Indian forecourt, except where `src` names a source.
 export type P = readonly [number, number]
-export type Brand = 'HP' | 'IOC' | 'BP'
+/** 'PETROL': the map names no company. */
+export type Brand = 'HP' | 'IOC' | 'BP' | 'PETROL'
 export interface Office { /** middle, along the front and towards the road */ u: number; v: number; w: number; d: number }
 export interface Station {
   id: string; brand: Brand; /** middle of the canopy */ x: number; z: number; /** compass direction the front looks to: the road */ f: number
@@ -43,6 +44,7 @@ export const BRAND: Record<Brand, { name: string; main: number; second: number; 
   HP: { name: 'HP', main: 0x1c3f94, second: 0xd3232a, ink: 0xf2f3f3 },
   IOC: { name: 'INDIAN OIL', main: 0xe9601f, second: 0x1b2a63, ink: 0xf2f3f3 },
   BP: { name: 'BHARAT PETROLEUM', main: 0xf2c31b, second: 0x1a5ba6, ink: 0x173f7d },
+  PETROL: { name: 'PETROL PUMP', main: 0xe3e4e1, second: 0xb5322c, ink: 0x23262a },
 }
 /** World place of a point of a station: u along the front (to the right for one who looks at it), v towards the road. */
 export const spot = (s: Station, u: number, v: number): [number, number] => { const a = s.f * Math.PI / 180, sx = Math.sin(a), sz = -Math.cos(a); return [s.x + sz * u + sx * v, s.z - sx * u + sz * v] }

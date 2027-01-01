@@ -199,7 +199,7 @@ def main():
             m = ln[j].interpolate(ln[j].project(ln[i].interpolate(.5, normalized=True))); t = ln[j].project(m)
             u = np.subtract(ln[i].interpolate(ln[i].length / 2 + 1).coords[0], ln[i].interpolate(ln[i].length / 2 - 1).coords[0]); v = np.subtract(ln[j].interpolate(min(t + 1, ln[j].length)).coords[0], ln[j].interpolate(max(t - 1, 0)).coords[0])      # a distance below 0 would count from the far end
             if u @ v < 0: M.append(right[x].intersection(right[y]))
-    fence = [Polygon(r) for p in polys(solid) for r in p.interiors if Polygon(r).area < 1400]; bt = [Polygon(way_xz(b)) for b in load_osm('buildings') if b['type'] == 'way' and len(b['geometry']) > 3]; bt = [b if b.is_valid else b.buffer(0) for b in bt]; bt = [b for b in bt if b.intersects(area)] if trial else bt; btree = STRtree(bt)
+    fence = [Polygon(r) for p in polys(solid) for r in p.interiors if Polygon(r).area < 1400]; bt = [Polygon(way_xz(b)) for b in load_houses() if b['type'] == 'way' and len(b['geometry']) > 3]; bt = [b if b.is_valid else b.buffer(0) for b in bt]; bt = [b for b in bt if b.intersects(area)] if trial else bt; btree = STRtree(bt)
     fence = [f for f in fence if not any(bt[j].intersection(f).area > 25 for j in btree.query(f))]
     major = unary_union([ln[i].buffer(E[i]['w'] / 2 + .5) for i in R if E[i]['cls'] in MAJOR]); fence = [f for f in fence if f.boundary.intersection(major).length > .75 * f.boundary.length]
     gaps = cut(solid.buffer(1.1, quad_segs=2).buffer(-1.1, quad_segs=2), solid); gaps = unary_union([g for g in flat(gaps) if g.area > .8 and g.distance(major) < .1])

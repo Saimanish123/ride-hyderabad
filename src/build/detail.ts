@@ -7,7 +7,7 @@ import { acUnit, at01, balcony, board, frame, hex, lettered, pipes, pt, shade, t
 import { parapet, roofKit } from './roofs.ts'
 import { shop, tone } from './shops.ts'
 import { inventedOf, realOf, type Lettering } from './names.ts'
-import { BOARD, smallUv } from './signs.ts'
+import { BOARD, pairOf, smallUv } from './signs.ts'
 import { LV, MODE, type Skin } from './skin.ts'
 import { doorBay, drawFence, drawFlight, fence, flight } from './street.ts'
 export interface Env { ground(x: number, z: number): number; names: Lettering }
@@ -205,7 +205,7 @@ function upperBoard(pl: Plan, w: Wall, { b, s, W }: Hung, k: Skin, m: Mesher, en
   // In front of the rails where a balcony lies behind the board.
   let out = pl.st.pattern === 'balcony'; for (let i = Math.floor((s - W / 2) / w.bw); i * w.bw < s + W / 2 && !out; i++) out = i >= 0 && i < w.nb && !glassy(w.pat) && colType(w.seed, i, w.kind, bal) === BALC
   const z = out ? Math.max(0.14, Math.min(pl.st.balcony[0], w.gap - 0.7, w.road > 90 ? 9 : w.road + 0.2)) + 0.12 : 0.14 + proud(w); if (z > w.road + 0.4 && w.road > 0.2) return
-  lettered(k, pl, w, s - W / 2, s + W / 2, y, y + H, z, z, f, BOARD[b.bc ?? cellHash(w.seed, b.up!, 613) % BOARD.length], 0.55); m.look({ col: 0x55595b, rough: 0.6, metal: 0.3 }).box(s, y - 0.03, z - 0.05, W + 0.06, H + 0.06, 0.08, '')
+  lettered(k, pl, w, s - W / 2, s + W / 2, y, y + H, z, z, f, pairOf(b.bc ?? cellHash(w.seed, b.up!, 613) % BOARD.length), 0.55); m.look({ col: 0x55595b, rough: 0.6, metal: 0.3 }).box(s, y - 0.03, z - 0.05, W + 0.06, H + 0.06, 0.08, '')
 }
 const PLAIN: [number, number][] = [[0xf0ede4, 0x1f2937], [0x1b1d20, 0xe3c574], [0xf0ede4, 0x7d1c1c], [0x23405f, 0xf2f2ee]]
 /** The real name of the building itself, over its entrance, or on the edge of the roof where businesses upstairs have their boards. Not where a shop with that name has its board already. */

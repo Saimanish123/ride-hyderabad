@@ -1,0 +1,135 @@
+{
+ "id": "red-line-east",
+ "iouGate": false,
+ "osm": [
+  "way/635386167",
+  "way/635386168"
+ ],
+ "parts": [
+  {
+   "name": "Musarambagh",
+   "osm": "way/635386167",
+   "evidence": "guess",
+   "source": "Platform 1.32 m above the baked viaduct; crown of the roof from src/landmarks/metro-stations, the kit measured at the Blue Line stations; docs/research/landmarks/metro-stations.md",
+   "height": 21.0,
+   "roofY": -38.2,
+   "ring": [
+    [
+     13631.7,
+     7382.4
+    ],
+    [
+     13643.0,
+     7362.8
+    ],
+    [
+     13761.3,
+     7432.5
+    ],
+    [
+     13750.1,
+     7452.1
+    ]
+   ],
+   "ringWhy": "Length and width are the map's. It lies 2.9 to 4.4 m north of the tracks; here it is moved onto them. Two sources beside the tracks say so: the middle between the mapped carriageways lies 3.3 to 4.9 m south of the outline's middle, and the outlines of the stairs, taken from satellite pictures, stand as far to the left of the tracks as to the right. A roof 21 m up that is traced from a slanted picture lies beside its foot."
+  },
+  {
+   "name": "Dilsukhnagar",
+   "osm": "way/635386168",
+   "evidence": "guess",
+   "source": "Platform 1.32 m above the baked viaduct; crown of the roof from src/landmarks/metro-stations, the kit measured at the Blue Line stations; docs/research/landmarks/metro-stations.md",
+   "height": 21.0,
+   "roofY": -50.9,
+   "ring": [
+    [
+     15088.6,
+     7698.0
+    ],
+    [
+     15088.9,
+     7673.0
+    ],
+    [
+     15227.3,
+     7676.0
+    ],
+    [
+     15227.0,
+     7701.0
+    ]
+   ],
+   "ringWhy": "Length and width are the map's. It lies 0.9 to 2.2 m north of the tracks; here it is moved onto them. Two sources beside the tracks say so: the middle between the mapped carriageways lies 2.2 to 2.4 m south of the outline's middle; and the piers of the photo of 2018 stand in the median. A roof 21 m up that is traced from a slanted picture lies beside its foot."
+  }
+ ],
+ "facts": [
+  {
+   "what": "Place, length and width of the boxes at Musarambagh and Dilsukhnagar",
+   "value": "Outlines of the map, 137 and 138 m long.",
+   "evidence": "measured",
+   "source": "OpenStreetMap, way/635386167 and way/635386168"
+  },
+  {
+   "what": "Place and length of the box at Chaitanyapuri",
+   "value": "The map has only a point (node/11738179197): as long as the other two, round that point.",
+   "evidence": "guess"
+  },
+  {
+   "what": "Height of the viaduct",
+   "value": "14.2 m over the road at the stations, 9.8 m between them.",
+   "evidence": "estimated",
+   "source": "https://commons.wikimedia.org/wiki/File:Dilsukhnagar_Metro_station.jpg and https://commons.wikimedia.org/wiki/File:WP_20150516_14_13_03_Panorama.jpg"
+  },
+  {
+   "what": "Eastern end of Dilsukhnagar station",
+   "value": "Six small square windows on the north half, a wide opening on the south half, a tower on the northern corner 2.6 m over the platform; no name on the wall. +-0.4 m.",
+   "evidence": "estimated",
+   "source": "https://commons.wikimedia.org/wiki/File:Dilsukhnagar_Metro_station.jpg"
+  },
+  {
+   "what": "Why that is the eastern end",
+   "value": "The stair across the road from the camera has its foot away from the station. At the western end the way out of the bus station leaves no room for it.",
+   "evidence": "estimated",
+   "source": "https://commons.wikimedia.org/wiki/File:Dilsukhnagar_Metro_station.jpg"
+  },
+  {
+   "what": "Stairs",
+   "value": "Twelve, four at each station. Six follow satellite outlines of their roofs, one is in the photo of 2018.",
+   "evidence": "estimated",
+   "source": "Overture Maps and https://commons.wikimedia.org/wiki/File:Dilsukhnagar_Metro_station.jpg"
+  },
+  {
+   "what": "Four ways out, A to D",
+   "value": "On the signs inside Musarambagh and Chaitanyapuri.",
+   "evidence": "counted",
+   "source": "https://commons.wikimedia.org/wiki/File:Gates_of_Moosarambag_metro_station_01.jpg and https://commons.wikimedia.org/wiki/File:Gates_of_Chaitanyapuri_metro_station_01.jpg"
+  },
+  {
+   "what": "Names in Telugu",
+   "value": "ముసరంబాగ్, చైతన్యపురి as on the signs; Dilsukhnagar as on the map.",
+   "evidence": "measured",
+   "source": "https://commons.wikimedia.org/wiki/File:Gates_of_Chaitanyapuri_metro_station_01.jpg and OpenStreetMap"
+  },
+  {
+   "what": "Five stairs, bodies and roofs of the stations, colours, times between trains",
+   "value": "Taken over from the Blue Line, which the same company built in the same years.",
+   "evidence": "guess"
+  }
+ ],
+ "viewpoints": [
+  {
+   "photo": "data/raw/photos/dilsukhnagar/Dilsukhnagar_Metro_station.jpg",
+   "ll": "17.368640,78.526640,262",
+   "alt": 1.7,
+   "fov": 68
+  }
+ ],
+ "unknown": [
+  "The other five ends of the boxes",
+  "Lifts and escalators",
+  "Advertising, numbers on piers",
+  "Heights of platforms and roofs, not measured",
+  "Hindi and Urdu lines of the boards",
+  "Width of the roof at Dilsukhnagar: 25.1 m on the map, 22.7 m in the model, as at the Blue Line stations"
+ ],
+ "note": "Three stations in one file. The tool adds up their triangles; each loads for itself and has about 1,230 far, 31,800 near and 10,500 close."
+}

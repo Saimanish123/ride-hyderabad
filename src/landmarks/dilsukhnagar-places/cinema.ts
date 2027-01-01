@@ -1,0 +1,47 @@
+// Theatres. The outlines, names and heights are mapped. Konark is in konark.ts and Shalini in shalini.ts, from street pictures. guess: the outside of all others here.
+// Single-screen houses of the seventies and eighties: a tall blank box with pilasters, a lobby with a canopy, ticket windows, frames for the posters, a stair outside for the balcony. The multiplexes: panels and glass.
+import { TEX } from '../../core/texindex'
+import { GLASS, PATTERN, ROOMS, type Mesher } from '../../core/mesh'
+import { L, band, lattice, metal, paint, plain, rail, roofTop, rows, shell, sheetOf, slab, steps } from './kit'
+import * as konark from './konark'
+import * as shalini from './shalini'
+import { along, core, local, rnd, room, seed, sides, wide, type Board, type Item, type P2, type Site } from './site'
+const TINT = [
+  { wall: 0xb8a27c, trim: 0x7a2f28, panel: 0x7a2f28, board: '#a3171c', ink: '#ffe9b0' }, { wall: 0xa9aeb0, trim: 0x2f4f7a, panel: 0x2f4f7a, board: '#173b7a', ink: '#ffffff' }, { wall: 0xc0b48e, trim: 0x8a5a26, panel: 0x3a5a40, board: '#0f5a3a', ink: '#ffe27a' },
+  { wall: 0xb99a86, trim: 0x5e3440, panel: 0x5e3440, board: '#6d1230', ink: '#ffd98a' }, { wall: 0x9c9a94, trim: 0x34363a, panel: 0x9c2a24, board: '#1b1d22', ink: '#ff5a3c' }, { wall: 0x8f9296, trim: 0x26282c, panel: 0x8e1f2a, board: '#17181c', ink: '#ffffff' }, { wall: 0xc9b48c, trim: 0x8a7450, panel: 0x8e1f2a, board: '#17181c', ink: '#ffffff' }] as const
+const low = (s: Site) => Math.min(6.2, s.h * .5), porch = (s: Site) => { const w = wide(s.at), l = Math.min(w * .9, 24); return room(s, w / 2 - l / 2, w / 2 + l / 2, 2, .5) }
+/** The widest straight piece of the front. */
+const face = (s: Site) => { const w = wide(s.at); return { w, x: w / 2, l: Math.min(w * .9, 24) } }
+export const boards = (t: Item, s: Site): { b: Board; z: number }[] => { if (t.form === 'konark') return konark.boards(t, s); if (t.form === 'shalini') return shalini.boards(t, s); const T = TINT[t.paint ?? 0], f = face(s), n = Math.min(f.l * .8, 13), y = Math.max(low(s) + 1.3, s.h - 4.2), P = porch(s)
+  return [{ b: [f.x - n / 2, f.x + n / 2, y, y + 2.7, T.board, T.ink, `${t.te ? t.te + '|' : ''}*${t.name.toUpperCase()}`], z: .34 }, { b: [f.x - n * .36, f.x + n * .36, low(s) - .1, low(s) + .75, '', '#f4efe2', t.extra ?? ''], z: P + .06 }, { b: [f.x - 1.6, f.x + 1.6, 2.72, 3.1, '#e9e4d6', '#7a1a1a', 'BOOKING OFFICE'], z: .06 }] }
+export function cinema(m: Mesher, t: Item, s: Site, step: 'far' | 'walls' | 'roof' | 'front' | 'close') {
+  if (t.form === 'konark') return konark.konark(m, t, s, step)
+  if (t.form === 'shalini') return shalini.shalini(m, t, s, step)
+  const T = TINT[t.paint ?? 0], R = local(s), S = sides(R), far = step === 'far', multi = t.form === 'multi', H = s.h, h = low(s), f = face(s), P = porch(s), sd = seed(t.id), skin = multi ? { tex: TEX.acp_panel, col: T.wall, rough: .5, age: .4 } : paint(T.wall, .85)
+  if (far || step === 'walls') {
+    shell(m, R, skin, -1.2, H); rail(m, R, skin, H, 1.1, .2); if (far) for (const e of S) if (e.front) along(m, e, w => slab(m, plain(T.panel), w * .1, w * .9, h, H - .6, .1))
+    if (!far) { band(m, R, plain(0x6b655a, .8), -1.2, 2.1, .05); for (const e of S) along(m, e, w => {
+      if (w < 2) return; const k = Math.max(1, Math.round(w / 5)); m.look(multi ? metal(T.trim) : paint(T.trim, .8)); for (let i = 0; i <= k; i++) { const x = Math.min(w - .3, Math.max(.3, w * i / k)); m.box(x, .8, .14, multi ? .12 : .6, H - .8, .28, 'nb') } m.box(w / 2, H - .5, .16, w, .4, .32, 'n')
+      if (e.front) return; for (let i = 0; i < k; i++) { const x = w * (i + .5) / k; if (w / k < 2.4) continue; slab(m, L.void, x - .7, x + .7, H - 2.4, H - 1.7, .02); lattice(m, PATTERN.slats, 0x8d8a80, .16, .6, x - .7, x + .7, H - 2.4, H - 1.7, .06); if (i % 3 === 1) { m.look(plain(0x4a5a52, .7)).box(x, .1, .06, 1.5, 2.3, .08, 'nb'); m.look(plain(T.trim)).box(x, 2.55, .5, 2.1, .1, 1, 'n') } if (i % 3 === 0) { m.look(L.steel); m.box(x, H * .45, .5, 1.2, 1.2, 1, 'n').box(x, 1, .3, .5, H * .45 - 1, .45, 'nb') } } m.look(L.pipe); for (const x of [.8, w - .8]) m.bar([x, 0, .1], [x, H, .1], .07, .07, 6)
+    }) }
+  }
+  if (step === 'roof') { roofTop(m, R, H, sd, T.wall); const c = core(R, 0), n = multi ? 5 : 2; for (let i = 0; i < n; i++) { const x = c.x + (i - n / 2 + .5) * 2.6, z = c.z + c.r * .5; m.look(L.unit).box(x, H + .3, z, 2, 1.5, 1.4, 'b'); m.look(L.void); m.lathe(x, H + 1.82, z, [[.5, 0], [.5, .02], [0, .03]], 14); m.look(L.steel).box(x, H + .4, z - 1.4, .7, .7, 1.6, 'b') } }
+  if (step === 'close') { // The stair outside to the balcony, on the longest side wall that is no front.
+    const e = S.filter(q => !q.front).sort((a, b) => b.w - a.w)[0]; if (!multi && e && e.w > 12) along(m, e, w => { const n = 13, y = h * .72, x0 = w * .3; m.look(paint(T.wall, .9)); for (let i = 0; i < n; i++) m.box(x0 + i * .34, 0, .6, .36, y * (i + 1) / n, 1.05, 'nb'); m.box(x0 + n * .34 + 1.2, y - .15, .6, 2.6, .15, 1.05, 'n'); m.look(plain(T.trim)); for (let i = 0; i <= n; i += 2) m.bar([x0 + i * .34, y * i / n, 1.08], [x0 + i * .34, y * i / n + .95, 1.08], .025, .025, 5); m.bar([x0, .95, 1.08], [x0 + n * .34, y + .95, 1.08], .035, .035, 6).bar([x0 + n * .34, y + .95, 1.08], [x0 + n * .34 + 2.5, y + .95, 1.08], .035, .035, 6); slab(m, plain(0x4a5a52), x0 + n * .34 + .5, x0 + n * .34 + 1.9, y, y + 2.1, .05) }) }
+  if (step === 'front') {
+    const B = boards(t, s), x = f.x, l = f.l, a = x - l / 2, b = x + l / 2, y = B[0].b[2]; steps(m, L.step, x, l * .7, 2, .3, P * .4); m.look(L.step).box(x, -.8, P * .2, l, 1.1, P * .4 + .4, 'nb')
+    // Lobby: glass doors in the middle, ticket windows behind bars beside them, frames with posters outside.
+    slab(m, plain(T.trim), a, b, h - .9, h, .08); m.glass(...GLASS.clear, .9, sd, { rooms: ROOMS.lobby }); sheetOf(m, x - l * .2, x + l * .2, .3, 2.65, .05, 4, 1); m.look(metal(0x8d9296)); for (let i = 0; i <= 4; i++) m.box(x - l * .2 + l * .1 * i, .3, .07, .07, 2.4, .06, 'nb')
+    m.look(plain(0xe0dac8)).box(x, 2.68, .03, 3.4, .46, .06, 'n')
+    for (const e of [-1, 1]) { const q = x + e * l * .27; slab(m, L.void, q - .55, q + .55, 1.1, 2, .03); lattice(m, PATTERN.bars, 0x8d9296, .1, .16, q - .55, q + .55, 1.1, 2, .07); m.look(L.granite).box(q, 1, .16, 1.3, .08, .32, 'n'); m.look(plain(T.trim)).box(q, 2.05, .3, 1.5, .08, .6, 'n'); if (P > 1) { m.look(metal(0xb2b6b8)); for (const z of [.45, 1.2]) { m.bar([q - .5, 0, z], [q - .5, 1, z], .025, .025, 6); m.bar([q + .5, 0, z], [q + .5, 1, z], .025, .025, 6) } for (const k of [-.5, .5]) m.bar([q + k, 1, .45], [q + k, 1, 1.2], .025, .025, 6) } }
+    for (const e of [-1, 1]) for (let i = 0; i < 2; i++) { const q = x + e * l * (.36 + i * .085), w = l * .072; if (w < .6) continue; m.look(plain(0x2a2a2a)).box(q, .9, .04, w + .16, 1.9, .1, 'n'); for (let k = 0; k < 3; k++) { m.look({ col: [0x8c2f26, 0xc58a2e, 0x2f4a6e, 0x3f6a4a, 0x5a2f5e, 0xb7ab92][Math.floor(rnd(sd + i * 5 + k * 3 + e) * 6)], rough: .5, glow: .05 }).box(q, .96 + k * .6, .1, w, .58, .02, 'n') } }
+    // Canopy with the light letters on its edge.
+    m.look(paint(T.wall, .5)).box(x, h - .25, P / 2, l, .3, P, 'n'); m.look(plain(T.panel)).box(x, h - .32, P + .02, l + .2, 1.2, .12, ''); m.look({ col: 0xf6f0dc, rough: .4, glow: .8 }); for (let i = 0; i < l / 2.2; i++) m.box(a + 1 + i * 2.2, h - .29, P / 2, .5, .03, .18, 't'); if (P > 1.2) { m.look(paint(T.wall, .5)); for (const q of [a + .3, b - .3]) m.lathe(q, 0, P - .25, [[.26, 0], [.22, .2], [.2, h - .3]], 12) }
+    if (multi) { m.glass(...GLASS.black, .5, sd, { rooms: ROOMS.lobby }); sheetOf(m, a, b, h + 1, y - .4, .3, Math.round(l / 1.6), 2); m.look(metal(0x3a3c40)); for (let i = 0; i <= l / 1.6; i++) m.box(a + i * 1.6, h + 1, .31, .05, y - .4 - h - 1, .05, 'nb'); m.look({ col: T.panel, rough: .4, age: .2 }).box(b + .5, h, .5, .9, H - h + 1, 1, 'nb'); m.look({ col: 0xf2e9d8, rough: .4, glow: .6 }).box(b + .5, h, 1.02, .16, H - h + 1, .04, 'n') }
+    else { m.look(plain(T.panel, .5)); for (let i = 0; i < 6; i++) m.box(a + l * (i + .5) / 6, h + .9, .14, .24, y - h - 1.1, .28, 'nb'); const n = Math.min(l * .3, 6), z = .2; for (const e of [-1, 1]) if (y - h > 3) { const q = x + e * l * .28; m.look(L.rust).box(q, h + 1, z, n, y - h - 1.3, .1, 'n'); for (let i = 0; i < 4; i++) m.look({ col: [0x7c2a24, 0xb98a34, 0x2c4a70, 0x54305c][Math.floor(rnd(sd + e + i * 2) * 4)], rough: .6 }).box(q - n * .36 + i * n * .24, h + 1.1, z + .06, n * .235, y - h - 1.5, .02, 'n') } }
+    const N = B[0].b; m.look(L.rust); for (let i = 0; i < 4; i++) m.box(N[0] + (N[1] - N[0]) * (i + .5) / 4, N[2] - .1, .16, .1, N[3] - N[2] + .2, .3, 'n'); m.look(plain(parseInt(T.board.slice(1), 16))).box(x, N[2] - .08, .28, N[1] - N[0] + .16, N[3] - N[2] + .16, .12, ''); m.look({ col: 0xf6e3a8, rough: .4, glow: .55 }); for (let i = 0; i < (N[1] - N[0]) / .5; i++) for (const q of [N[2] - .1, N[3] + .1]) m.lathe(N[0] + .25 + i * .5, q - .04, .38, [[.045, 0], [.045, .06], [0, .09]], 5)
+  }
+}
+export const reach = (t: Item, s: Site): P2[] => t.form === 'konark' ? konark.reach(t, s) : t.form === 'shalini' ? shalini.reach(t, s) : [[face(s).x, porch(s) + 1.2]]
+export const solid = (t: Item, s: Site): [number, number, number, number, number][] => { if (t.form === 'konark' || t.form === 'shalini') return []; const f = face(s), P = porch(s); return P > 1.2 ? [[f.x - f.l / 2 + .1, P - .25, f.x - f.l / 2 + .5, P - .25, 5], [f.x + f.l / 2 - .5, P - .25, f.x + f.l / 2 - .1, P - .25, 5]] : [] }
+void rows

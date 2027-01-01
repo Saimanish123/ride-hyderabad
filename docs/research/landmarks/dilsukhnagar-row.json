@@ -1,0 +1,107 @@
+{
+ "id": "dilsukhnagar-row",
+ "osm": [
+  "way/356533925",
+  "way/356533923",
+  "way/356533916",
+  "way/356532159",
+  "way/356532217"
+ ],
+ "parts": [
+  {
+   "name": "J.C. Brothers",
+   "osm": "way/356533925",
+   "height": 18.4,
+   "evidence": "estimated",
+   "source": "Panorama of 16 May 2015, https://commons.wikimedia.org/wiki/File:WP_20150516_14_13_03_Panorama.jpg: camera solved from eight corners of mapped houses, heights +-1.5 m",
+   "roofY": -48.86,
+   "heightWhy": "Metres over the street in front of the house; the street falls 2.3 m along the row, so roofY gives the roof itself."
+  },
+  {
+   "name": "Saree Niketan and KLM",
+   "osm": "way/356533923",
+   "height": 18.0,
+   "evidence": "estimated",
+   "source": "Panorama of 16 May 2015, https://commons.wikimedia.org/wiki/File:WP_20150516_14_13_03_Panorama.jpg: camera solved from eight corners of mapped houses, heights +-1.5 m",
+   "roofY": -48.97,
+   "heightWhy": "Metres over the street in front of the house; the street falls 2.3 m along the row, so roofY gives the roof itself."
+  },
+  {
+   "name": "R.S. Brothers",
+   "osm": "way/356533916",
+   "height": 19.2,
+   "evidence": "estimated",
+   "source": "Panorama of 16 May 2015, https://commons.wikimedia.org/wiki/File:WP_20150516_14_13_03_Panorama.jpg: camera solved from eight corners of mapped houses, heights +-1.5 m",
+   "roofY": -47.23,
+   "heightWhy": "Metres over the street in front of the house; the street falls 2.3 m along the row, so roofY gives the roof itself."
+  },
+  {
+   "name": "Sri Kamala Hospitals",
+   "osm": "way/356532159",
+   "height": 19.8,
+   "evidence": "estimated",
+   "source": "Panorama of 16 May 2015, https://commons.wikimedia.org/wiki/File:WP_20150516_14_13_03_Panorama.jpg: camera solved from eight corners of mapped houses, heights +-1.5 m",
+   "roofY": -45.92,
+   "heightWhy": "Metres over the street in front of the house; the street falls 2.3 m along the row, so roofY gives the roof itself."
+  },
+  {
+   "name": "Siddhartha and Ideal colleges",
+   "osm": "way/356532217",
+   "height": 15.6,
+   "evidence": "estimated",
+   "source": "Panorama of 16 May 2015, https://commons.wikimedia.org/wiki/File:WP_20150516_14_13_03_Panorama.jpg: camera solved from eight corners of mapped houses, heights +-1.5 m",
+   "roofY": -49.38,
+   "heightWhy": "Metres over the street in front of the house; the street falls 2.3 m along the row, so roofY gives the roof itself."
+  }
+ ],
+ "facts": [
+  {
+   "what": "Order of the shops from the east",
+   "value": "J.C. Brothers, a narrow blue front, Saree Niketan, Kalamandir, R.S. Brothers, Sri Kamala Hospitals, the colleges. OpenStreetMap has the first two the other way round; the picture is followed.",
+   "evidence": "counted",
+   "source": "https://commons.wikimedia.org/wiki/File:WP_20150516_14_13_03_Panorama.jpg"
+  },
+  {
+   "what": "Name KLM",
+   "value": "Kalamandir of 2015 is KLM on today's map.",
+   "evidence": "measured",
+   "source": "OpenStreetMap"
+  },
+  {
+   "what": "Check of the heights",
+   "value": "R.S. Brothers: 19.3 m in the picture, 19.7 m in the height raster of the pipeline.",
+   "evidence": "measured",
+   "source": "https://commons.wikimedia.org/wiki/File:WP_20150516_14_13_03_Panorama.jpg"
+  },
+  {
+   "what": "Colours, frames, roof signs, red strips, blue glass wall, corner tower with a red box",
+   "value": "Read from the picture, positions along the fronts +-0.5 m.",
+   "evidence": "estimated",
+   "source": "https://commons.wikimedia.org/wiki/File:WP_20150516_14_13_03_Panorama.jpg"
+  },
+  {
+   "what": "Advertising pictures",
+   "value": "Left as plain panels; letters are plain, not the firms' own.",
+   "evidence": "guess"
+  },
+  {
+   "what": "Shop windows and doors at street level, the seam between the two colleges, tanks and stair heads on the roofs, light at night",
+   "value": "Not seen or not clear.",
+   "evidence": "guess"
+  }
+ ],
+ "viewpoints": [
+  {
+   "photo": "data/raw/photos/dilsukhnagar/WP_20150516_14_13_03_Panorama.jpg",
+   "ll": "17.368910,78.522570,190",
+   "alt": 13,
+   "fov": 68
+  }
+ ],
+ "unknown": [
+  "Fronts between about 4 and 9 m over the street: the viaduct hides them in the picture",
+  "Sides and backs",
+  "Number of storeys behind the glass and panels",
+  "Anything changed since 2015 apart from the names on the map"
+ ]
+}

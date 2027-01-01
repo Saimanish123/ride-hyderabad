@@ -1,0 +1,773 @@
+{
+ "id": "dilsukhnagar-fronts",
+ "osm": [
+  "way/357075819",
+  "way/357076144",
+  "way/357076254",
+  "way/1571408306",
+  "way/357075420",
+  "way/776426334",
+  "way/1242159963",
+  "way/357166536",
+  "way/357166483",
+  "way/357166527",
+  "way/357310846",
+  "way/357166502",
+  "way/357166514",
+  "way/357166468",
+  "way/357166533",
+  "way/357166525",
+  "way/357310833",
+  "way/357310933",
+  "way/357310974",
+  "way/357310900",
+  "way/357310836",
+  "way/357310944",
+  "way/357321645",
+  "way/357321288",
+  "way/357321243",
+  "way/357321339",
+  "way/1096242656",
+  "way/357768488",
+  "way/357768603",
+  "way/776428760",
+  "way/776428761",
+  "way/776428762",
+  "way/776448512",
+  "way/776448514",
+  "way/357035822",
+  "way/357035925",
+  "way/357035969",
+  "way/357752783",
+  "way/357036135",
+  "way/1124104276",
+  "way/356551520",
+  "way/357036046",
+  "way/357048670",
+  "way/356547368"
+ ],
+ "parts": [
+  {
+   "name": "CCE and Cream Stone (w357075819)",
+   "osm": "way/357075819",
+   "height": 14,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -55.22,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "HIFE (w357076144)",
+   "osm": "way/357076144",
+   "height": 13.5,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -56.4,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Unfinished concrete frame (xframe)",
+   "ring": [
+    [
+     14990.4,
+     7650.4
+    ],
+    [
+     15008.4,
+     7650.6
+    ],
+    [
+     15008.6,
+     7635.6
+    ],
+    [
+     14990.6,
+     7635.4
+    ]
+   ],
+   "ringWhy": "Not on any map: the street photos of 14 July 2025 show five bare floors of concrete here. Its place along the road was taken from the houses beside it, +-2 m; how deep it is remains a guess.",
+   "height": 17,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -53.59,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Asian Boys Hostel (w357076254)",
+   "osm": "way/357076254",
+   "height": 10.4,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -60.49,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Temple at Santhoshi Maatha Temple Road (w1571408306)",
+   "osm": "way/1571408306",
+   "height": 5.1,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -65.84,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Medha (w357075420)",
+   "osm": "way/357075420",
+   "height": 14.2,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -57.3,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "శ్రీ కనకదుర్గ కూల్ డ్రింక్స్ (w776426334)",
+   "osm": "way/776426334",
+   "height": 7.4,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -65.55,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "New Vision Technical Academy (w1242159963)",
+   "osm": "way/1242159963",
+   "height": 8.4,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -65,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "SHIVAA'S (w357166536)",
+   "osm": "way/357166536",
+   "height": 11.5,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -62.16,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Bata and FMS Dental (w357166483)",
+   "osm": "way/357166483",
+   "height": 17.4,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -56.64,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Vijaya Hardware and Lankala Ads (w357166527)",
+   "osm": "way/357166527",
+   "height": 10.5,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -63.62,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "KHADIM (w357310846)",
+   "osm": "way/357310846",
+   "height": 16.6,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -57.96,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "TIGER (w357166502)",
+   "osm": "way/357166502",
+   "height": 8.4,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -66.36,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Chenna Sundar and Gemini (w357166514)",
+   "osm": "way/357166514",
+   "height": 12.6,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -62.52,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "BRUNDAVAN PRIDE RESTAURANT & BAR (w357166468)",
+   "osm": "way/357166468",
+   "height": 11.2,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -64.23,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "SANJEEVINI PHARMACY (w357166533)",
+   "osm": "way/357166533",
+   "height": 14.6,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -61.22,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Rajadhani Theatres row (w357166525)",
+   "osm": "way/357166525",
+   "height": 14.3,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -62.7,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "vivo (w357310833)",
+   "osm": "way/357310833",
+   "height": 7.8,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -69.65,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Row with Lenses & Frames and Balaji Mobile World (w357310933)",
+   "osm": "way/357310933",
+   "ring": [
+    [
+     15396.4,
+     7673.6
+    ],
+    [
+     15423,
+     7673.9
+    ],
+    [
+     15423,
+     7667.7
+    ],
+    [
+     15396.4,
+     7667.4
+    ]
+   ],
+   "ringWhy": "The map ends this row 8 m before the corner; the street photos of 14 July 2025 show the same low shops going on up to the side street, so the outline was made longer.",
+   "height": 8.2,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -69.81,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Dilsukh Opticals to DJ Jeans (w357310974)",
+   "osm": "way/357310974",
+   "height": 12,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -66.73,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "INDRIYA (w357310900)",
+   "osm": "way/357310900",
+   "height": 21,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -58.23,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Joyalukkas (xjoyalukkas)",
+   "ring": [
+    [
+     15511.5,
+     7663.8
+    ],
+    [
+     15522.5,
+     7663.9
+    ],
+    [
+     15522.7,
+     7649.9
+    ],
+    [
+     15511.7,
+     7649.8
+    ]
+   ],
+   "ringWhy": "Not on any map: the street photos of 14 July 2025 show the shop behind an open forecourt, where the map has a low house that is gone. Its place was taken from the houses beside it, +-2 m.",
+   "height": 11,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -68.15,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "RAJARAM HARDWARE  రాజారాం హార్డ్‌వేర్ (w357310836)",
+   "osm": "way/357310836",
+   "height": 13.9,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -65.34,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Srilatha Wedding Collection (w357310944)",
+   "osm": "way/357310944",
+   "height": 13.3,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -66.1,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "APOLO MEDICAL ACADEMY (w357321645)",
+   "osm": "way/357321645",
+   "height": 11.1,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -68.28,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Wedding Villa (w357321288)",
+   "osm": "way/357321288",
+   "height": 13.4,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -66.03,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "G PULLA REDDY (w357321243)",
+   "osm": "way/357321243",
+   "height": 11.4,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -68.06,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "The Swayamvar (w357321339)",
+   "osm": "way/357321339",
+   "height": 13.8,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 14 July 2025, CC BY-SA 4.0: the pictures of the north side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -65.75,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "CMR Family Mall (v130a4d74fb)",
+   "ring": [
+    [
+     14940.9,
+     7726.2
+    ],
+    [
+     14952.6,
+     7726.4
+    ],
+    [
+     14952.9,
+     7724.6
+    ],
+    [
+     14953,
+     7716.5
+    ],
+    [
+     14954.1,
+     7716.5
+    ],
+    [
+     14954.8,
+     7711.4
+    ],
+    [
+     14941.1,
+     7711.2
+    ]
+   ],
+   "ringWhy": "Outline from satellite pictures (Overture Maps), not in OpenStreetMap; the street photos of 7 February 2026 show CMR Family Mall there.",
+   "height": 19,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -49.84,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "HIP (w1096242656)",
+   "osm": "way/1096242656",
+   "ring": [
+    [
+     14960.5,
+     7747.3
+    ],
+    [
+     14978.7,
+     7749.8
+    ],
+    [
+     14979.2,
+     7746.0
+    ],
+    [
+     14981.5,
+     7745.5
+    ],
+    [
+     14983.5,
+     7727.9
+    ],
+    [
+     14982.3,
+     7713.7
+    ],
+    [
+     14962.3,
+     7712.3
+    ]
+   ],
+   "ringWhy": "The open height map of mid 2023 (Google Open Buildings 2.5D Temporal) shows the same roof at the same height going on 11 to 14 m farther towards the highway than the mapped outline, and the street photos of 7 February 2026 show the front there with nothing before it.",
+   "height": 16.6,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -52.49,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "THRYAKSHARA (w357768488)",
+   "osm": "way/357768488",
+   "height": 16,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -53.97,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Animate Multimedia (w357768603)",
+   "osm": "way/357768603",
+   "height": 12.4,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -57.91,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "OXFORD (w776428760)",
+   "osm": "way/776428760",
+   "height": 13,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -57.67,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Golconda Institute (w776428761)",
+   "osm": "way/776428761",
+   "height": 13.4,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -57.56,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "LATA DRESSES (w776428762)",
+   "osm": "way/776428762",
+   "height": 11.2,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -59.98,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "K K Arcade (ve19a1988cd)",
+   "ring": [
+    [
+     15100.0,
+     7746.1
+    ],
+    [
+     15102.4,
+     7736.5
+    ],
+    [
+     15105.0,
+     7723.2
+    ],
+    [
+     15084.9,
+     7719.6
+    ],
+    [
+     15082.8,
+     7730.9
+    ],
+    [
+     15089.9,
+     7733.4
+    ],
+    [
+     15087.7,
+     7743.0
+    ]
+   ],
+   "ringWhy": "Outline from satellite pictures (Overture Maps), not in OpenStreetMap; the street photos of 7 February 2026 show K K Arcade at this corner. The open height map of mid 2023 (Google Open Buildings 2.5D Temporal) shows the same roof at the same height going on 11 to 14 m farther towards the highway than the mapped outline, and the street photos of 7 February 2026 show the front there with nothing before it.",
+   "height": 17.8,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -53.73,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Shilpi Elite Restaurant (w776448512)",
+   "osm": "way/776448512",
+   "height": 13.6,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -58.82,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Sri Ganesh Lodge (w776448514)",
+   "osm": "way/776448514",
+   "height": 15,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -57.77,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "OAKSMITH (w357035822)",
+   "osm": "way/357035822",
+   "height": 8.4,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -64.61,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Hotel Swagath (w357035925)",
+   "osm": "way/357035925",
+   "height": 14.6,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -58.74,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Lingala Complex (xlingala)",
+   "ring": [
+    [
+     15183,
+     7731.8
+    ],
+    [
+     15195.8,
+     7731.9
+    ],
+    [
+     15196,
+     7716.1
+    ],
+    [
+     15183.2,
+     7716
+    ]
+   ],
+   "ringWhy": "Not on any map: the street photos of 7 February 2026 show this house wall to wall between Hotel Swagath and the yellow house at the corner, whose outlines are mapped. How deep it is remains a guess.",
+   "height": 11.4,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -62.34,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Jungle Mania and OYO (w357035969)",
+   "osm": "way/357035969",
+   "height": 10.2,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -63.67,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Bahar Biryani Cafe (w357752783)",
+   "osm": "way/357752783",
+   "height": 12.6,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -61.96,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "VMR Logics and Kiddy's (w357036135)",
+   "osm": "way/357036135",
+   "height": 13.8,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -61.84,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "METRO HOME NEEDS (w1124104276)",
+   "osm": "way/1124104276",
+   "height": 12.2,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -63.72,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "LIC and Jaya Bazar (w356551520)",
+   "osm": "way/356551520",
+   "height": 14,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -62.59,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "Croma (w357036046)",
+   "osm": "way/357036046",
+   "ring": [
+    [
+     15403.8,
+     7758.6
+    ],
+    [
+     15460.4,
+     7760.3
+    ],
+    [
+     15461.3,
+     7727.9
+    ],
+    [
+     15404.7,
+     7726.2
+    ]
+   ],
+   "ringWhy": "The open height map of mid 2023 (Google Open Buildings 2.5D Temporal) shows the same roof at the same height going on 11 to 14 m farther towards the highway than the mapped outline, and the street photos of 7 February 2026 show the front there with nothing before it.",
+   "height": 22.7,
+   "evidence": "estimated",
+   "source": "Mapillary, ph4ni, 7 February 2026, CC BY-SA 4.0: the pictures of the south side listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -55.54,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "VIJAY TEXTILES LTD. (w357048670)",
+   "osm": "way/357048670",
+   "height": 15.6,
+   "evidence": "estimated",
+   "source": "Wikimedia Commons, Max shopping Mall.jpg, Vijay Textiles and Kothapet fruit Market.jpg, listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -58.89,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  },
+  {
+   "name": "KALYAN (w356547368)",
+   "osm": "way/356547368",
+   "height": 21,
+   "evidence": "estimated",
+   "source": "Wikimedia Commons, Max shopping Mall.jpg, Vijay Textiles and Kothapet fruit Market.jpg, listed in docs/research/areas/dilsukhnagar.md",
+   "roofY": -53.46,
+   "heightWhy": "Storeys counted in the photos, at about 3.4 m each with a taller shop floor and the parapet, +-1.5 m; over the lowest ground along the outline."
+  }
+ ],
+ "facts": [
+  {
+   "name": "Order of the shops along both sides",
+   "value": "48 fronts",
+   "evidence": "counted",
+   "source": "the photos above"
+  },
+  {
+   "name": "Words and colours of the boards",
+   "value": "329 boards",
+   "evidence": "counted",
+   "source": "read off the photos above; words that wires or trees hide are left out"
+  },
+  {
+   "name": "Size and height of each board",
+   "value": "+-0.3 m",
+   "evidence": "estimated",
+   "source": "against doors, storeys and two-wheelers in the same picture"
+  },
+  {
+   "name": "Lanes of NH 65",
+   "value": "3 each way",
+   "evidence": "counted",
+   "source": "Mapillary, Poorna06, 20 October 2024, CC BY-SA 4.0: 1416477615995998, 407716759056641, 557049906681701, 451681750764489"
+  },
+  {
+   "name": "Width of a lane",
+   "value": "3.2 m",
+   "evidence": "guess",
+   "source": "a little under the usual 3.5 m, for the traffic in the pictures stands close"
+  },
+  {
+   "name": "Divider",
+   "value": "dark concrete walls about 0.8 m over the kerb, hedge between them, one row of piers",
+   "evidence": "estimated",
+   "source": "Mapillary, Poorna06, 20 October 2024, CC BY-SA 4.0: 1416477615995998, 407716759056641, 557049906681701, 451681750764489"
+  },
+  {
+   "name": "Railing between footpath and road",
+   "value": "near the station, on the south side farther than on the north",
+   "evidence": "counted",
+   "source": "the photos above; where it ends +-10 m"
+  },
+  {
+   "name": "Raymond's Tomb",
+   "value": "obelisk about 7 m with its urn on a stepped foot, dark plates on its front; pavilion with four columns across, gable and balustrade",
+   "evidence": "estimated",
+   "source": "Wikimedia Commons, MR Raymond tombs.jpg, The Tomb of Sir Monds Raymond, in Hyderabad.jpg, Front View of Raymonds Tomb Hyderabad Telangana India.jpg and others"
+  },
+  {
+   "name": "Which way tomb and pavilion look",
+   "value": "east",
+   "evidence": "estimated",
+   "source": "the camera of the front view stood 17 m east of the tomb by its own coordinates"
+  },
+  {
+   "name": "Bust of Chakali Ailamma",
+   "value": "gold on black granite, its text in gold Telugu letters",
+   "evidence": "counted",
+   "source": "Wikimedia Commons, Statue of Chityala Chakali Ailamma 01.jpg and 02.jpg, CC0"
+  },
+  {
+   "name": "Its place",
+   "value": "north-west of the circle, +-15 m",
+   "evidence": "estimated",
+   "source": "between the coordinates of the two pictures, which lie 78 m apart"
+  },
+  {
+   "name": "Statue of Indira Gandhi",
+   "value": "place",
+   "evidence": "measured",
+   "source": "https://www.openstreetmap.org/node/2709066939"
+  },
+  {
+   "name": "Look of that statue",
+   "value": "bronze figure in a sari on black granite",
+   "evidence": "guess",
+   "source": "no free photo was found"
+  },
+  {
+   "name": "Kothapet fruit market",
+   "value": "rows of gabled sheet roofs on white sheds",
+   "evidence": "counted",
+   "source": "Wikimedia Commons, Max shopping Mall.jpg, Vijay Textiles and Kothapet fruit Market.jpg, listed in docs/research/areas/dilsukhnagar.md"
+  },
+  {
+   "name": "Where each of its rows stands",
+   "value": "4 rows of 8",
+   "evidence": "guess",
+   "source": "the picture shows them only at a slant"
+  },
+  {
+   "name": "Backs, sides and goods in the shops",
+   "value": "-",
+   "evidence": "guess",
+   "source": "not seen"
+  }
+ ]
+}

@@ -25,7 +25,9 @@ test('two areas say the same height along the border they share, and behind it t
     const z = low.box[1], x0 = Math.max(low.box[0], high.box[0]), x1 = Math.min(low.box[2], high.box[2]); let most = 0, where = 0
     for (let x = x0 + 4; x < x1 - 4; x += 4) for (const d of [0, low === p ? 4 : -4]) { const e = Math.abs(at(low, x, z + d) - at(high, x, z + d)); if (e > most) { most = e; where = x } } shared++
     if (most > 0.02) bad.push(`${areas[k].id} and ${areas[n].id}: ${most.toFixed(2)} m apart at ${where.toFixed(0)}, ${z.toFixed(0)}`) }
-  assert.ok(shared >= areas.length - 1, `${shared} borders found`); assert.deepEqual(bad, [])
+  // An area that stands apart from all others, as Dilsukhnagar does, shares no border.
+  const joined = heights.filter((p, k) => heights.some((q, n) => n !== k && p.box[0] < q.box[2] && q.box[0] < p.box[2] && p.box[1] <= q.box[3] + 0.01 && q.box[1] <= p.box[3] + 0.01)); assert.ok(joined.length > 1)
+  assert.ok(shared >= joined.length - 1, `${shared} borders found`); assert.deepEqual(bad, [])
 })
 test('the country reaches as far as the camera sees, past every border', () => { for (const { box: b } of AREAS) assert.ok(b[0] - RING.x0 >= REACH && b[1] - RING.z0 >= REACH && RING.x1 - b[2] >= REACH && RING.z1 - b[3] >= REACH); for (const v of Object.values(RING)) assert.ok(Number.isInteger(v / TILE)) })
 test('the ground of the country fits the frame, leaves the tiles out and meets their rim', () => {

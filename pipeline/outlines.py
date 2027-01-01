@@ -9,7 +9,8 @@ import geo
 def write():
     rings = [b['p'] for b in json.loads(Path(geo.WORLD, 'buildings/all.json').read_text()) if 2 < len(b['p']) < 256]
     # HITEC City's file counts in 1/8 m, which ends 4 km from the zero point. A file that begins with 0 says how many steps a metre has: here 1/4 m, good for 8 km.
-    per = 4; buf = bytearray(struct.pack('<HHH', 0, per, len(rings)))
+    # An area farther out takes 1/2 m, good for 16 km, or whole metres.
+    most = max((abs(v) for p in rings for q in p for v in q), default=0); per = next(n for n in (4, 2, 1) if most * n < 32767); buf = bytearray(struct.pack('<HHH', 0, per, len(rings)))
     for p in rings:
         q = np.round(np.asarray(p) * per); assert abs(q).max() < 32768, 'an outline lies too far out for this file'
         buf.extend(struct.pack('<B', len(p))); buf.extend(q.astype('<i2').tobytes())

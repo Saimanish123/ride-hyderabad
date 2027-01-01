@@ -4,7 +4,7 @@ import { cellHash, lowOf, type Plan, type Wall } from './plan.ts'
 import type { Shop } from './city.ts'
 import { at01, board, lettered, pane, pt, shade, type Taste } from './kit.ts'
 import { inventedOf, realOf, type Lettering } from './names.ts'
-import { BOARD, type Face } from './signs.ts'
+import { BOARD, pairOf, type Face } from './signs.ts'
 import { MODE, type Skin } from './skin.ts'
 import type { Trade } from './styles.ts'
 /** front: 0 shut, 1 half open, 2 open, 3 glass. */
@@ -27,11 +27,11 @@ function shelves(m: Mesher, x0: number, x1: number, z: number, y0: number, rows:
   const W = x1 - x0; for (let r = 0; r < rows; r++) { const y = y0 + r * 0.4; m.look({ col: 0x8a7a62, rough: 0.8, age: 0 }).box((x0 + x1) / 2, y, z + 0.14, W, 0.03, 0.28, 'nbew'); let x = x0 + 0.03, i = 0; while (x < x1 - 0.1 && i < 26) { const q = cellHash(h & 0xffff, r * 32 + i++, 61), w = 0.09 + at01(q, 0) * 0.26, t = 0.14 + at01(q, 1) * 0.18, e = Math.min(w, x1 - x); if (at01(q, 2) < 0.9) m.look({ col: shade(GOODS[(q >>> 21) % GOODS.length], dim), rough: 0.55, glow, age: 0 }).box(x + e / 2, y + 0.03, z + 0.13, e * 0.94, t, 0.2, 'nbew'); if (e > 0.17 && at01(q, 3) < 0.75) { const l = e * (0.24 + at01(q, 4) * 0.18), b = y + 0.03 + t * 0.3; m.look({ col: at01(q, 5) < 0.7 ? 0xe6e1d2 : 0xe4b52c, rough: 0.55, glow, age: 0 }).quad([x + e / 2 - l, b, z + 0.232], [x + e / 2 + l, b, z + 0.232], [x + e / 2 + l, b + t * 0.4, z + 0.232], [x + e / 2 - l, b + t * 0.4, z + 0.232]) } x += e } }
 }
 export function shop(k: Skin, m: Mesher, pl: Plan, w: Wall, t: Taste, s: Shop, names: Lettering, lod: number, road: number, gy: (s: number, z: number) => number) {
-  const f = front(pl, s), a = s.s0, b = s.s1, W = b - a, c = (a + b) / 2, g = pl.gh, top = g - 1.25, foot = lowOf(pl, w), x0 = a + 0.14, x1 = b - 0.14, iw = x1 - x0, own = cellHash(s.h & 0xffff, 1, 71), real = realOf(names, s.name, s.te), face = real ?? inventedOf(names, s.trade, w.seed, s.i), col = BOARD[f.col]
+  const f = front(pl, s), a = s.s0, b = s.s1, W = b - a, c = (a + b) / 2, g = pl.gh, top = g - 1.25, foot = lowOf(pl, w), x0 = a + 0.14, x1 = b - 0.14, iw = x1 - x0, own = cellHash(s.h & 0xffff, 1, 71), real = realOf(names, s.name, s.te), face = real ?? inventedOf(names, s.trade, w.seed, s.i), col = pairOf(f.col)
   // The board: a flex sheet on a frame, leaning out a little; some stand in a deep box, some run under a strip of lights.
   const bh = Math.min(1.12, g - top - 0.12), y0 = top + 0.06, deep = at01(own, 1) < 0.35 ? 0.3 : 0.14, lean = at01(own, 2) < 0.5 ? 0.09 : 0, bx0 = a + 0.05, bx1 = b - 0.05, open = f.state !== SHUT
-  if (real || s.trade !== 'closed' || at01(own, 3) < 0.4) {
-    lettered(k, pl, w, bx0, bx1, y0, y0 + bh, deep, deep + lean, face, col, f.state === SHUT ? 0.25 : 0.8, at01(own, 4)); m.look({ col: 0x6c6f70, rough: 0.6 })
+  const blank = !!s.plain && s.bc !== undefined; if (blank || !s.plain && (real || s.trade !== 'closed' || at01(own, 3) < 0.4)) {
+    if (blank) m.look({ col: col[0], rough: 0.6 }).quad([bx0, y0, deep], [bx1, y0, deep], [bx1, y0 + bh, deep + lean], [bx0, y0 + bh, deep + lean]); else lettered(k, pl, w, bx0, bx1, y0, y0 + bh, deep, deep + lean, face, col, f.state === SHUT ? 0.25 : 0.8, at01(own, 4)); m.look({ col: 0x6c6f70, rough: 0.6 })
     m.quad([bx0, y0 + bh, deep + lean], [bx1, y0 + bh, deep + lean], [bx1, y0 + bh, 0], [bx0, y0 + bh, 0]).quad([bx0, y0, 0], [bx1, y0, 0], [bx1, y0, deep], [bx0, y0, deep]).quad([bx1, y0, deep], [bx1, y0, 0], [bx1, y0 + bh, 0], [bx1, y0 + bh, deep + lean]).quad([bx0, y0, 0], [bx0, y0, deep], [bx0, y0 + bh, deep + lean], [bx0, y0 + bh, 0])
     if (lod === 2 && at01(own, 5) < 0.3) for (let i = 0, n = Math.max(2, Math.round(W / 1.3)); i < n; i++) { const x = bx0 + (bx1 - bx0) * (i + 0.5) / n; m.look({ col: 0x2a2c2e, rough: 0.5 }).bar([x, y0 + bh, 0.05], [x, y0 + bh + 0.22, deep + 0.42], 0.012, 0.012, 3); m.look({ col: 0xfff2d8, rough: 0.4, glow: 0.8 }).box(x, y0 + bh + 0.16, deep + 0.44, 0.16, 0.07, 0.1, '') }
   }

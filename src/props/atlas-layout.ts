@@ -19,6 +19,7 @@ const L: [string, number, number][] = [
   ['totem', 156, 330], ['wallad0', 384, 92], ['wallad1', 384, 92], ['wallad2', 384, 92], ['shelter_te', 384, 92], ['perf', 60, 60], ['tanker', 384, 60], ['chai_sign', 506, 146], ['chai_panel', 330, 124],
   // roadside.ts: painted arch, auto stand, fast food, notices, light boxes in the metro median
   ['arch_band', 1018, 124], ['arch_post', 80, 248], ['auto_stand', 330, 184], ['ff_sign', 506, 92], ['ff_panel', 330, 184], ['eggs', 184, 92], ['helmets', 184, 92], ['plot', 184, 124], ['nopark_board', 92, 184], ...Array.from({ length: 4 }, (_, i) => ['mbox' + i, 156, 248] as [string, number, number]),
+  ['police_hyd', 384, 92],
 ]
 export const RECT: Record<string, readonly [number, number, number, number]> = {}
 /** Street name boards: filled from the names the placement uses. */

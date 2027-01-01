@@ -8,7 +8,7 @@ from shapely import STRtree, LineString, Point, Polygon, points as mkpoints
 import shapely
 
 HW = {'motorway': 'trunk', 'trunk': 'trunk', 'primary': 'primary', 'secondary': 'secondary', 'tertiary': 'tertiary', 'unclassified': 'residential', 'residential': 'residential',
-      'living_street': 'residential', 'service': 'service', 'track': 'service', 'motorway_link': 'link', 'primary_link': 'link', 'secondary_link': 'link', 'tertiary_link': 'link',
+      'living_street': 'residential', 'service': 'service', 'track': 'service', 'motorway_link': 'link', 'trunk_link': 'link', 'primary_link': 'link', 'secondary_link': 'link', 'tertiary_link': 'link',
       'footway': 'foot', 'path': 'foot', 'steps': 'foot', 'pedestrian': 'foot', 'cycleway': 'foot'}
 RANK = {'trunk': 0, 'primary': 1, 'secondary': 2, 'link': 3, 'tertiary': 4, 'residential': 5, 'service': 6, 'foot': 7}
 KMH = {'trunk': 80, 'primary': 60, 'secondary': 50, 'tertiary': 40, 'link': 40, 'residential': 30, 'service': 20, 'foot': 5}   # where OSM has no maxspeed
@@ -392,7 +392,7 @@ STATIONS = (854204711,)
 def squeeze(E, c):
     """Widths that really fit: never into a neighbouring carriageway, never into a mapped building."""
     B = []
-    for b in load_osm('buildings'):
+    for b in load_houses():
         if b['type'] == 'way' and len(b['geometry']) > 3 and b['tags'].get('building') not in ('roof', 'train_station') and b['id'] not in STATIONS and str(b['tags'].get('layer', '0'))[:1] != '-':
             g = Polygon(way_xz(b)); B.append(g if g.is_valid else g.buffer(0))
     bt = STRtree(B)

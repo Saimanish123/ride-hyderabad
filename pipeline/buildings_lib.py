@@ -15,7 +15,7 @@ SIMPLIFY = 0.3
 
 
 def num(v):
-    m = re.match(r'\s*([\d.]+)', str(v)) if v is not None else None
+    m = re.match(r'\s*(\d+(?:\.\d*)?|\.\d+)(?![\d.])', str(v)) if v is not None else None
     return float(m[1]) if m else None
 
 

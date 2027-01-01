@@ -6,7 +6,7 @@ import type { Ctx } from '../../core/types'
  * right of that way, `h` metres above the platform floor. In the Mesher that is x = v, y = h, z = -s.
  * The track is the one in decks.json. While it lies lower or beside the measured one, station and platforms follow it, so that trains keep to the edge.
  */
-export interface Site { id: string; name: string; /** the two ends of the box, x and z, along the middle of the road */ a: [number, number]; b: [number, number]; /** measured height of the platform floor, m above 560 */ platform: number }
+export interface Site { id: string; name: string; /** the two ends of the box, x and z, along the middle of the road */ a: [number, number]; b: [number, number]; /** measured height of the platform floor, m above 560 */ platform: number; /** name of the viaduct it hangs on, default the first metro line of decks.json */ line?: string }
 export const SITES: Record<'raidurg' | 'hitec' | 'durgam' | 'madhapur', Site> = {
   raidurg: { id: 'metro-raidurg', name: 'Raidurg metro station', a: [-619.1, -536.1], b: [-616.7, -397.1], platform: 50.0 },
   hitec: { id: 'metro-hitec', name: 'HITEC City metro station', a: [-20.9, -1265.5], b: [65.4, -1157.6], platform: 37.4 },
@@ -28,7 +28,7 @@ export class Frame {
     this.site = site; this.ground = ground
     const [a, b] = [site.a, site.b], N = Frame.LIM * 2 + 1; this.L = Math.hypot(b[0] - a[0], b[1] - a[1]); this.x = (a[0] + b[0]) / 2; this.z = (a[1] + b[1]) / 2; this.ux = (b[0] - a[0]) / this.L; this.uz = (b[1] - a[1]) / this.L; this.h = Math.atan2(this.ux, -this.uz) * 180 / Math.PI
     this.off = new Float32Array(N); this.py = new Float32Array(N).fill(site.platform); this.k = new Float32Array(N).fill(1)
-    const line = measured ? undefined : ground.decks?.find(d => d.kind === 'metro')?.pts, seg: number[][] = []; if (!line) return
+    const line = measured ? undefined : ground.decks?.find(d => d.kind === 'metro' && (!site.line || d.name === site.line))?.pts, seg: number[][] = []; if (!line) return
     for (let i = 0; i + 1 < line.length; i++) { const p = line[i], q = line[i + 1], s0 = this.s(p[0], p[2]), s1 = this.s(q[0], q[2]), v0 = this.v(p[0], p[2]); if (Math.abs(v0) < 25 && Math.max(s0, s1) > -Frame.LIM - 20 && Math.min(s0, s1) < Frame.LIM + 20 && s1 !== s0) seg.push([s0, s1, v0, this.v(q[0], q[2]), p[1], q[1]]) }
     const H = this.L / 2; let lo = 1e9; if (!seg.length) return
     for (const p of [line[0], line[line.length - 1]]) { const s = this.s(p[0], p[2]); if (Math.abs(this.v(p[0], p[2])) < 12 && s > H && s < H + 80) this.tail = s }

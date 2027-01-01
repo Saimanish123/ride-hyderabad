@@ -33,6 +33,7 @@ def arrow(kind):
     return out
 
 def main():
+    OWN = area_own('local')
     c = Clock(); L = load('level'); E, nodes = L['edges'], L['nodes']; P = load('polys'); rng = np.random.default_rng(11); S = Strokes()
     at = [i for i, e in enumerate(E) if not (e['bridge'] or e['tunnel'] or e['emb']) and e['cls'] != 'foot' and e['surf'] != 'dirt']
     hole = [p for k, p in P['polys'] if k == 'hole']; pave = [LineString(E[i]['p']).buffer(E[i]['w'] / 2, cap_style='flat') for i in at]; pt = STRtree(pave); own = np.array(at); where = {i: k for k, i in enumerate(at)}; big = np.array([E[i]['cls'] in MAJOR for i in at]); lines = {i: Line(E[i]['p']) for i in at}
@@ -82,6 +83,9 @@ def main():
             if any(a - 6 < s < b + 6 for a, b in blocked[i]) or s < 3 or s > lines[i].L - 3: continue
             cross_walk(i, s - 1.5, s + 1.5, 70)
     if AREA != 'hitec':
+        for q, why in getattr(OWN, 'ZEBRAS', []):                                                   # seen on street photos, one carriageway each
+            i = min((i for i, e in enumerate(E) if e['cls'] in MAJOR and not e['out'] and not e['bridge'] and not e['tunnel']), key=lambda i: LineString(E[i]['p']).distance(Point(q))); s = LineString(E[i]['p']).project(Point(q))
+            if 3 < s < lines[i].L - 3: cross_walk(i, s - 1.5, s + 1.5, 60)
         for i, centre in L.get('school_crossings', []):
             cross_walk(i, centre - 1.65, centre + 1.65, 15)
             blocked[i].append((centre - 2, centre + 2))
@@ -190,6 +194,8 @@ def main():
         e, ln = E[i], lines[i]; x = ln.at(s); d = ln.at(s + .5) - ln.at(s - .5); q = Point(x)
         if any(abs(b[0] - x[0]) + abs(b[1] - x[1]) < 45 for b in B[-60:]) or (ht is not None and len(ht.query(q, predicate='dwithin', distance=6))): return
         B.append([round(float(x[0]), 2), round(float(x[1]), 2), round(heading(*d), 1), round(e['w'] - .3, 2), wid, h, i])
+    for q, why in getattr(OWN, 'BREAKERS', []):                                                     # seen on street photos
+        i = min(at, key=lambda i: LineString(E[i]['p']).distance(Point(q))); breaker(i, LineString(E[i]['p']).project(Point(q)), 3.7, .1)
     for i in at:
         e, ln = E[i], lines[i]
         if e['out'] or e['cls'] in ('trunk', 'primary', 'secondary', 'link') or ln.L < 30: continue
@@ -205,7 +211,6 @@ def main():
     for i, s in L.get('school_approaches', []): breaker(i, s + 4, 2.4, .065)
     c(len(B), 'speed breakers')
     k = np.flatnonzero(keep); geom = G[k]; out = {'geom': geom, 'tree': STRtree(geom), 'org': np.array(S.o)[k], 'dir': np.array(S.d)[k], 'col': np.array(S.c, np.uint8)[k], 'wear': np.array(S.w, float)[k], 'bumps': [b[:6] for b in B]}
-    OWN = area_own('local')
     if OWN: out = OWN.paint(out, E, lines, hole, c)
     save('paint', out); c('saved')
 

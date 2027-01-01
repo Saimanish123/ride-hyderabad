@@ -1,6 +1,7 @@
 // The whole skyline: every building as plain walls, a roof and two rooftop boxes, about 20 to 40 triangles each. Always loaded.
 // The facade shader draws its windows, so the same mesh serves the middle distance as well.
 import { BLIND, cellHash, hasPlinth, lowOf, OPEN, PAT, plantRoom, plinthBays, type P2, type Plan, type Wall } from './plan.ts'
+import { nearPair } from './signs.ts'
 import { front } from './shops.ts'
 import { LV, MODE, Skin } from './skin.ts'
 export const sq = (hex: string | number) => { const h = typeof hex === 'string' ? parseInt(hex.slice(1), 16) : hex; return [h >> 16 & 255, h >> 8 & 255, h & 255].map(v => { v /= 255; return Math.round(Math.sqrt(v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * 255) }) as [number, number, number] }
@@ -56,13 +57,15 @@ export function rooftop(pl: Plan) {
   return out
 }
 /** Ground storeys split into shops, by wall. Shops keep the number they have here in every level: the shader hashes it. */
-export interface Shop { s0: number; s1: number; i: number; trade: string; h: number; /** real name, as mapped */ name?: string; te?: string; bc?: number }
+export interface Shop { s0: number; s1: number; i: number; trade: string; h: number; /** real name, as mapped */ name?: string; te?: string; bc?: number; /** nobody could read a board here, or there is none: no invented words */ plain?: boolean }
 export function shopsOf(pl: Plan, wi: number): Shop[] {
   const w = pl.walls[wi], out: Shop[] = []; if (w.L < 2.2) return out
-  for (const s of w.shops) { let a = Math.max(0.05, s.from * w.L), b = Math.min(w.L - 0.05, s.to * w.L); if (b - a < 1.6) continue; const { name, te, bc } = s, n = name ? 1 : Math.max(1, Math.round((b - a) / 4.6)); for (let j = 0; j < n; j++) out.push({ s0: a + (b - a) * j / n, s1: a + (b - a) * (j + 1) / n, i: out.length, trade: s.trade, h: 0, name, te, bc }) }
+  for (const s of w.shops) { let a = Math.max(0.05, s.from * w.L), b = Math.min(w.L - 0.05, s.to * w.L); const { name, te, bc } = s, seen = bc !== undefined; if (b - a < (name && seen ? 1 : 1.6)) continue; const n = name || seen ? 1 : Math.max(1, Math.round((b - a) / 4.6)); for (let j = 0; j < n; j++) out.push({ s0: a + (b - a) * j / n, s1: a + (b - a) * (j + 1) / n, i: out.length, trade: s.trade, h: 0, name, te, bc, plain: seen && !name }) }
+  // A front read off a photo (`bc`): shutters between its boards carry no notice.
+  const read = w.shops.some(s => s.bc !== undefined);
   // guess: rows of shops go on past the mapped ones; what nobody mapped stands shut and nameless in six places of ten, the rest is wall with windows.
   if (out.length && pl.st.ground === 'shops' && pl.st.id !== 'mall' && w.kind <= OPEN) {
-    out.sort((a, b) => a.s0 - b.s0); let at = 0; for (const e of [...out.map(s => [s.s0, s.s1]), [w.L, w.L]]) { const G = e[0] - at, n = Math.round(G / 4); if (G >= 3.2) for (let j = 0; j < n && out.length < 250; j++) if ((cellHash(w.seed, out.length + j, 205) >>> 9 & 255) < 154) out.push({ s0: at + G * j / n + 0.05, s1: at + G * (j + 1) / n - 0.05, i: out.length, trade: 'closed', h: 0 } as Shop); at = e[1] }
+    out.sort((a, b) => a.s0 - b.s0); let at = 0; for (const e of [...out.map(s => [s.s0, s.s1]), [w.L, w.L]]) { const G = e[0] - at, n = Math.round(G / 4); if (G >= 3.2) for (let j = 0; j < n && out.length < 250; j++) if ((cellHash(w.seed, out.length + j, 205) >>> 9 & 255) < 154) out.push({ s0: at + G * j / n + 0.05, s1: at + G * (j + 1) / n - 0.05, i: out.length, trade: 'closed', h: 0, plain: read } as Shop); at = e[1] }
     out.sort((a, b) => a.s0 - b.s0)
   }
   for (const s of out) s.h = cellHash(w.seed, s.i, 200); return out
@@ -80,7 +83,7 @@ export function between(pl: Plan, w: Wall, shops: Shop[]) {
 /** The part of a wall below the ground floor where the land falls away: stone or plaster, parking openings, drawn by the shader. */
 export function plinthPanel(k: Skin, pl: Plan, w: Wall) { if (!hasPlinth(w)) return; const n = plinthBays(w); k.attr(pl.si | w.kind << 5, pl.pal | pl.scheme << 3 | pl.age << 6, w.seed & 255, w.seed >> 8, w.drop * 10, w.L / n * 32, 0, 0).panel(w, pl.yb, 0, w.L, pl.foot - pl.yb, 0, MODE.PLINTH, 0, w.L / n) }
 export function shopPanel(k: Skin, pl: Plan, wi: number, s: Shop, off = 0) {
-  const w = pl.walls[wi], bw = Math.min(17, s.s1 - s.s0), q = front(pl, s), p = (t: number) => [w.ax + w.dx * t + w.nx * off, w.az + w.dz * t + w.nz * off], a = p(s.s0), b = p(s.s1), f = pl.yb + lowOf(pl, w), g = pl.yb + pl.gh; k.attr(pl.si | w.kind << 5, pl.pal | pl.scheme << 3 | pl.age << 6, w.seed & 255, w.seed >> 8, q.state | q.col << 2 | (q.t.inside === 'food' ? 64 : q.t.inside === 'desk' ? 128 : 0), bw * 15, pl.gh * 32, pl.fh * 32).face(MODE.SHOPS, w.nx, 0, w.nz)
+  const w = pl.walls[wi], bw = Math.min(17, s.s1 - s.s0), q = front(pl, s), p = (t: number) => [w.ax + w.dx * t + w.nx * off, w.az + w.dz * t + w.nz * off], a = p(s.s0), b = p(s.s1), f = pl.yb + lowOf(pl, w), g = pl.yb + pl.gh; k.attr(pl.si | w.kind << 5, pl.pal | pl.scheme << 3 | pl.age << 6, w.seed & 255, w.seed >> 8, q.state | nearPair(q.col) << 2 | (q.t.inside === 'food' ? 64 : q.t.inside === 'desk' ? 128 : 0), bw * 15, pl.gh * 32, pl.fh * 32).face(MODE.SHOPS, w.nx, 0, w.nz)
   const u0 = (s.i + 0.004) / 256, u1 = (s.i + 0.996) / 256, v0 = (f - pl.yb + 8) / 256, v1 = (pl.gh + 8) / 256, A = k.v(a[0], f, a[1], u0, v0), B = k.v(b[0], f, b[1], u1, v0), C = k.v(b[0], g, b[1], u1, v1), D = k.v(a[0], g, a[1], u0, v1); k.tri(A, B, C); k.tri(A, C, D)
 }
 /** Roof surfaces. `inset` closes the roof below the parapet. */

@@ -328,7 +328,7 @@ export interface ShopSpan {
   side: number; from: number; to: number; trade: Trade
   name?: string              // a real business, exactly as OpenStreetMap has it: one front, one board
   te?: string                // its Telugu name, only where it is mapped
-  bc?: number                // colours of the board as seen on the place: index into BOARD (signs.ts)
+  bc?: number                // colours of the board as seen on the place: pairOf() in signs.ts
 }
 
 /** A small board beside the entrance for a business upstairs. Entries with the same `side` and `at` are lines of one tenant board. */

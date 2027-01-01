@@ -41,6 +41,12 @@ def heading(dx, dz): return math.degrees(math.atan2(dx, -dz)) % 360
 def load_osm(name):
     with open(f'{RAW}/osm_{name}.json') as f: return json.load(f)['elements']
 
+def load_houses():
+    """House outlines for the ground: those that the area's own building step has put in their right places (raw/<area>/houses.json), else OpenStreetMap's."""
+    f = f'{RAW}/houses.json'
+    if not os.path.exists(f): return load_osm('buildings')
+    with open(f) as g: return json.load(g)
+
 def way_xz(e): return np.array([((p['lon'] - LON0) * MX, -(p['lat'] - LAT0) * MZ) for p in e['geometry']])
 
 class Grid:
