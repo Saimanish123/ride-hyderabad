@@ -5,7 +5,7 @@
 // Only the 4 km round the rider are kept, in blocks of 512 m (`WINDOW`): the city may grow, the map does not.
 import { STYLES, type StyleId } from '../build/styles.ts'
 import { GLASS } from './mesh.ts'
-import { AREAS, areaAt, BOUNDS } from './geo.ts'
+import { AREAS, areaAt, BAKED, BOUNDS } from './geo.ts'
 import { PLANTS } from './kinds.ts'
 
 /** metres a texel */ export const STEP = 2
@@ -221,5 +221,5 @@ export function windowAt(x: number, z: number, was: { i: number; j: number } | n
 }
 /** Place of a block in the window. */
 export const slotOf = (i: number, j: number) => (j & WINDOW - 1) * WINDOW + (i & WINDOW - 1)
-/** The whole of the coarse map of roofs: squares of COARSE metres over all areas. */
-export const ROOFS = (() => { const i = Math.floor(BOUNDS.x0 / COARSE), j = Math.floor(BOUNDS.z0 / COARSE); return { i, j, w: Math.ceil(BOUNDS.x1 / COARSE) - i, h: Math.ceil(BOUNDS.z1 / COARSE) - j } })()
+/** The whole of the coarse map of roofs: squares of COARSE metres over the baked areas. The planned corridors (docs/ORR.md) have no roofs of their own; the country picture and the far blocks stand in for them. */
+export const ROOFS = (() => { const x0 = Math.min(...BAKED.map(a => a.box[0])), x1 = Math.max(...BAKED.map(a => a.box[2])), z0 = Math.min(...BAKED.map(a => a.box[1])), z1 = Math.max(...BAKED.map(a => a.box[3])), i = Math.floor(x0 / COARSE), j = Math.floor(z0 / COARSE); return { i, j, w: Math.ceil(x1 / COARSE) - i, h: Math.ceil(z1 / COARSE) - j } })()

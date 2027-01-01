@@ -9,7 +9,7 @@ export const RING = { x0: lo(0), z0: lo(1), x1: hi(2), z1: hi(3) }
 export interface MapTile { i: number; j: number; area: number }
 export const TILES: readonly MapTile[] = (() => {
   const seen = new Set<string>(), out: MapTile[] = []
-  B.forEach((b, area) => { for (let j = Math.floor(b[1] / TILE); j < Math.ceil(b[3] / TILE); j++) for (let i = Math.floor(b[0] / TILE); i < Math.ceil(b[2] / TILE); i++) { const k = i + '_' + j; if (!seen.has(k)) { seen.add(k); out.push({ i, j, area }) } } })
+  AREAS.forEach((a, area) => { if (a.planned) return; const b = a.box; for (let j = Math.floor(b[1] / TILE); j < Math.ceil(b[3] / TILE); j++) for (let i = Math.floor(b[0] / TILE); i < Math.ceil(b[2] / TILE); i++) { const k = i + '_' + j; if (!seen.has(k)) { seen.add(k); out.push({ i, j, area }) } } })   // only a baked area holds map: the corridors wait for their bake, the country picture stands in
   return out
 })()
 /** The rectangle of tiles that an area's picture covers, in tiles: [i0, j0, i1, j1), or null if others show all of it. */

@@ -13,6 +13,9 @@ MAJOR = ('trunk', 'primary', 'secondary', 'tertiary', 'link')
 
 def U(g): g = [solid2(x) for x in g if not x.is_empty]; return solid2(shapely.union_all(np.array(g, dtype=object), grid_size=Q)) if len(g) else Polygon()
 def polys(g): return [p for p in (g.geoms if hasattr(g, 'geoms') else [g]) if p.geom_type == 'Polygon' and p.area > 1e-4] if g is not None and not g.is_empty else []
+
+def valid(g):
+    return shapely.make_valid(g) if not shapely.is_valid(g) else g
 def flat(g):
     out = []
     for q in (g.geoms if hasattr(g, 'geoms') else [g]): out += polys(q) if q.geom_type != 'GeometryCollection' else flat(q)
@@ -51,7 +54,9 @@ def deck_holes(decks):
     return U(H)
 
 def cover():
-    """Vegetation index of the December 2026 satellite scene (Sentinel-2, 10 m) on the height grid."""
+    """Vegetation index of the December 2026 satellite scene (Sentinel-2, 10 m) on the height grid. Areas without the scene yet: no cover grid, the mapped land use carries the grass."""
+    import os
+    if not os.path.exists(f'{RAW}/sat/s2_2026-12-13.npz'): return np.zeros((NZ, NX), np.float32)
     d = np.load(f'{RAW}/sat/s2_2026-12-13.npz'); n, r = d['B08'].astype(float), d['B04'].astype(float); return (n - r) / np.maximum(n + r, 1)
 
 def rough(x, z, s, seed):
@@ -257,7 +262,8 @@ def main():
         rings = [way_xz(e)] if e['type'] == 'way' else [way_xz(m) for m in e['members'] if m.get('role') == 'outer' and 'geometry' in m]
         for r in rings:
             if len(r) > 3 and np.hypot(*(r[0] - r[-1])) < 1:
-                g = Polygon(r); g = g if g.is_valid else g.buffer(0)
+                g = Polygon(r); g = shapely.make_valid(g) if not g.is_valid else g
+                if g.geom_type != 'Polygon': g = max(shapely.get_parts(g), key=lambda q: q.area)
                 if not trial or g.intersects(area): land[k].append((g, e['tags']))
     if AREA == 'kondapur':      # stones only where rails lie; beside them the railway's land is wild
         from kondapur.rail import yard, front
