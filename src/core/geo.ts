@@ -3,9 +3,10 @@ import world from './areas.json' with { type: 'json' }
 export const LAT0 = world.lat, LON0 = world.lon, MX = 106212, MZ = 110668, SEA = 560
 export const TILE = 256
 /** The parts of the one map (docs/AREAS.md): box = x0, z0, x1, z1 in metres. Neighbours share a border line; there the rider goes through. */
-export interface Area { id: string; name: string; box: number[] }
+export interface Area { id: string; name: string; box: number[]; planned?: boolean }   // planned: the box and its fetch stand in areas.json, but the bake has not run yet, so no table of it ships
 export const AREAS: readonly Area[] = world.areas
-const R = AREAS.map(a => a.box)
+export const BAKED = AREAS.filter(a => !a.planned)                               // areas whose bake has run; the planned ones (docs/ORR.md) stand in the frame only
+const R = AREAS.map(a => a.box), RB = BAKED.map(a => a.box)
 /** The rectangle round all areas. Not all of it is map: ask `inside`. */
 export const BOUNDS = { x0: Math.min(...R.map(b => b[0])), x1: Math.max(...R.map(b => b[2])), z0: Math.min(...R.map(b => b[1])), z1: Math.max(...R.map(b => b[3])) }
 export const inside = (x: number, z: number) => { for (const b of R) if (x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3]) return true; return false }
@@ -30,7 +31,7 @@ export function within(x: number, z: number, m = 0): { x: number; z: number } {
 /** The area whose box holds the point, or null. */
 export const areaAt = (x: number, z: number): Area | null => AREAS.find(a => x >= a.box[0] && x <= a.box[2] && z >= a.box[1] && z <= a.box[3]) ?? null
 /** 256 m tiles that hold part of the map. */
-export const hasTile = (i: number, j: number) => { for (const b of R) if ((i + 1) * TILE > b[0] && i * TILE < b[2] && (j + 1) * TILE > b[1] && j * TILE < b[3]) return true; return false }
+export const hasTile = (i: number, j: number) => { for (const b of RB) if ((i + 1) * TILE > b[0] && i * TILE < b[2] && (j + 1) * TILE > b[1] && j * TILE < b[3]) return true; return false }   // a planned area has no tiles yet
 export const toX = (lon: number) => (lon - LON0) * MX
 export const toZ = (lat: number) => -(lat - LAT0) * MZ
 export const toLon = (x: number) => LON0 + x / MX
