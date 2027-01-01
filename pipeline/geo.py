@@ -20,6 +20,7 @@ PX0, PX1 = (PLAY[1] - LON0) * MX, (PLAY[3] - LON0) * MX     # play area in metre
 PZ0, PZ1 = -(PLAY[2] - LAT0) * MZ, -(PLAY[0] - LAT0) * MZ
 HITEC = AREA == 'hitec'       # steps with coordinates and lists of HITEC City run only there
 if AREA == 'kondapur': PZ1 = -(AREAS['areas'][0]['fetch'][2] - LAT0) * MZ      # the line where HITEC City's roads really end: -2434.696, in the table of areas rounded to -2435
+if AREA == 'shaikpet': PZ0 = -(AREAS['areas'][0]['fetch'][0] - LAT0) * MZ      # likewise in the south: 2434.696, in the table 2435
 def own(part):
     """The module pipeline/<area>/<part>.py with what only this area needs, or None."""
     import importlib, importlib.util
